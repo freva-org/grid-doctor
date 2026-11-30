@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.ico">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.4">
     
     
       
@@ -38,7 +38,7 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -1467,7 +1467,7 @@ values is described in the
 
         <p>Create a multi-resolution HEALPix pyramid.</p>
 <p>The input dataset is first remapped to <em>max_level</em> with
-<a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, nest=True, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=&#x27;ESMF_RegridWeightGen&#x27;, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a>.
+<a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, nest=True, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=None, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a>.
 For nested output ordering, lower levels are derived efficiently
 with
 <a class="autorefs autorefs-internal" title="            coarsen_healpix(ds, target_level, coarsen_mode=&#x27;auto&#x27;, min_valid_fraction=0.5, valid_fraction=False)" href="./#grid_doctor.coarsen_healpix"><code>coarsen_healpix</code></a>.
@@ -1475,7 +1475,7 @@ For ring ordering, each lower level is regenerated directly from
 the source dataset.</p>
 <p>For dask-backed input the result is lazy and chunked along <code>cell</code>
 (<code>cell_chunks</code>, forwarded to
-<a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, nest=True, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=&#x27;ESMF_RegridWeightGen&#x27;, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a>); coarser
+<a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, nest=True, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=None, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a>); coarser
 levels keep that chunk size.  Every level builds on the finest one,
 so write the pyramid with
 <a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a>, which computes
@@ -1624,7 +1624,7 @@ Requires nested ordering.</p>
             <td>
               <div class="doc-md-description">
                 <p>Forwarded to
-<a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, nest=True, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=&#x27;ESMF_RegridWeightGen&#x27;, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a>.</p>
+<a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, nest=True, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=None, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a>.</p>
               </div>
             </td>
             <td>
@@ -2627,7 +2627,7 @@ unstructured grid.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.footer","navigation.path","search.highlight","search.suggest"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":["latest","dev"],"provider":"mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>

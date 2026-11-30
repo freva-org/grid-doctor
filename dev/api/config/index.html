@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.ico">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.4">
     
     
       
@@ -38,7 +38,7 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -1080,6 +1080,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#changing-settings-at-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changing settings at runtime
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#config-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Config files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#grid_doctor.config" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1114,6 +1136,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#grid_doctor.config.esmf_regrid_weightgen" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;esmf_regrid_weightgen
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.scratch_dir" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;scratch_dir
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.loaded_files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;loaded_files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#grid_doctor.config.SETTINGS" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1125,10 +1180,87 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#grid_doctor.config.CONFIG_ENV_VAR" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;CONFIG_ENV_VAR
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#grid_doctor.config.set" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;set
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;set
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.ConfigWarning" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ConfigWarning
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.get" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;get
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.refresh" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;refresh
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.user_config_file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;user_config_file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.environment_config_file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;environment_config_file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.config_files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;config_files
       </span>
     </span>
   </a>
@@ -1289,6 +1421,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#changing-settings-at-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changing settings at runtime
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#config-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Config files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#grid_doctor.config" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1323,6 +1477,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#grid_doctor.config.esmf_regrid_weightgen" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;esmf_regrid_weightgen
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.scratch_dir" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;scratch_dir
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.loaded_files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;loaded_files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#grid_doctor.config.SETTINGS" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1334,10 +1521,87 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#grid_doctor.config.CONFIG_ENV_VAR" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;CONFIG_ENV_VAR
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#grid_doctor.config.set" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;set
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;set
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.ConfigWarning" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ConfigWarning
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.get" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;get
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.refresh" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;refresh
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.user_config_file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;user_config_file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.environment_config_file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;environment_config_file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grid_doctor.config.config_files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;config_files
       </span>
     </span>
   </a>
@@ -1438,9 +1702,19 @@
 this order, later ones winning:</p>
 <ol>
 <li>the built-in default,</li>
-<li>the environment variable <code>GRID_DOCTOR_&lt;SETTING&gt;</code> (read at import),</li>
-<li>assignment at runtime.</li>
+<li>the environment's config file, <code>&lt;sys.prefix&gt;/etc/grid-doctor/config.toml</code>
+   (in a conda environment <code>$CONDA_PREFIX/etc/grid-doctor/config.toml</code>),
+   for everyone using that environment,</li>
+<li>your config file, <code>config.toml</code> in your user config directory as given
+   by <a href="https://platformdirs.readthedocs.io">platformdirs</a>:
+   <code>~/.config/grid-doctor/config.toml</code> on Linux,
+   <code>~/Library/Application Support/grid-doctor/config.toml</code> on macOS. The file
+   named by <code>GRID_DOCTOR_CONFIG</code> replaces it,</li>
+<li>the environment variable <code>GRID_DOCTOR_&lt;SETTING&gt;</code>,</li>
+<li>changes at runtime, including config files loaded with <code>set</code>.</li>
 </ol>
+<p>Files and environment variables are read at import. Every setting is
+optional.</p>
 <table>
 <thead>
 <tr>
@@ -1459,22 +1733,88 @@ this order, later ones winning:</p>
 </tr>
 <tr>
 <td><code>weights_store</code></td>
-<td><code>None</code> (<code>$XDG_CACHE_HOME/grid-doctor/weights</code>)</td>
+<td><code>None</code> (<code>~/.cache/grid-doctor/weights</code> on Linux)</td>
 <td>local path, <code>file://</code> or <code>memory://</code> URL</td>
 <td><code>GRID_DOCTOR_WEIGHTS_STORE</code></td>
 </tr>
+<tr>
+<td><code>esmf_regrid_weightgen</code></td>
+<td><code>None</code> (<code>ESMF_RegridWeightGen</code> from <code>PATH</code>)</td>
+<td>name or path of the executable</td>
+<td><code>GRID_DOCTOR_ESMF_REGRID_WEIGHTGEN</code></td>
+</tr>
+<tr>
+<td><code>scratch_dir</code></td>
+<td><code>None</code> (<code>$TMPDIR</code>, usually <code>/tmp</code>)</td>
+<td>directory</td>
+<td><code>GRID_DOCTOR_SCRATCH_DIR</code></td>
+</tr>
 </tbody>
 </table>
+<h2 id="changing-settings-at-runtime">Changing settings at runtime<a class="headerlink" href="#changing-settings-at-runtime" title="Permanent link">&para;</a></h2>
+<p><a class="autorefs autorefs-internal" title="              set(config_file=None, /, **settings)" href="./#grid_doctor.config.set"><code>set</code></a> changes settings from a config file, one by
+one, or both (the file first). Called on its own, the change stays until
+changed again; used with <code>with</code>, it is restored after the block:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">ellipsoid</span> <span class="o">=</span> <span class="s2">"WGS84"</span>  <span class="c1"># HEALPix geometry on WGS84</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">with</span> <span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ellipsoid</span><span class="o">=</span><span class="s2">"sphere"</span><span class="p">,</span> <span class="n">weights_store</span><span class="o">=</span><span class="s2">"/work/ab1234/weights"</span><span class="p">):</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">...</span>  <span class="c1"># restored after the block</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"project.toml"</span><span class="p">)</span>                         <span class="c1"># a file's settings</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">scratch_dir</span><span class="o">=</span><span class="s2">"/scratch/ab1234"</span><span class="p">)</span>          <span class="c1"># single settings</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"project.toml"</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="s2">"WGS84"</span><span class="p">)</span>      <span class="c1"># the file, then these</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">with</span> <span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">weights_store</span><span class="o">=</span><span class="s2">"/work/ab1234/weights"</span><span class="p">):</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="o">...</span>  <span class="c1"># restored after the block</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"weights_store"</span><span class="p">)</span>   <span class="c1"># one setting</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>                  <span class="c1"># all settings, as a dict</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">loaded_files</span>           <span class="c1"># the config files in effect</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">refresh</span><span class="p">()</span>              <span class="c1"># read the default files and variables again</span>
 </code></pre></div>
+<p>A file loaded with <code>set</code> is a change at runtime, so it overrides
+environment variables. Only the settings it names change. The file and the
+values are checked first: if anything is invalid, nothing changes.
+Assigning a setting (<code>gd.config.ellipsoid = "WGS84"</code>) works too and is
+checked the same way. <a class="autorefs autorefs-internal" title="            refresh()" href="./#grid_doctor.config.refresh"><code>refresh</code></a> resets every
+setting and reads the default files and environment variables again, as at
+import; use it after editing a config file.</p>
 <p>Settings are process-wide: a <code>with gd.config.set(...)</code> block also affects
-other threads while it is open, and dask workers in other processes only see
-the environment variable.</p>
+other threads while it is open.</p>
+<div class="admonition note">
+<p class="admonition-title">Multi-process dask</p>
+<p>Dask workers in other processes read the default config files and
+environment variables themselves, but do not see changes made at runtime;
+put settings they need in a default config file, the file named by
+<code>GRID_DOCTOR_CONFIG</code>, or an environment variable.</p>
+</div>
+<h2 id="config-files">Config files<a class="headerlink" href="#config-files" title="Permanent link">&para;</a></h2>
+<p>Config files are <a href="https://toml.io">TOML</a> with one key per setting. Write a
+commented one to start from, with every setting at its default, or set
+single entries:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="go">python -m grid_doctor.config.template                    # your config file</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="go">python -m grid_doctor.config.template -o "$CONDA_PREFIX/etc/grid-doctor"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="go">python -m grid_doctor.config.template --stdout</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="go">python -m grid_doctor.config.template --set weights_store=/work/ab1234/weights</span>
+</code></pre></div>
+<p>Without <code>-o</code>, the command writes your config file
+(<a class="autorefs autorefs-internal" title="            user_config_file()" href="./#grid_doctor.config.user_config_file"><code>user_config_file()</code></a>). <code>-o</code> takes a
+directory (created if needed, the file is <code>config.toml</code>) or a file ending in
+<code>.toml</code>. <code>--set KEY=VALUE</code> (repeatable) sets a setting: in a new file it is
+written as an active line, and an existing file is updated in place, keeping
+everything else. Without <code>--set</code>, an existing file is only replaced with
+<code>--force</code>. A file could look like this:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># $CONDA_PREFIX/etc/grid-doctor/config.toml, shared by a project</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">weights_store</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/work/ab1234/grid-doctor/weights"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">esmf_regrid_weightgen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/work/ab1234/esmf/bin/ESMF_RegridWeightGen"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">scratch_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/scratch/a/ab1234/grid-doctor"</span>
+</code></pre></div>
+<p>A key in a later file wins; an empty string (<code>scratch_dir = ""</code>) unsets a
+setting given by a file read before. <code>~</code> is expanded in paths.
+<code>GRID_DOCTOR_CONFIG=""</code> skips your own file, e.g. in tests, and
+<a class="autorefs autorefs-internal" title="            loaded_files = ()
+
+  
+      module-attribute
+  " href="./#grid_doctor.config.loaded_files"><code>loaded_files</code></a> lists the files that were
+read.</p>
 <p><code>ellipsoid</code> applies to grids being created (regridding, binning, weight
 generation). The ellipsoid is recorded in the output (CF
 <code>reference_ellipsoid_name</code>, <code>semi_major_axis</code> and <code>inverse_flattening</code> for
@@ -1484,10 +1824,15 @@ these attributes is spherical. A dataset with no HEALPix metadata at all gets
 this setting when selecting from it with an explicit <code>level=</code>; coarsening
 requires the HEALPix metadata.</p>
 <p><code>weights_store</code> is where <a class="autorefs autorefs-internal" title="            cached_weights(ds, level=None, *, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, store=None, ellipsoid=None, **kwargs)" href="../weights/#grid_doctor.cached_weights"><code>cached_weights</code></a> and
-<a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, nest=True, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=&#x27;ESMF_RegridWeightGen&#x27;, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a> look up and store weight
+<a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, nest=True, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=None, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a> look up and store weight
 files; see <a href="../weights/">Weights Store</a>. grid-doctor never guesses a scratch
 or project directory: point it at one yourself, for example on an HPC system
 where the home directory has a small quota.</p>
+<p><code>esmf_regrid_weightgen</code> and <code>scratch_dir</code> apply to offline weight
+generation (<code>prefer_offline=True</code>). <code>scratch_dir</code> holds a temporary working
+directory per run for the intermediate mesh files, which get large for fine
+grids; it is removed after the run. The <code>workdir=</code> argument instead names a
+directory that is kept.</p>
 
 
 <div class="doc doc-object doc-module">
@@ -1503,16 +1848,32 @@ where the home directory has a small quota.</p>
     <div class="doc doc-contents first">
 
         <p>Library-wide settings.</p>
-<p>Each setting has a built-in default, which the environment variable
-<code>GRID_DOCTOR_&lt;SETTING&gt;</code> overrides (read when <code>grid_doctor.config</code> is
-imported), which assignment at runtime overrides in turn::</p>
-<div class="highlight"><pre><span></span><code>import grid_doctor as gd
-
-gd.config.ellipsoid = "WGS84"
-
-with gd.config.set(ellipsoid="sphere"):  # restored after the block
-    ...
+<p>Each setting has a built-in default.  Config files, environment variables
+and changes at runtime override it, in this order (later ones win):</p>
+<ol>
+<li>the environment's file <code>&lt;sys.prefix&gt;/etc/grid-doctor/config.toml</code>,
+   e.g. for everyone using a shared conda environment,</li>
+<li>the user's file in the user config directory of
+   <a href="https://platformdirs.readthedocs.io">platformdirs</a>
+   (<code>~/.config/grid-doctor/config.toml</code> on Linux), or the file named by
+   <code>GRID_DOCTOR_CONFIG</code> instead,</li>
+<li>the environment variable <code>GRID_DOCTOR_&lt;SETTING&gt;</code>,</li>
+<li>changes at runtime, including files loaded with <code>set</code>.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="grid_doctor.config--__codelineno-0-1" name="grid_doctor.config--__codelineno-0-1" href="#grid_doctor.config--__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd</span>
+<a id="grid_doctor.config--__codelineno-0-2" name="grid_doctor.config--__codelineno-0-2" href="#grid_doctor.config--__codelineno-0-2"></a>
+<a id="grid_doctor.config--__codelineno-0-3" name="grid_doctor.config--__codelineno-0-3" href="#grid_doctor.config--__codelineno-0-3"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"project.toml"</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="s2">"WGS84"</span><span class="p">)</span>  <span class="c1"># until changed</span>
+<a id="grid_doctor.config--__codelineno-0-4" name="grid_doctor.config--__codelineno-0-4" href="#grid_doctor.config--__codelineno-0-4"></a>
+<a id="grid_doctor.config--__codelineno-0-5" name="grid_doctor.config--__codelineno-0-5" href="#grid_doctor.config--__codelineno-0-5"></a><span class="k">with</span> <span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">scratch_dir</span><span class="o">=</span><span class="s2">"/tmp/gd"</span><span class="p">):</span>  <span class="c1"># restored after the block</span>
+<a id="grid_doctor.config--__codelineno-0-6" name="grid_doctor.config--__codelineno-0-6" href="#grid_doctor.config--__codelineno-0-6"></a>    <span class="o">...</span>
 </code></pre></div>
+<p>Files and environment variables are read when <code>grid_doctor.config</code> is
+imported, and again by <code>refresh()</code>.  A problem found then (an unknown or
+invalid setting, a file that is not valid TOML) never stops grid-doctor
+from loading: it is reported as a
+<a class="autorefs autorefs-internal" title="            ConfigWarning" href="./#grid_doctor.config.ConfigWarning"><code>ConfigWarning</code></a> and the setting (or
+file) is ignored.  A file passed to <code>set()</code> is checked strictly instead.  <code>python -m grid_doctor.config.template</code>
+writes a commented config file to start from.</p>
 <p>Settings are process-wide: a <code>with gd.config.set(...)</code> block also affects
 other threads while it is open.</p>
 
@@ -1579,9 +1940,84 @@ this setting.  Environment variable: <code>GRID_DOCTOR_ELLIPSOID</code>.</p>
 
         <p>Location of the default
 <a class="autorefs autorefs-internal" title="              WeightsStore(location=None, *, cache_dir=None, read_only=None)" href="../weights/#grid_doctor.weights.WeightsStore"><code>WeightsStore</code></a>: a local path or a
-<code>file://</code> or <code>memory://</code> URL.  <code>None</code> uses
-<code>$XDG_CACHE_HOME/grid-doctor/weights</code> (<code>~/.cache/grid-doctor/weights</code>).
-Environment variable: <code>GRID_DOCTOR_WEIGHTS_STORE</code>.</p>
+<code>file://</code> or <code>memory://</code> URL.  <code>None</code> uses <code>grid-doctor/weights</code> in
+the user cache directory of platformdirs (<code>~/.cache/grid-doctor/weights</code>
+on Linux).  Environment variable: <code>GRID_DOCTOR_WEIGHTS_STORE</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="grid_doctor.config.esmf_regrid_weightgen" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">esmf_regrid_weightgen</span> <span class="o">=</span> <span class="kc">None</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#grid_doctor.config.esmf_regrid_weightgen" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Name or path of the <code>ESMF_RegridWeightGen</code> executable for offline
+weight generation, used when the <code>esmf_regrid_weightgen=</code> argument is not
+given.  <code>None</code> looks up <code>ESMF_RegridWeightGen</code> in <code>PATH</code>.
+Environment variable: <code>GRID_DOCTOR_ESMF_REGRID_WEIGHTGEN</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="grid_doctor.config.scratch_dir" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">scratch_dir</span> <span class="o">=</span> <span class="kc">None</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#grid_doctor.config.scratch_dir" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Directory in which offline weight generation creates its temporary
+working directories (for the intermediate mesh files, which get large for
+fine grids), used when the <code>workdir=</code> argument is not given.  Each run
+gets its own subdirectory, removed afterwards.  <code>None</code> uses the system's
+temporary directory (<code>$TMPDIR</code>, usually <code>/tmp</code>).  Environment variable:
+<code>GRID_DOCTOR_SCRATCH_DIR</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="grid_doctor.config.loaded_files" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">loaded_files</span> <span class="o">=</span> <span class="p">()</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#grid_doctor.config.loaded_files" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Config files in effect, lowest priority first: those read at import or by
+<code>refresh()</code>, then those loaded with <code>set()</code>.</p>
 
     </div>
 
@@ -1592,7 +2028,7 @@ Environment variable: <code>GRID_DOCTOR_WEIGHTS_STORE</code>.</p>
 
 
 <h3 id="grid_doctor.config.SETTINGS" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">SETTINGS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'ellipsoid'</span><span class="p">,</span> <span class="s1">'weights_store'</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">SETTINGS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'ellipsoid'</span><span class="p">,</span> <span class="s1">'weights_store'</span><span class="p">,</span> <span class="s1">'esmf_regrid_weightgen'</span><span class="p">,</span> <span class="s1">'scratch_dir'</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
@@ -1609,21 +2045,277 @@ Environment variable: <code>GRID_DOCTOR_WEIGHTS_STORE</code>.</p>
 
 </div>
 
+<div class="doc doc-object doc-attribute">
 
 
 
-<div class="doc doc-object doc-function">
+<h3 id="grid_doctor.config.CONFIG_ENV_VAR" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">CONFIG_ENV_VAR</span> <span class="o">=</span> <span class="s1">'GRID_DOCTOR_CONFIG'</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#grid_doctor.config.CONFIG_ENV_VAR" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Environment variable naming a user config file to read instead of
+<a class="autorefs autorefs-internal" title="            user_config_file()" href="./#grid_doctor.config.user_config_file"><code>user_config_file()</code></a>.  Set it to an
+empty value to read no user file.</p>
+
+    </div>
+
+</div>
+
+
+
+<div class="doc doc-object doc-class">
+
 
 
 <h3 id="grid_doctor.config.set" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="nb">set</span><span class="p">(</span><span class="o">**</span><span class="n">settings</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class="highlight language-python"><span class="nb">set</span><span class="p">(</span><span class="n">config_file</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span></code>
 
 <a href="#grid_doctor.config.set" class="headerlink" title="Permanent link">&para;</a></h3>
 
 
     <div class="doc doc-contents ">
 
-        <p>Change settings inside a <code>with</code> block, restoring them afterwards.</p>
+
+
+        <p>Change settings, from a config file and/or one by one.</p>
+<p>The settings change at once and stay until changed again.  Used as a
+context manager, they are restored when the block ends.</p>
+<div class="highlight"><pre><span></span><code><a id="grid_doctor.config.set--__codelineno-0-1" name="grid_doctor.config.set--__codelineno-0-1" href="#grid_doctor.config.set--__codelineno-0-1"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"project.toml"</span><span class="p">)</span>                     <span class="c1"># a file's settings</span>
+<a id="grid_doctor.config.set--__codelineno-0-2" name="grid_doctor.config.set--__codelineno-0-2" href="#grid_doctor.config.set--__codelineno-0-2"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">scratch_dir</span><span class="o">=</span><span class="s2">"/scratch/ab1234"</span><span class="p">)</span>      <span class="c1"># single settings</span>
+<a id="grid_doctor.config.set--__codelineno-0-3" name="grid_doctor.config.set--__codelineno-0-3" href="#grid_doctor.config.set--__codelineno-0-3"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"project.toml"</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="s2">"WGS84"</span><span class="p">)</span>  <span class="c1"># the file, then these</span>
+<a id="grid_doctor.config.set--__codelineno-0-4" name="grid_doctor.config.set--__codelineno-0-4" href="#grid_doctor.config.set--__codelineno-0-4"></a>
+<a id="grid_doctor.config.set--__codelineno-0-5" name="grid_doctor.config.set--__codelineno-0-5" href="#grid_doctor.config.set--__codelineno-0-5"></a><span class="k">with</span> <span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ellipsoid</span><span class="o">=</span><span class="s2">"WGS84"</span><span class="p">):</span>            <span class="c1"># only in the block</span>
+<a id="grid_doctor.config.set--__codelineno-0-6" name="grid_doctor.config.set--__codelineno-0-6" href="#grid_doctor.config.set--__codelineno-0-6"></a>    <span class="o">...</span>
+</code></pre></div>
+<p>A file loaded here counts as a change at runtime: it overrides
+environment variables, unlike the files read at import.  Only the
+settings it names change; an empty string unsets one.  Everything is
+checked before anything changes.  Files loaded here are not seen by
+dask workers in other processes; use <code>GRID_DOCTOR_CONFIG</code> for those.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>config_file</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="os.PathLike">PathLike</span>[<span title="str">str</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Config file (TOML) to apply first.  Positional only.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>**settings</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Settings to apply after the file.</p>
+              </div>
+            </td>
+            <td>
+                  <code>{}</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="FileNotFoundError">FileNotFoundError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <em>config_file</em> does not exist.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="AttributeError">AttributeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a setting does not exist.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the file or a value is invalid; no setting is changed then.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+        <p>Init settings.</p>
+
+
+
+
+
+
+
+
+                  <details class="mkdocstrings-source">
+                    <summary>Source code in <code>grid_doctor/config/__init__.py</code></summary>
+                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-349">349</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-350">350</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-351">351</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-352">352</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-353">353</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-354">354</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-355">355</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-356">356</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-357">357</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-358">358</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-359">359</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-360">360</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-361">361</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-362">362</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-363">363</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-364">364</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-365">365</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-366">366</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-367">367</a></span>
+<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-368">368</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.config.set--source--__codelineno-0-349" name="grid_doctor.config.set--source--__codelineno-0-349"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># noqa: D107</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-350" name="grid_doctor.config.set--source--__codelineno-0-350"></a><span class="w">    </span><span class="sd">"""Init settings."""</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-351" name="grid_doctor.config.set--source--__codelineno-0-351"></a>    <span class="k">global</span> <span class="n">loaded_files</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-352" name="grid_doctor.config.set--source--__codelineno-0-352"></a>    <span class="n">values</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-353" name="grid_doctor.config.set--source--__codelineno-0-353"></a>    <span class="n">files</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-354" name="grid_doctor.config.set--source--__codelineno-0-354"></a>    <span class="k">if</span> <span class="n">config_file</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-355" name="grid_doctor.config.set--source--__codelineno-0-355"></a>        <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config_file</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-356" name="grid_doctor.config.set--source--__codelineno-0-356"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-357" name="grid_doctor.config.set--source--__codelineno-0-357"></a>            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Config file </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> does not exist"</span><span class="p">)</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-358" name="grid_doctor.config.set--source--__codelineno-0-358"></a>        <span class="n">values</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">_read_file</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-359" name="grid_doctor.config.set--source--__codelineno-0-359"></a>        <span class="n">files</span> <span class="o">=</span> <span class="p">(</span><span class="n">path</span><span class="p">,)</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-360" name="grid_doctor.config.set--source--__codelineno-0-360"></a>    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">settings</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-361" name="grid_doctor.config.set--source--__codelineno-0-361"></a>        <span class="n">_check</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-362" name="grid_doctor.config.set--source--__codelineno-0-362"></a>        <span class="n">values</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_clean</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-363" name="grid_doctor.config.set--source--__codelineno-0-363"></a>    <span class="n">module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">[</span><span class="vm">__name__</span><span class="p">]</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-364" name="grid_doctor.config.set--source--__codelineno-0-364"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_previous</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">values</span><span class="p">}</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-365" name="grid_doctor.config.set--source--__codelineno-0-365"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_previous_files</span> <span class="o">=</span> <span class="n">loaded_files</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-366" name="grid_doctor.config.set--source--__codelineno-0-366"></a>    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-367" name="grid_doctor.config.set--source--__codelineno-0-367"></a>        <span class="nb">setattr</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+<a id="grid_doctor.config.set--source--__codelineno-0-368" name="grid_doctor.config.set--source--__codelineno-0-368"></a>    <span class="n">loaded_files</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">loaded_files</span><span class="p">,</span> <span class="o">*</span><span class="n">files</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+                  </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="grid_doctor.config.ConfigWarning" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ConfigWarning</code>
+
+
+<a href="#grid_doctor.config.ConfigWarning" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="UserWarning">UserWarning</span></code></p>
+
+
+
+        <p>An unknown or invalid setting in a config file or variable; it is ignored.</p>
+<p>Issued while reading the default config files and environment variables,
+at import and by <code>refresh()</code>.  To fail instead, turn warnings from
+this module into errors when starting Python, e.g. in a batch job:
+<code>python -W "error:::grid_doctor.config" script.py</code> (or
+<code>PYTHONWARNINGS="error:::grid_doctor.config"</code>).  The filter names the
+module rather than this class: Python reads <code>-W</code> before grid-doctor is
+imported, and ignores a filter whose class it cannot import yet.</p>
+
+
+
+
+
+
+
+
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="grid_doctor.config.get" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#grid_doctor.config.get" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the setting <em>name</em>, or all settings as a dict if <code>None</code>.</p>
 
 
 <p><span class="doc-section-title">Raises:</span></p>
@@ -1641,17 +2333,7 @@ Environment variable: <code>GRID_DOCTOR_WEIGHTS_STORE</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If a setting does not exist.</p>
-              </div>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                  <code><span title="ValueError">ValueError</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>If a value is invalid; no setting is changed then.</p>
+                <p>If the setting does not exist.</p>
               </div>
             </td>
           </tr>
@@ -1660,50 +2342,319 @@ Environment variable: <code>GRID_DOCTOR_WEIGHTS_STORE</code>.</p>
 
 
             <details class="mkdocstrings-source">
-              <summary>Source code in <code>grid_doctor/config.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-94"> 94</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-95"> 95</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-96"> 96</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-97"> 97</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-98"> 98</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-99"> 99</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-100">100</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-101">101</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-102">102</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-103">103</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-104">104</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-105">105</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-106">106</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-107">107</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-108">108</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-109">109</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-110">110</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-111">111</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-112">112</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-113">113</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#grid_doctor.config.set--source--__codelineno-0-115">115</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.config.set--source--__codelineno-0-94" name="grid_doctor.config.set--source--__codelineno-0-94"></a><span class="nd">@contextmanager</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-95" name="grid_doctor.config.set--source--__codelineno-0-95"></a><span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="o">**</span><span class="n">settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-96" name="grid_doctor.config.set--source--__codelineno-0-96"></a><span class="w">    </span><span class="sd">"""Change settings inside a ``with`` block, restoring them afterwards.</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-97" name="grid_doctor.config.set--source--__codelineno-0-97"></a>
-<a id="grid_doctor.config.set--source--__codelineno-0-98" name="grid_doctor.config.set--source--__codelineno-0-98"></a><span class="sd">    Raises</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-99" name="grid_doctor.config.set--source--__codelineno-0-99"></a><span class="sd">    ------</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-100" name="grid_doctor.config.set--source--__codelineno-0-100"></a><span class="sd">    AttributeError</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-101" name="grid_doctor.config.set--source--__codelineno-0-101"></a><span class="sd">        If a setting does not exist.</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-102" name="grid_doctor.config.set--source--__codelineno-0-102"></a><span class="sd">    ValueError</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-103" name="grid_doctor.config.set--source--__codelineno-0-103"></a><span class="sd">        If a value is invalid; no setting is changed then.</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-104" name="grid_doctor.config.set--source--__codelineno-0-104"></a><span class="sd">    """</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-105" name="grid_doctor.config.set--source--__codelineno-0-105"></a>    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">settings</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-106" name="grid_doctor.config.set--source--__codelineno-0-106"></a>        <span class="n">_check</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-107" name="grid_doctor.config.set--source--__codelineno-0-107"></a>    <span class="n">module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">[</span><span class="vm">__name__</span><span class="p">]</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-108" name="grid_doctor.config.set--source--__codelineno-0-108"></a>    <span class="n">previous</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">settings</span><span class="p">}</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-109" name="grid_doctor.config.set--source--__codelineno-0-109"></a>    <span class="k">try</span><span class="p">:</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-110" name="grid_doctor.config.set--source--__codelineno-0-110"></a>        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">settings</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-111" name="grid_doctor.config.set--source--__codelineno-0-111"></a>            <span class="nb">setattr</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-112" name="grid_doctor.config.set--source--__codelineno-0-112"></a>        <span class="k">yield</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-113" name="grid_doctor.config.set--source--__codelineno-0-113"></a>    <span class="k">finally</span><span class="p">:</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-114" name="grid_doctor.config.set--source--__codelineno-0-114"></a>        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">previous</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-<a id="grid_doctor.config.set--source--__codelineno-0-115" name="grid_doctor.config.set--source--__codelineno-0-115"></a>            <span class="nb">setattr</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+              <summary>Source code in <code>grid_doctor/config/__init__.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-388">388</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-389">389</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-390">390</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-391">391</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-392">392</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-393">393</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-394">394</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-395">395</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-396">396</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-397">397</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-398">398</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-399">399</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-400">400</a></span>
+<span class="normal"><a href="#grid_doctor.config.get--source--__codelineno-0-401">401</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.config.get--source--__codelineno-0-388" name="grid_doctor.config.get--source--__codelineno-0-388"></a><span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-389" name="grid_doctor.config.get--source--__codelineno-0-389"></a><span class="w">    </span><span class="sd">"""Return the setting *name*, or all settings as a dict if ``None``.</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-390" name="grid_doctor.config.get--source--__codelineno-0-390"></a>
+<a id="grid_doctor.config.get--source--__codelineno-0-391" name="grid_doctor.config.get--source--__codelineno-0-391"></a><span class="sd">    Raises</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-392" name="grid_doctor.config.get--source--__codelineno-0-392"></a><span class="sd">    ------</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-393" name="grid_doctor.config.get--source--__codelineno-0-393"></a><span class="sd">    AttributeError</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-394" name="grid_doctor.config.get--source--__codelineno-0-394"></a><span class="sd">        If the setting does not exist.</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-395" name="grid_doctor.config.get--source--__codelineno-0-395"></a><span class="sd">    """</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-396" name="grid_doctor.config.get--source--__codelineno-0-396"></a>    <span class="n">module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">[</span><span class="vm">__name__</span><span class="p">]</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-397" name="grid_doctor.config.get--source--__codelineno-0-397"></a>    <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-398" name="grid_doctor.config.get--source--__codelineno-0-398"></a>        <span class="k">return</span> <span class="p">{</span><span class="n">setting</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">setting</span><span class="p">)</span> <span class="k">for</span> <span class="n">setting</span> <span class="ow">in</span> <span class="n">SETTINGS</span><span class="p">}</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-399" name="grid_doctor.config.get--source--__codelineno-0-399"></a>    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">SETTINGS</span><span class="p">:</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-400" name="grid_doctor.config.get--source--__codelineno-0-400"></a>        <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown setting </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">; settings are </span><span class="si">{</span><span class="n">SETTINGS</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="grid_doctor.config.get--source--__codelineno-0-401" name="grid_doctor.config.get--source--__codelineno-0-401"></a>    <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="grid_doctor.config.refresh" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">refresh</span><span class="p">()</span></code>
+
+<a href="#grid_doctor.config.refresh" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the default config files and environment variables again.</p>
+<p>Every setting is reset to its built-in default first, so the result is
+the same as at import: changes made at runtime and files loaded with
+<code>set()</code> are dropped.  Useful after editing a config file.</p>
+<p>An unknown or invalid setting is a <code>ConfigWarning</code> and ignored, as at
+import.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="FileNotFoundError">FileNotFoundError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>GRID_DOCTOR_CONFIG</code> names a file that does not exist; no
+setting is changed then.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>grid_doctor/config/__init__.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-404">404</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-405">405</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-406">406</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-407">407</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-408">408</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-409">409</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-410">410</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-411">411</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-412">412</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-413">413</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-414">414</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-415">415</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-416">416</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-417">417</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-418">418</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-419">419</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-420">420</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-421">421</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-422">422</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-423">423</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-424">424</a></span>
+<span class="normal"><a href="#grid_doctor.config.refresh--source--__codelineno-0-425">425</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.config.refresh--source--__codelineno-0-404" name="grid_doctor.config.refresh--source--__codelineno-0-404"></a><span class="k">def</span><span class="w"> </span><span class="nf">refresh</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-405" name="grid_doctor.config.refresh--source--__codelineno-0-405"></a><span class="w">    </span><span class="sd">"""Read the default config files and environment variables again.</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-406" name="grid_doctor.config.refresh--source--__codelineno-0-406"></a>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-407" name="grid_doctor.config.refresh--source--__codelineno-0-407"></a><span class="sd">    Every setting is reset to its built-in default first, so the result is</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-408" name="grid_doctor.config.refresh--source--__codelineno-0-408"></a><span class="sd">    the same as at import: changes made at runtime and files loaded with</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-409" name="grid_doctor.config.refresh--source--__codelineno-0-409"></a><span class="sd">    ``set()`` are dropped.  Useful after editing a config file.</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-410" name="grid_doctor.config.refresh--source--__codelineno-0-410"></a>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-411" name="grid_doctor.config.refresh--source--__codelineno-0-411"></a><span class="sd">    An unknown or invalid setting is a ``ConfigWarning`` and ignored, as at</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-412" name="grid_doctor.config.refresh--source--__codelineno-0-412"></a><span class="sd">    import.</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-413" name="grid_doctor.config.refresh--source--__codelineno-0-413"></a>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-414" name="grid_doctor.config.refresh--source--__codelineno-0-414"></a><span class="sd">    Raises</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-415" name="grid_doctor.config.refresh--source--__codelineno-0-415"></a><span class="sd">    ------</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-416" name="grid_doctor.config.refresh--source--__codelineno-0-416"></a><span class="sd">    FileNotFoundError</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-417" name="grid_doctor.config.refresh--source--__codelineno-0-417"></a><span class="sd">        If ``GRID_DOCTOR_CONFIG`` names a file that does not exist; no</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-418" name="grid_doctor.config.refresh--source--__codelineno-0-418"></a><span class="sd">        setting is changed then.</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-419" name="grid_doctor.config.refresh--source--__codelineno-0-419"></a><span class="sd">    """</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-420" name="grid_doctor.config.refresh--source--__codelineno-0-420"></a>    <span class="k">global</span> <span class="n">loaded_files</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-421" name="grid_doctor.config.refresh--source--__codelineno-0-421"></a>    <span class="n">values</span><span class="p">,</span> <span class="n">files</span> <span class="o">=</span> <span class="n">_load</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">)</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-422" name="grid_doctor.config.refresh--source--__codelineno-0-422"></a>    <span class="n">module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">[</span><span class="vm">__name__</span><span class="p">]</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-423" name="grid_doctor.config.refresh--source--__codelineno-0-423"></a>    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">SETTINGS</span><span class="p">:</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-424" name="grid_doctor.config.refresh--source--__codelineno-0-424"></a>        <span class="nb">setattr</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">_DEFAULTS</span><span class="p">[</span><span class="n">name</span><span class="p">]))</span>
+<a id="grid_doctor.config.refresh--source--__codelineno-0-425" name="grid_doctor.config.refresh--source--__codelineno-0-425"></a>    <span class="n">loaded_files</span> <span class="o">=</span> <span class="n">files</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="grid_doctor.config.user_config_file" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">user_config_file</span><span class="p">()</span></code>
+
+<a href="#grid_doctor.config.user_config_file" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the default user config file.</p>
+<p><code>config.toml</code> in the user config directory of platformdirs:
+<code>~/.config/grid-doctor/config.toml</code> on Linux (following
+<code>XDG_CONFIG_HOME</code>), <code>~/Library/Application Support/grid-doctor/config.toml</code>
+on macOS, <code>%APPDATA%\grid-doctor\config.toml</code> on Windows.  The file
+need not exist.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>grid_doctor/config/__init__.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-130">130</a></span>
+<span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-131">131</a></span>
+<span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-132">132</a></span>
+<span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-133">133</a></span>
+<span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-134">134</a></span>
+<span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-135">135</a></span>
+<span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-136">136</a></span>
+<span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-137">137</a></span>
+<span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-138">138</a></span>
+<span class="normal"><a href="#grid_doctor.config.user_config_file--source--__codelineno-0-139">139</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.config.user_config_file--source--__codelineno-0-128" name="grid_doctor.config.user_config_file--source--__codelineno-0-128"></a><span class="k">def</span><span class="w"> </span><span class="nf">user_config_file</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<a id="grid_doctor.config.user_config_file--source--__codelineno-0-129" name="grid_doctor.config.user_config_file--source--__codelineno-0-129"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Return the default user config file.</span>
+<a id="grid_doctor.config.user_config_file--source--__codelineno-0-130" name="grid_doctor.config.user_config_file--source--__codelineno-0-130"></a>
+<a id="grid_doctor.config.user_config_file--source--__codelineno-0-131" name="grid_doctor.config.user_config_file--source--__codelineno-0-131"></a><span class="sd">    ``config.toml`` in the user config directory of platformdirs:</span>
+<a id="grid_doctor.config.user_config_file--source--__codelineno-0-132" name="grid_doctor.config.user_config_file--source--__codelineno-0-132"></a><span class="sd">    ``~/.config/grid-doctor/config.toml`` on Linux (following</span>
+<a id="grid_doctor.config.user_config_file--source--__codelineno-0-133" name="grid_doctor.config.user_config_file--source--__codelineno-0-133"></a><span class="sd">    ``XDG_CONFIG_HOME``), ``~/Library/Application Support/grid-doctor/config.toml``</span>
+<a id="grid_doctor.config.user_config_file--source--__codelineno-0-134" name="grid_doctor.config.user_config_file--source--__codelineno-0-134"></a><span class="sd">    on macOS, ``%APPDATA%\grid-doctor\config.toml`` on Windows.  The file</span>
+<a id="grid_doctor.config.user_config_file--source--__codelineno-0-135" name="grid_doctor.config.user_config_file--source--__codelineno-0-135"></a><span class="sd">    need not exist.</span>
+<a id="grid_doctor.config.user_config_file--source--__codelineno-0-136" name="grid_doctor.config.user_config_file--source--__codelineno-0-136"></a><span class="sd">    """</span>
+<a id="grid_doctor.config.user_config_file--source--__codelineno-0-137" name="grid_doctor.config.user_config_file--source--__codelineno-0-137"></a>    <span class="n">user_default_config</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">user_config_dir</span><span class="p">(</span><span class="s2">"grid-doctor"</span><span class="p">,</span> <span class="n">appauthor</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="s2">"config.toml"</span><span class="p">)</span>
+<a id="grid_doctor.config.user_config_file--source--__codelineno-0-138" name="grid_doctor.config.user_config_file--source--__codelineno-0-138"></a>    <span class="n">user_env_config</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">env_var</span><span class="p">(</span><span class="s2">"config"</span><span class="p">),</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+<a id="grid_doctor.config.user_config_file--source--__codelineno-0-139" name="grid_doctor.config.user_config_file--source--__codelineno-0-139"></a>    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">user_env_config</span> <span class="ow">or</span> <span class="n">user_default_config</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">absolute</span><span class="p">()</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="grid_doctor.config.environment_config_file" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">environment_config_file</span><span class="p">()</span></code>
+
+<a href="#grid_doctor.config.environment_config_file" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the config file of the Python environment.</p>
+<p><code>&lt;sys.prefix&gt;/etc/grid-doctor/config.toml</code>, e.g.
+<code>$CONDA_PREFIX/etc/grid-doctor/config.toml</code> in a conda environment.
+The file need not exist.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>grid_doctor/config/__init__.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.config.environment_config_file--source--__codelineno-0-142">142</a></span>
+<span class="normal"><a href="#grid_doctor.config.environment_config_file--source--__codelineno-0-143">143</a></span>
+<span class="normal"><a href="#grid_doctor.config.environment_config_file--source--__codelineno-0-144">144</a></span>
+<span class="normal"><a href="#grid_doctor.config.environment_config_file--source--__codelineno-0-145">145</a></span>
+<span class="normal"><a href="#grid_doctor.config.environment_config_file--source--__codelineno-0-146">146</a></span>
+<span class="normal"><a href="#grid_doctor.config.environment_config_file--source--__codelineno-0-147">147</a></span>
+<span class="normal"><a href="#grid_doctor.config.environment_config_file--source--__codelineno-0-148">148</a></span>
+<span class="normal"><a href="#grid_doctor.config.environment_config_file--source--__codelineno-0-149">149</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.config.environment_config_file--source--__codelineno-0-142" name="grid_doctor.config.environment_config_file--source--__codelineno-0-142"></a><span class="k">def</span><span class="w"> </span><span class="nf">environment_config_file</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<a id="grid_doctor.config.environment_config_file--source--__codelineno-0-143" name="grid_doctor.config.environment_config_file--source--__codelineno-0-143"></a><span class="w">    </span><span class="sd">"""Return the config file of the Python environment.</span>
+<a id="grid_doctor.config.environment_config_file--source--__codelineno-0-144" name="grid_doctor.config.environment_config_file--source--__codelineno-0-144"></a>
+<a id="grid_doctor.config.environment_config_file--source--__codelineno-0-145" name="grid_doctor.config.environment_config_file--source--__codelineno-0-145"></a><span class="sd">    ``&lt;sys.prefix&gt;/etc/grid-doctor/config.toml``, e.g.</span>
+<a id="grid_doctor.config.environment_config_file--source--__codelineno-0-146" name="grid_doctor.config.environment_config_file--source--__codelineno-0-146"></a><span class="sd">    ``$CONDA_PREFIX/etc/grid-doctor/config.toml`` in a conda environment.</span>
+<a id="grid_doctor.config.environment_config_file--source--__codelineno-0-147" name="grid_doctor.config.environment_config_file--source--__codelineno-0-147"></a><span class="sd">    The file need not exist.</span>
+<a id="grid_doctor.config.environment_config_file--source--__codelineno-0-148" name="grid_doctor.config.environment_config_file--source--__codelineno-0-148"></a><span class="sd">    """</span>
+<a id="grid_doctor.config.environment_config_file--source--__codelineno-0-149" name="grid_doctor.config.environment_config_file--source--__codelineno-0-149"></a>    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">prefix</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"etc"</span> <span class="o">/</span> <span class="s2">"grid-doctor"</span> <span class="o">/</span> <span class="s2">"config.toml"</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="grid_doctor.config.config_files" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">config_files</span><span class="p">(</span><span class="n">environ</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#grid_doctor.config.config_files" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the default config files, lowest priority first.</p>
+<p>These are the environment's file
+(<a class="autorefs autorefs-internal" title="            environment_config_file()" href="./#grid_doctor.config.environment_config_file"><code>environment_config_file()</code></a>)
+and the user's file: the one named by <code>GRID_DOCTOR_CONFIG</code>, or else
+<a class="autorefs autorefs-internal" title="            user_config_file()" href="./#grid_doctor.config.user_config_file"><code>user_config_file()</code></a>.  The files
+need not exist.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>environ</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Environment variables to use, <code>os.environ</code> by default.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>grid_doctor/config/__init__.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-152">152</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-153">153</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-154">154</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-155">155</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-156">156</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-157">157</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-158">158</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-159">159</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-160">160</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-161">161</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-162">162</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-163">163</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-164">164</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-165">165</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-166">166</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-167">167</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-168">168</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-169">169</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-170">170</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-171">171</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-172">172</a></span>
+<span class="normal"><a href="#grid_doctor.config.config_files--source--__codelineno-0-173">173</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.config.config_files--source--__codelineno-0-152" name="grid_doctor.config.config_files--source--__codelineno-0-152"></a><span class="k">def</span><span class="w"> </span><span class="nf">config_files</span><span class="p">(</span><span class="n">environ</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-153" name="grid_doctor.config.config_files--source--__codelineno-0-153"></a><span class="w">    </span><span class="sd">"""Return the default config files, lowest priority first.</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-154" name="grid_doctor.config.config_files--source--__codelineno-0-154"></a>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-155" name="grid_doctor.config.config_files--source--__codelineno-0-155"></a><span class="sd">    These are the environment's file</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-156" name="grid_doctor.config.config_files--source--__codelineno-0-156"></a><span class="sd">    ([`environment_config_file()`][grid_doctor.config.environment_config_file])</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-157" name="grid_doctor.config.config_files--source--__codelineno-0-157"></a><span class="sd">    and the user's file: the one named by ``GRID_DOCTOR_CONFIG``, or else</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-158" name="grid_doctor.config.config_files--source--__codelineno-0-158"></a><span class="sd">    [`user_config_file()`][grid_doctor.config.user_config_file].  The files</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-159" name="grid_doctor.config.config_files--source--__codelineno-0-159"></a><span class="sd">    need not exist.</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-160" name="grid_doctor.config.config_files--source--__codelineno-0-160"></a>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-161" name="grid_doctor.config.config_files--source--__codelineno-0-161"></a><span class="sd">    Parameters</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-162" name="grid_doctor.config.config_files--source--__codelineno-0-162"></a><span class="sd">    ----------</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-163" name="grid_doctor.config.config_files--source--__codelineno-0-163"></a><span class="sd">    environ:</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-164" name="grid_doctor.config.config_files--source--__codelineno-0-164"></a><span class="sd">        Environment variables to use, ``os.environ`` by default.</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-165" name="grid_doctor.config.config_files--source--__codelineno-0-165"></a><span class="sd">    """</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-166" name="grid_doctor.config.config_files--source--__codelineno-0-166"></a>    <span class="n">environ</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span> <span class="k">if</span> <span class="n">environ</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">environ</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-167" name="grid_doctor.config.config_files--source--__codelineno-0-167"></a>    <span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">environment_config_file</span><span class="p">()]</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-168" name="grid_doctor.config.config_files--source--__codelineno-0-168"></a>    <span class="n">user</span> <span class="o">=</span> <span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">CONFIG_ENV_VAR</span><span class="p">)</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-169" name="grid_doctor.config.config_files--source--__codelineno-0-169"></a>    <span class="k">if</span> <span class="n">user</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-170" name="grid_doctor.config.config_files--source--__codelineno-0-170"></a>        <span class="n">files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">user_config_file</span><span class="p">())</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-171" name="grid_doctor.config.config_files--source--__codelineno-0-171"></a>    <span class="k">elif</span> <span class="n">user</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-172" name="grid_doctor.config.config_files--source--__codelineno-0-172"></a>        <span class="n">files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">user</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">absolute</span><span class="p">())</span>
+<a id="grid_doctor.config.config_files--source--__codelineno-0-173" name="grid_doctor.config.config_files--source--__codelineno-0-173"></a>    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1725,12 +2676,12 @@ Environment variable: <code>GRID_DOCTOR_WEIGHTS_STORE</code>.</p>
 
 
             <details class="mkdocstrings-source">
-              <summary>Source code in <code>grid_doctor/config.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.config.env_var--source--__codelineno-0-54">54</a></span>
-<span class="normal"><a href="#grid_doctor.config.env_var--source--__codelineno-0-55">55</a></span>
-<span class="normal"><a href="#grid_doctor.config.env_var--source--__codelineno-0-56">56</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.config.env_var--source--__codelineno-0-54" name="grid_doctor.config.env_var--source--__codelineno-0-54"></a><span class="k">def</span><span class="w"> </span><span class="nf">env_var</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<a id="grid_doctor.config.env_var--source--__codelineno-0-55" name="grid_doctor.config.env_var--source--__codelineno-0-55"></a><span class="w">    </span><span class="sd">"""Return the environment variable of setting *name*."""</span>
-<a id="grid_doctor.config.env_var--source--__codelineno-0-56" name="grid_doctor.config.env_var--source--__codelineno-0-56"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ENV_VAR_PREFIX</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">name</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
+              <summary>Source code in <code>grid_doctor/config/__init__.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.config.env_var--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#grid_doctor.config.env_var--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#grid_doctor.config.env_var--source--__codelineno-0-125">125</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.config.env_var--source--__codelineno-0-123" name="grid_doctor.config.env_var--source--__codelineno-0-123"></a><span class="k">def</span><span class="w"> </span><span class="nf">env_var</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="grid_doctor.config.env_var--source--__codelineno-0-124" name="grid_doctor.config.env_var--source--__codelineno-0-124"></a><span class="w">    </span><span class="sd">"""Return the environment variable of setting *name*."""</span>
+<a id="grid_doctor.config.env_var--source--__codelineno-0-125" name="grid_doctor.config.env_var--source--__codelineno-0-125"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ENV_VAR_PREFIX</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">name</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1842,7 +2793,7 @@ Environment variable: <code>GRID_DOCTOR_WEIGHTS_STORE</code>.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.footer","navigation.path","search.highlight","search.suggest"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":["latest","dev"],"provider":"mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
