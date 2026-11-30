@@ -222,7 +222,7 @@ def test_get_latlon_resolution_passes_arguments(monkeypatch: pytest.MonkeyPatch)
 
 
 @pytest.mark.parametrize("chunked", [True, False])
-def test_save_at_level(tmp_path, chunked):
+def test_save_store(tmp_path, chunked):
 
     def _create_dataset(level: int, chunked: bool) -> xr.Dataset:
         ds = with_healpix_metadata(
@@ -245,7 +245,7 @@ def test_save_at_level(tmp_path, chunked):
         "mode": "w",
     }
 
-    ds.gd.save_at_level(path=str(tmp_path), **kwargs)
+    ds.gd.save_store(path=str(tmp_path), **kwargs)
 
     out_path = tmp_path / "level_7.zarr"
     assert os.path.isdir(str(out_path))
@@ -254,8 +254,36 @@ def test_save_at_level(tmp_path, chunked):
     xr.testing.assert_equal(ds0, ds)
 
 
-def test_save_at_level_no_metadata_raises(tmp_path):
-    ds = xr.Dataset()
+def test_save_store_no_metadata(tmp_path, monkeypatch: pytest.MonkeyPatch):
 
-    with pytest.raises(ValueError, match="does not have required metadata"):
-        ds.gd.save_at_level(path="some/where")
+    def _create_dataset(level: int) -> xr.Dataset:
+        ds = xr.Dataset(
+            {"t": (("cell", "time"), np.random.randn(12 * (4**level), 100))},
+            coords={
+                "cell": np.arange(12 * (4**level), dtype=np.int64),
+                "time": np.arange(100, dtype=np.int64),
+            },
+        )
+        return ds.chunk({"time": 5})
+
+    fake_healpix_level = mock.MagicMock(return_value=7)
+    monkeypatch.setattr(xarray_accessor, "resolution_to_healpix_level", fake_healpix_level)
+    fake_resolution = mock.MagicMock(return_value=11)
+    monkeypatch.setattr(xarray_accessor, "get_latlon_resolution", fake_resolution)
+
+    level = 7
+    ds = _create_dataset(level)
+    kwargs = {
+        "mode": "w",
+    }
+
+    ds.gd.save_store(path=str(tmp_path), **kwargs)
+
+    fake_resolution.assert_called_with(ds)
+    fake_healpix_level.assert_called_with(11)
+
+    out_path = tmp_path / "level_7.zarr"
+    assert os.path.isdir(str(out_path))
+
+    ds0 = xr.open_zarr(str(out_path))
+    xr.testing.assert_equal(ds0, ds)

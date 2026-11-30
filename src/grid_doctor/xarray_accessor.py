@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from .weights import SourceDescription
 
 from ._geometry.coords import get_latlon_resolution
+from ._geometry.healpix import resolution_to_healpix_level
 from .io import save_pyramid
 from .metadata import HealpixMetadata, has_healpix_metadata
 from .pyramid import create_healpix_pyramid
@@ -442,6 +443,17 @@ class DatasetAccessor:
             nest=nest,
         )
 
+    def get_healpix_level(self) -> int:
+        """Return the HEALPix level of the dataset.
+
+        For HEALPix data, the level recorded in its metadata.  For other
+        grids, the level matching their estimated horizontal resolution
+        (resolution_to_healpix_level(get_latlon_resolution(ds))).
+        """
+        if has_healpix_metadata(self._ds):
+            return HealpixMetadata.from_dataset(self._ds).grid.level
+        return resolution_to_healpix_level(self.get_latlon_resolution())
+
     def select_cells(
         self,
         cells: Int64Array | list[int],
@@ -619,7 +631,7 @@ class DatasetAccessor:
         """
         return get_latlon_resolution(self._ds)
 
-    def save_at_level(self, path: str, **kwargs: Any) -> None:
+    def save_store(self, path: str, **kwargs: Any) -> None:
         """Save the dataset at the level it is.
 
         Requires the dataset to be in healpix and have HealpixMetadata.
@@ -632,9 +644,7 @@ class DatasetAccessor:
         kwargs:
             Other arguments to be passed to [`save_pyramid`][grid_doctor.save_pyramid].
         """
-        if not has_healpix_metadata(self._ds):
-            raise ValueError("dataset does not have required metadata for save_at_level.")
-        level = HealpixMetadata.from_dataset(self._ds).grid.level
+        level = self.get_healpix_level()
         save_pyramid({level: self._ds}, path, **kwargs)
 
 
