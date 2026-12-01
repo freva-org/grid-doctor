@@ -11,6 +11,7 @@ reuses one and applies it.  Two methods are supported:
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Hashable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Unpack
@@ -23,7 +24,7 @@ if TYPE_CHECKING:
 from ._geometry.coords import get_latlon_resolution
 from ._geometry.healpix import resolution_to_healpix_level
 from .io import save_pyramid
-from .metadata import HealpixMetadata, has_healpix_metadata
+from .metadata import LEVEL_PREFIX, HealpixMetadata, has_healpix_metadata
 from .pyramid import create_healpix_pyramid
 from .remap import apply_weight_file, compute_healpix_weights, regrid_to_healpix
 from .select import _DEFAULT_QUERY_DELTA, attach_cell_coords, select_bbox, select_cells, select_cone
@@ -39,6 +40,9 @@ from .types import (
     SourceUnits,
     ValidFraction,
 )
+
+logger = logging.getLogger(__name__)
+
 
 ACCESSOR_NAME = "gd"
 """Attribute under which the accessors are registered."""
@@ -634,7 +638,7 @@ class DatasetAccessor:
     def save_store(self, path: str, **kwargs: Any) -> None:
         """Save the dataset at the level it is.
 
-        Requires the dataset to be in healpix and have HealpixMetadata.
+        Requires the dataset to be in healpix.
 
         Parameters
         ----------
@@ -654,6 +658,38 @@ class DataTreeAccessor:
 
     def __init__(self, dt: xr.DataTree) -> None:  # noqa: D107
         self._dt = dt
+
+    def _tree_to_pyramid(self) -> dict[int, xr.Dataset]:
+        """Create a pyramid dict from the DataTree.
+
+        Assumes that the datatree structure corresponds to the one used
+        by grid_doctor, with the level data in leaves names 'level_<level>'.
+        """
+        pyramid = {}
+        for leaf in self._dt.leaves:
+            name = leaf.name
+            if not name:
+                logger.warning("Unnamed leaf in datatree, will skip: %s", leaf)
+                continue
+            level = int(name.removeprefix(LEVEL_PREFIX))
+            pyramid[level] = leaf.to_dataset()
+        return pyramid
+
+    def save_store(self, path: str, **kwargs: Any) -> None:
+        """Save the datatree as a pyramid.
+
+        Requires the data to be in healpix.
+        The data is written as separate datasets rather than one tree.
+
+        Parameters
+        ----------
+        path:
+            Target prefix.  An ``"s3://bucket/pyramid"`` URL writes to S3; any
+            other value is treated as a local directory path.
+        kwargs:
+            Other arguments to be passed to [`save_pyramid`][grid_doctor.save_pyramid].
+        """
+        save_pyramid(self._tree_to_pyramid(), path, **kwargs)
 
 
 __all__ = ["ACCESSOR_NAME", "DataTreeAccessor", "DatasetAccessor"]

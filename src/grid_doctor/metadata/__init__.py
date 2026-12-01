@@ -55,6 +55,7 @@ from ._keys import (
 )
 from ._multiscales import (
     DGGS_CONVENTION,
+    LEVEL_PREFIX,
     MULTISCALES_CONVENTION,
     PyramidLevel,
     PyramidMetadata,
@@ -74,6 +75,7 @@ __all__ = [
     "INDEX_STANDARD_NAME",
     "LAT_UNITS",
     "LAT_VAR",
+    "LEVEL_PREFIX",
     "LON_UNITS",
     "LON_VAR",
     "MAX_LEVEL",
