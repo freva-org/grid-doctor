@@ -668,11 +668,14 @@ class DataTreeAccessor:
         pyramid = {}
         for leaf in self._dt.leaves:
             name = leaf.name
-            if not name:
-                logger.warning("Unnamed leaf in datatree, will skip: %s", leaf)
+            if not name or not name.startswith(LEVEL_PREFIX):
+                logger.warning("Invalid group name in datatree, skipping: %s", leaf)
                 continue
-            level = int(name.removeprefix(LEVEL_PREFIX))
-            pyramid[level] = leaf.to_dataset()
+            suffix = name.removeprefix(LEVEL_PREFIX)
+            if suffix.isdigit():
+                pyramid[int(suffix)] = leaf.to_dataset(inherit=True)
+        if not pyramid:
+            raise ValueError(f"DataTree has no {LEVEL_PREFIX}n groups; not a valid grid-doctor structure.")
         return pyramid
 
     def save_store(self, path: str, **kwargs: Any) -> None:

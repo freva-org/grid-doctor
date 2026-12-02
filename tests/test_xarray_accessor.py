@@ -314,19 +314,32 @@ class TestDataTreeAccessor:
 
         result = dt.gd._tree_to_pyramid()
 
+        assert len(result) == 2
         assert 0 in result
         assert 1 in result
         xr.testing.assert_equal(result[0], pyramid[0])
         xr.testing.assert_equal(result[1], pyramid[1])
 
-    def test_tree_to_pyramid_missing_name(self):
+    def test_tree_to_pyramid_invalid_name_skipped(self):
         pyramid = self._make_pyramid()
-        # single unnamed dataset in tree, will be skipped
-        dt = xr.DataTree(pyramid[0])
+        multi_dict = {"level_0": pyramid[0], "wrong_name": pyramid[1]}
+        dt = xr.DataTree.from_dict(multi_dict)
 
         result = dt.gd._tree_to_pyramid()
 
-        assert len(result) == 0
+        assert len(result) == 1
+        assert 0 in result
+        assert 1 not in result
+        xr.testing.assert_equal(result[0], pyramid[0])
+
+    @pytest.mark.parametrize("name", [None, "wrong"])
+    def test_tree_to_pyramid_missing_name_empty_pyramid_raises(self, name):
+        pyramid = self._make_pyramid()
+        # single unnamed dataset in tree, will be skipped
+        dt = xr.DataTree(pyramid[0], name=name)
+
+        with pytest.raises(ValueError, match="not a valid grid-doctor structure"):
+            dt.gd._tree_to_pyramid()
 
     def test_save_store(self, tmp_path):
         pyramid = self._make_pyramid()
