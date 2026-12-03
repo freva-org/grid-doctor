@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import sys
@@ -287,3 +288,75 @@ def test_save_store_no_metadata(tmp_path, monkeypatch: pytest.MonkeyPatch):
 
     ds0 = xr.open_zarr(str(out_path))
     xr.testing.assert_equal(ds0, ds)
+
+
+class TestDataTreeAccessor:
+    def _make_pyramid(self) -> dict[int, xr.Dataset]:
+        def _create_dataset(level: int) -> xr.Dataset:
+            ds = with_healpix_metadata(
+                xr.Dataset(
+                    {"t": (("cell", "time"), np.random.randn(12 * (4**level), 100))},
+                    coords={
+                        "cell": np.arange(12 * (4**level), dtype=np.int64),
+                        "time": np.arange(100, dtype=np.int64),
+                    },
+                ),
+                level,
+            )
+            return ds
+
+        return {level: _create_dataset(level) for level in (0, 1)}
+
+    def test_tree_to_pyramid(self):
+        pyramid = self._make_pyramid()
+        multi_dict = {f"level_{level}": ds for level, ds in pyramid.items()}
+        dt = xr.DataTree.from_dict(multi_dict)
+
+        result = dt.gd._tree_to_pyramid()
+
+        assert len(result) == 2
+        assert 0 in result
+        assert 1 in result
+        xr.testing.assert_equal(result[0], pyramid[0])
+        xr.testing.assert_equal(result[1], pyramid[1])
+
+    def test_tree_to_pyramid_invalid_name_skipped(self):
+        pyramid = self._make_pyramid()
+        multi_dict = {"level_0": pyramid[0], "wrong_name": pyramid[1]}
+        dt = xr.DataTree.from_dict(multi_dict)
+
+        result = dt.gd._tree_to_pyramid()
+
+        assert len(result) == 1
+        assert 0 in result
+        assert 1 not in result
+        xr.testing.assert_equal(result[0], pyramid[0])
+
+    @pytest.mark.parametrize("name", [None, "wrong"])
+    def test_tree_to_pyramid_missing_name_empty_pyramid_raises(self, name):
+        pyramid = self._make_pyramid()
+        # single unnamed dataset in tree, will be skipped
+        dt = xr.DataTree(pyramid[0], name=name)
+
+        with pytest.raises(ValueError, match="not a valid grid-doctor structure"):
+            dt.gd._tree_to_pyramid()
+
+    def test_save_store(self, tmp_path):
+        pyramid = self._make_pyramid()
+        multi_dict = {f"level_{level}": ds for level, ds in pyramid.items()}
+        dt = xr.DataTree.from_dict(multi_dict)
+        kwargs = {
+            "mode": "w",
+        }
+
+        dt.gd.save_store(path=str(tmp_path), **kwargs)
+
+        out_path0 = tmp_path / "level_0.zarr"
+        out_path1 = tmp_path / "level_1.zarr"
+        assert os.path.isdir(str(out_path0))
+        assert os.path.isdir(str(out_path1))
+
+        ds0 = xr.open_zarr(str(out_path0))
+        xr.testing.assert_equal(ds0, pyramid[0])
+        ds1 = xr.open_zarr(str(out_path1))
+        xr.testing.assert_equal(ds1, pyramid[1])

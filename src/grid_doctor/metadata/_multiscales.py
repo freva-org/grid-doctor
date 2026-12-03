@@ -80,10 +80,12 @@ DGGS_CONVENTION = ConventionRef(
 RESAMPLING_METHODS: Mapping[str, str] = {"mean": "average", "mode": "mode"}
 """grid-doctor coarsening modes and their ``resampling_method`` names."""
 
+LEVEL_PREFIX = "level_"
+
 
 def level_group(level: int) -> str:
     """Return the datatree group (``multiscales`` asset) of *level*."""
-    return f"level_{int(level)}"
+    return f"{LEVEL_PREFIX}{int(level)}"
 
 
 # ---------------------------------------------------------------------
