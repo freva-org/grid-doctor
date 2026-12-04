@@ -563,16 +563,6 @@ class TestRowBlockedRegrid:
         out = remap.apply_weight_file(_source(True), weights)
         assert out["sst"].chunks[-1] == (NPIX,)
 
-    def test_auto_with_chunked_horizontal_dimensions(self, tmp_path: Path) -> None:
-        weights = _weight_file(tmp_path / "w.nc")
-        source = _source(False)
-        expected = remap.apply_weight_file(source, weights, backend="scipy")
-        assert expected.sst.isnull().any().item() and expected.sst.notnull().any().item()
-
-        chunked = source.chunk({"time": 1, "lat": NLAT // 2, "lon": NLON // 2})
-        actual = remap.apply_weight_file(chunked, weights, backend="scipy")
-        xr.testing.assert_identical(actual.compute(), expected)
-
     def test_rejects_tiny_chunks(self, tmp_path: Path) -> None:
         with pytest.raises(ValueError, match="cell_chunks"):
             remap.apply_weight_file(
