@@ -14,16 +14,17 @@ from __future__ import annotations
 import logging
 from collections.abc import Hashable, Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, Unpack
+from typing import TYPE_CHECKING, Literal, Unpack
 
 import xarray as xr
 
 if TYPE_CHECKING:
+    from .io import PyramidManifest, WriteTask
     from .weights import SourceDescription
 
 from ._geometry.coords import get_latlon_resolution
 from ._geometry.healpix import resolution_to_healpix_level
-from .io import save_pyramid
+from .io import init_pyramid_store, save_pyramid, write_pyramid_task
 from .metadata import LEVEL_PREFIX, HealpixMetadata, has_healpix_metadata
 from .pyramid import create_healpix_pyramid
 from .remap import apply_weight_file, compute_healpix_weights, regrid_to_healpix
@@ -32,10 +33,13 @@ from .types import (
     ApplyBackend,
     CoarsenMode,
     Ellipsoid,
+    InitStoreOptions,
     Int64Array,
     MissingPolicy,
     RegridOptions,
     RemapMethod,
+    S3Options,
+    SaveOptions,
     SourceKind,
     SourceUnits,
     ValidFraction,
@@ -635,7 +639,7 @@ class DatasetAccessor:
         """
         return get_latlon_resolution(self._ds)
 
-    def save_store(self, path: str, **kwargs: Any) -> None:
+    def save_store(self, path: str, **kwargs: Unpack[SaveOptions]) -> None:
         """Save HEALPix data as the pyramid level it is.
 
         Calls [`save_pyramid`][grid_doctor.save_pyramid] with this dataset
@@ -699,7 +703,7 @@ class DataTreeAccessor:
             raise ValueError(f"DataTree has no {LEVEL_PREFIX}n groups; not a valid grid-doctor structure.")
         return pyramid
 
-    def save_store(self, path: str, **kwargs: Any) -> None:
+    def save_store(self, path: str, **kwargs: Unpack[SaveOptions]) -> None:
         """Save the datatree as a pyramid.
 
         Requires the data to be in healpix.
@@ -714,6 +718,61 @@ class DataTreeAccessor:
             Other arguments to be passed to [`save_pyramid`][grid_doctor.save_pyramid].
         """
         save_pyramid(self._tree_to_pyramid(), path, **kwargs)
+
+    def init_store(self, path: str, **kwargs: Unpack[InitStoreOptions]) -> PyramidManifest | None:
+        """Create the empty stores of the pyramid and plan the work to fill them.
+
+        Step one of a fan-out write; see
+        [`init_pyramid_store`][grid_doctor.init_pyramid_store], which this
+        calls with the tree's ``level_<n>`` groups as the pyramid.  Each
+        task of the returned manifest is then written with
+        [`write_store_task`][grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task].
+
+        Parameters
+        ----------
+        path:
+            Target prefix.  An ``"s3://bucket/pyramid"`` URL writes to S3; any
+            other value is treated as a local directory path.
+        **kwargs:
+            Options of [`init_pyramid_store`][grid_doctor.init_pyramid_store],
+            e.g. ``split={"time": 72}``.
+
+        Returns
+        -------
+        PyramidManifest or None
+            The plan, with one [`WriteTask`][grid_doctor.WriteTask] per unit
+            of work; ``None`` for ``structure="multiscales"``.
+
+        Examples
+        --------
+        ```python
+        manifest = dt.gd.init_store("s3://bucket/tas", split={"time": 72})
+        for task in manifest.tasks:          # one array-job element each
+            dt.gd.write_store_task(task)
+        ```
+        """
+        return init_pyramid_store(self._tree_to_pyramid(), path, **kwargs)
+
+    def write_store_task(self, task: WriteTask, s3_options: S3Options | None = None) -> WriteTask:
+        """Write one task of a store planned with ``init_store``.
+
+        Calls [`write_pyramid_task`][grid_doctor.write_pyramid_task] with
+        the tree's ``level_<n>`` groups as the pyramid; the task's region is
+        selected there.
+
+        Parameters
+        ----------
+        task:
+            The work unit, as taken from ``manifest.tasks``.
+        s3_options:
+            Options for :class:`s3fs.S3FileSystem`.
+
+        Returns
+        -------
+        WriteTask
+            *task* itself, after its data has been written.
+        """
+        return write_pyramid_task(self._tree_to_pyramid(), task, s3_options)
 
 
 __all__ = ["ACCESSOR_NAME", "DataTreeAccessor", "DatasetAccessor"]

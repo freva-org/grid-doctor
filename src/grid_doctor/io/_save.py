@@ -121,6 +121,23 @@ def init_pyramid_store(
 ) -> None: ...
 
 
+@overload
+def init_pyramid_store(
+    pyramid: dict[int, xr.Dataset],
+    path: str,
+    s3_options: S3Options | None = None,
+    *,
+    zarr_format: Literal[2, 3] = 2,
+    encoding: PyramidEncoding | None = None,
+    write_coords: bool | Literal["auto"] = "auto",
+    materialise: list[str] | None = None,
+    structure: Literal["flat", "multiscales"] = "flat",
+    split: Mapping[str, int] | None = None,
+    variables_per_task: int | None = None,
+    if_exists: IfExists = "error",
+) -> PyramidManifest | None: ...
+
+
 def init_pyramid_store(
     pyramid: dict[int, xr.Dataset],
     path: str,

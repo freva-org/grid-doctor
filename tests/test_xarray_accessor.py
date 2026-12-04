@@ -351,3 +351,33 @@ class TestDataTreeAccessor:
         xr.testing.assert_equal(ds0, pyramid[0])
         ds1 = xr.open_zarr(str(out_path1))
         xr.testing.assert_equal(ds1, pyramid[1])
+
+    def test_init_store_and_write_store_task(self, tmp_path):
+        """The fan-out through dt.gd gives the same stores as save_pyramid."""
+        pyramid = {level: ds.chunk({"time": 25}) for level, ds in self._make_pyramid().items()}
+        dt = xr.DataTree.from_dict({f"level_{level}": ds for level, ds in pyramid.items()})
+
+        manifest = dt.gd.init_store(str(tmp_path / "fanout"), split={"time": 50})
+        assert manifest is not None and len(manifest.tasks) >= 2
+        for task in manifest.tasks:
+            assert dt.gd.write_store_task(task) == task
+
+        assert gd.check_pyramid_store(manifest).complete
+        gd.save_pyramid(pyramid, str(tmp_path / "direct"), mode="w")
+        for level in pyramid:
+            xr.testing.assert_identical(
+                xr.open_zarr(str(tmp_path / "fanout" / f"level_{level}.zarr")),
+                xr.open_zarr(str(tmp_path / "direct" / f"level_{level}.zarr")),
+            )
+
+    def test_init_store_passes_arguments(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        pyramid = self._make_pyramid()
+        dt = xr.DataTree.from_dict({f"level_{level}": ds for level, ds in pyramid.items()})
+        fake_init = mock.MagicMock()
+        monkeypatch.setattr(xarray_accessor, "init_pyramid_store", fake_init)
+
+        dt.gd.init_store("some/where", split={"time": 10}, if_exists="resume")
+
+        (passed, path), kwargs = fake_init.call_args
+        assert sorted(passed) == [0, 1] and path == "some/where"
+        assert kwargs == {"split": {"time": 10}, "if_exists": "resume"}
