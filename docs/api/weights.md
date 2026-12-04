@@ -38,18 +38,23 @@ variable, or `$XDG_CACHE_HOME/grid-doctor/weights` (`~/.cache/grid-doctor/weight
 explicit file instead, use
 [`compute_healpix_weights(weights_path=...)`][grid_doctor.compute_healpix_weights].
 
-Only these choices select a weight file: the source grid, the HEALPix
-level and the method. Options such as `ignore_unmapped`, `large_file`,
+Only three parameters determine which weight file is used: the source grid, the HEALPix
+level, and the method.
+The same grid is recognised whatever its conventions: coordinates in
+radians or degrees, longitudes in `0..360` or `[-180, 180)` and differing
+variable names all lead to the same weight file.
+
+Options such as `ignore_unmapped`, `large_file`,
 `nproc` or `prefer_offline` change how weights are computed, not the
 weights themselves. With `ignore_unmapped=False`, a file found in the store
-is still checked: it fails if it leaves HEALPix cells unmapped.
+is still checked: the call fails if the regridding would leave HEALPix cells unmapped.
 
 ### Nested and ring order
 
-Weight files are nested; their order is recorded in the
+Weight files are always stored nested; their order is recorded in the
 `grid_doctor_order` attribute. Ring and nested weights differ only in how
 the HEALPix cells are numbered, so ring order is chosen when the weights
-are applied, and one file serves both:
+are applied, and one file serves both use cases:
 
 ```python
 ds_ring = gd.apply_weight_file(ds, weights_file, nest=False)
@@ -62,7 +67,7 @@ no second file are needed.
 
 ## Sharing weights
 
-Point several users or jobs at the same directory to share weights, e.g.
+Several users or jobs can share weights in the same directory, e.g.
 `GRID_DOCTOR_WEIGHTS_STORE=/work/ab1234/weights`. Files are written
 atomically, so readers never see a partial file. A directory you cannot
 write to is used read-only: missing weights are computed into your local
@@ -83,10 +88,6 @@ setfacl -m g:ab1234:rwx -d -m g:ab1234:rwx /work/ab1234/weights
 Every directory and file created below the root then inherits it,
 whatever each user's umask. A `PermissionError` on a shared store
 therefore points at the store's setup, not at grid-doctor.
-
-The same grid is recognised whatever its conventions: coordinates in
-radians or degrees, longitudes in `0..360` or `[-180, 180)` and differing
-variable names all lead to the same weight file.
 
 ## Layout
 

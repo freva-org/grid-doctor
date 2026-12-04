@@ -174,24 +174,26 @@ def describe_source(
     and the weight-file metadata are built lazily, so describing a
     source to look its weights up does not mesh it.
 
-    Args:
-        source: Source dataset or source path. A path is mainly
+    Parameters
+    -------
+    source: Source dataset or source path. A path is mainly
             useful for spectral inputs that need an external transform.
-        grid: Optional grid dataset that supplies geometry when the
+    grid: Optional grid dataset that supplies geometry when the
             data file itself only contains values on dimensions such
             as ``cell``.
-        source_kind: Explicit source representation. Use ``"auto"``
+    source_kind: Explicit source representation. Use ``"auto"``
             to infer it from the available coordinates.
-        source_units: Angular unit convention of the source
+    source_units: Angular unit convention of the source
             coordinates, used to normalise the geometry to degrees.
-        spectral_transform_command: External command used when
+    spectral_transform_command: External command used when
             ``source_kind="spectral"``. The command may use
             ``{input}`` and ``{output}`` placeholders.
-        workdir: Working directory for the spectral transform;
+    workdir: Working directory for the spectral transform;
             a temporary directory when omitted.
 
-    Raises:
-        ValueError: When the geometry cannot be normalised (see
+    Raises
+    -------
+    ValueError: When the geometry cannot be normalised (see
             ``normalise_dataset``). In particular, cell centres with
             NaN coordinates (masked grids) are rejected.
     """
@@ -428,23 +430,26 @@ class WeightsStore:
     local files, so files of in-memory stores are copied once into a local
     cache that mirrors the same layout.
 
-    Args:
-        location: Root of the store: a local path, a ``file://`` or
+    Parameters
+    ----------
+    location: Root of the store: a local path, a ``file://`` or
             ``memory://`` URL, or an fsspec mapper of either. Defaults to
             [`grid_doctor.config.weights_store`][grid_doctor.config.weights_store]
             (environment variable ``GRID_DOCTOR_WEIGHTS_STORE``), else
             ``$XDG_CACHE_HOME/grid-doctor/weights``.
-        cache_dir: Local directory for copies of in-memory weights and for
+    cache_dir: Local directory for copies of in-memory weights and for
             weights computed while the store is read-only. Defaults to
             ``$XDG_CACHE_HOME/grid-doctor/weights``.
-        read_only: Forbid [`publish`][grid_doctor.weights.WeightsStore.publish].
+    read_only: Forbid [`publish`][grid_doctor.weights.WeightsStore.publish].
             When omitted, local stores are read-only if their directory is
             not writable.
 
-    Raises:
-        ValueError: For filesystems other than local and in-memory ones.
+    Raises
+    ----------
+    ValueError: For filesystems other than local and in-memory ones.
 
-    Examples:
+    Examples
+    -------
         ```python
         store = WeightsStore("/work/ab1234/weights")
         if store.exists(desc):
@@ -530,8 +535,9 @@ class WeightsStore:
     def fetch(self, item: WeightsDescription | WeightsRef | str) -> Path:
         """Return a local path to the weight file, downloading it if needed.
 
-        Raises:
-            FileNotFoundError: If the store does not hold the file.
+        Raises
+        -------
+        FileNotFoundError: If the store does not hold the file.
         """
         path = self._path(item)
         if self.is_local:
@@ -553,8 +559,9 @@ class WeightsStore:
         Readers never see a partial file: local stores write a temporary
         file and rename it.
 
-        Raises:
-            PermissionError: If the store is read-only.
+        Raises
+        -------
+        PermissionError: If the store is read-only.
         """
         if self.read_only:
             raise PermissionError(f"{self!r} is read-only")
@@ -569,7 +576,7 @@ class WeightsStore:
         return ref
 
     def fetch_or_compute(self, desc: WeightsDescription, compute: Callable[[Path], Path]) -> Path:
-        """Return a local copy of the weights of *desc*, computing them if needed.
+        """Return a local copy of the weights of Description *desc*, computing them if needed.
 
         Looks for the local copy, then the store; otherwise calls
         ``compute(path)`` and publishes the result to a writable in-memory
@@ -596,17 +603,20 @@ class WeightsStore:
     def find(self, **filters: Any) -> list[WeightsRef]:
         """List the weight files whose reference fields match *filters*.
 
-        Args:
-            **filters: Field values of [`WeightsRef`][grid_doctor.weights.WeightsRef],
+        Parameters
+        -------
+        **filters: Field values of [`WeightsRef`][grid_doctor.weights.WeightsRef],
                 e.g. ``level``, ``method`` or ``key``.
 
-        Raises:
-            TypeError: For unknown filter names.
+        Raises
+        -------
+        TypeError: For unknown filter names.
 
-        Examples:
-            ```python
-            store.find(level=10, method="conservative")
-            ```
+        Examples
+        -------
+        ```python
+        store.find(level=10, method="conservative")
+        ```
         """
         fields = set(WeightsRef.__dataclass_fields__)
         unknown = set(filters) - fields
