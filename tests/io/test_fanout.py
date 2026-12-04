@@ -520,6 +520,25 @@ def _hourly(start: str, ntime: int = 6) -> dict[int, xr.Dataset]:
 
 
 class TestCoordinateValues:
+    def test_worker_refuses_different_sparse_cell_ids(
+        self, tmp_path: Path, healpix_ds: xr.Dataset
+    ) -> None:
+        planned = gd.select_cells(healpix_ds, np.array([2, 3]))
+        other = gd.select_cells(healpix_ds, np.array([40, 41]))
+        manifest = gd.init_pyramid_store({3: planned}, str(tmp_path))
+        (task,) = manifest.tasks
+
+        with pytest.raises(ManifestError, match="cell"):
+            gd.write_pyramid_task({3: other}, task)
+        assert not gd.is_task_done(task)
+        with xr.open_zarr(tmp_path / "level_3.zarr", chunks=None) as stored:
+            assert stored.temperature.isnull().all().item()
+
+        gd.write_pyramid_task({3: planned}, task)
+        with xr.open_zarr(tmp_path / "level_3.zarr", chunks=None) as stored:
+            np.testing.assert_array_equal(stored.cell.values, [2, 3])
+            np.testing.assert_array_equal(stored.temperature.values, planned.temperature.values)
+
     def test_review_case_resume_refuses_other_time_range(self, tmp_path: Path) -> None:
         old, new = _labelled(0), _labelled(100)
         manifest = gd.init_pyramid_store(old, str(tmp_path), split={"time": 2})
