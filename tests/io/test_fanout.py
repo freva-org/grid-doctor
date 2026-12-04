@@ -425,6 +425,24 @@ class TestIfExists:
                 if_exists="resume",
             )
 
+    def test_resume_refuses_changed_min_valid_fraction(self, tmp_path: Path, healpix_ds: xr.Dataset) -> None:
+        # The first parent has just three valid children under either plan.
+        healpix_ds.temperature.values[:, :4] = [1.0, 1.0, 1.0, np.nan]
+        fine = healpix_ds.chunk({"time": 1})
+        original = {2: gd.coarsen_healpix(fine, 2, min_valid_fraction=0.5)}
+        strict = {2: gd.coarsen_healpix(fine, 2, min_valid_fraction=1.0)}
+
+        manifest = gd.init_pyramid_store(original, str(tmp_path))
+        _run_all(original, manifest.tasks)
+        assert gd.check_pyramid_store(manifest).complete
+        with xr.open_zarr(tmp_path / "level_2.zarr", chunks=None) as stored:
+            assert stored.temperature.isel(time=0, cell=0).item() == 1.0
+        assert np.isnan(strict[2].temperature.isel(time=0, cell=0).compute().item())
+
+        assert gd.init_pyramid_store(original, str(tmp_path), if_exists="resume") == manifest
+        with pytest.raises(StoreExistsError):
+            gd.init_pyramid_store(strict, str(tmp_path), if_exists="resume")
+
     def test_resume_refuses_moved_store(self, tmp_path: Path) -> None:
         gd.init_pyramid_store(_pyramid(), str(tmp_path / "a"), split={"time": 4})
         shutil.copytree(tmp_path / "a", tmp_path / "b")
