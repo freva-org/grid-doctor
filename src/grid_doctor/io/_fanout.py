@@ -38,7 +38,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 import dask.array as da
 import numpy as np
@@ -75,6 +75,9 @@ from ._zarr import (
     store_all,
     stored_encodings,
 )
+
+if TYPE_CHECKING:
+    from ..types import XrVariable
 
 logger = logging.getLogger(__name__)
 
@@ -871,7 +874,7 @@ def write_pyramid_task(
     return task
 
 
-def _select_region(var: xr.Variable, spec: ArraySpec, task: WriteTask) -> xr.Variable:
+def _select_region(var: "XrVariable", spec: ArraySpec, task: WriteTask) -> "XrVariable":
     """Bring *var* to the task's region, accepting full or pre-subset data."""
     if set(var.dims) != set(spec.dims):
         raise ManifestError(f"{task.task_id}: {spec.name!r} has dims {var.dims}, the store expects {spec.dims}")

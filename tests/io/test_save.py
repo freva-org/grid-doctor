@@ -16,6 +16,7 @@ import zarr
 
 import grid_doctor as gd
 from grid_doctor.io._save import (
+    check_pyramid_levels,
     init_pyramid_store,
     save_pyramid,
 )
@@ -349,6 +350,15 @@ def test_save_pyramid_region_init_huge_finely_chunked(tmp_path):
 
 
 class TestSavePyramidMultiscales:
+    @pytest.fixture(autouse=True)
+    def _skip_level_check(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """The levels are too small for their level numbers, on purpose.
+
+        They test the coordinate dropping at fine levels (7 keeps them, 11
+        drops them), and a full level-11 grid is too big for a unit test.
+        """
+        monkeypatch.setattr("grid_doctor.io._save.check_pyramid_levels", lambda pyramid: None)
+
     def _make_pyramid_chunked_coord(self) -> dict[int, xr.Dataset]:
         def _create_dataset(level: int) -> xr.Dataset:
             num_cells = 3 * (4 ** int(level / 2))
@@ -621,6 +631,7 @@ class TestSavePyramidToS3Remote:
 
         dataset = _FakeDataset()
         with (
+            mock.patch("grid_doctor.io._save.check_pyramid_levels"),  # not a real dataset
             mock.patch("s3fs.S3FileSystem") as fs,
             mock.patch(
                 "s3fs.S3Map", return_value="s3-store"
@@ -807,3 +818,47 @@ class TestCoordinatesAttribute:
         out = omit_coordinates_attribute(ds)
         assert ds["ta"].attrs["coordinates"] == "latitude longitude"
         assert "coordinates" not in out["ta"].attrs
+
+
+class TestCheckPyramidLevels:
+    """save_pyramid and init_pyramid_store only write HEALPix data of the right level."""
+
+    @staticmethod
+    def _healpix(level: int, *, metadata: bool = True) -> xr.Dataset:
+        ds = xr.Dataset({"t": ("cell", np.zeros(12 * 4**level))}, coords={"cell": np.arange(12 * 4**level)})
+        return with_healpix_metadata(ds, level) if metadata else ds
+
+    @pytest.mark.parametrize("metadata", [True, False], ids=["metadata", "full-grid-without-metadata"])
+    def test_accepts_healpix_data(self, metadata: bool) -> None:
+        check_pyramid_levels({0: self._healpix(0, metadata=metadata), 2: self._healpix(2, metadata=metadata)})
+
+    def test_accepts_subsets_with_metadata(self) -> None:
+        subset = with_healpix_metadata(
+            xr.Dataset({"t": ("cell", np.zeros(3))}, coords={"cell": [5, 6, 7]}), 9, sparse=True
+        )
+        check_pyramid_levels({9: subset})
+
+    def test_rejects_latlon_data(self) -> None:
+        latlon = xr.Dataset({"t": (("lat", "lon"), np.zeros((18, 36)))})
+        with pytest.raises(ValueError, match=r"level 8 is not HEALPix data.*'lat': 18"):
+            check_pyramid_levels({8: latlon})
+
+    def test_rejects_wrong_level(self) -> None:
+        with pytest.raises(ValueError, match="level 3 holds HEALPix data of level 2"):
+            check_pyramid_levels({3: self._healpix(2)})
+
+    def test_rejects_wrong_cell_count_without_metadata(self) -> None:
+        with pytest.raises(ValueError, match="level 1 has 12 cells but no HEALPix metadata; .* has 48"):
+            check_pyramid_levels({1: self._healpix(0, metadata=False)})
+
+    @pytest.mark.parametrize("structure", ["flat", "multiscales"])
+    def test_save_pyramid_checks_before_writing(self, tmp_path: Path, structure: Literal["flat", "multiscales"]) -> None:
+        latlon = xr.Dataset({"t": (("lat", "lon"), np.zeros((18, 36)))})
+        with pytest.raises(ValueError, match="not HEALPix data"):
+            save_pyramid({8: latlon}, str(tmp_path / "out"), mode="w", structure=structure)
+        assert not (tmp_path / "out").exists()
+
+    def test_init_pyramid_store_checks_before_writing(self, tmp_path: Path) -> None:
+        with pytest.raises(ValueError, match="holds HEALPix data of level 2"):
+            gd.init_pyramid_store({3: self._healpix(2)}, str(tmp_path / "out"))
+        assert not (tmp_path / "out").exists()

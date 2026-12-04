@@ -35,6 +35,9 @@ IndexSlice: TypeAlias = "slice[int | None, int | None, int | None]"
 RegridFunc = Callable[[FloatingArray], FloatingArray]
 """A function regridding one block of values."""
 
+XrVariable: TypeAlias = "xr.Variable[tuple[int, ...], np.dtype[np.generic]]"  # type: ignore[type-arg,unused-ignore]
+"""An xarray Variable of any shape and dtype."""
+
 # ---------------------------------------------------------------------
 # Storage
 # ---------------------------------------------------------------------
