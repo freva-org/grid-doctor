@@ -255,39 +255,30 @@ def test_save_store(tmp_path, chunked):
     xr.testing.assert_equal(ds0, ds)
 
 
-def test_save_store_no_metadata(tmp_path, monkeypatch: pytest.MonkeyPatch):
+def test_get_healpix_level_of_healpix_data() -> None:
+    ds = with_healpix_metadata(xr.Dataset({"t": ("cell", np.zeros(12 * 4**2))}), 2)
+    assert ds.gd.get_healpix_level() == 2
 
-    def _create_dataset(level: int) -> xr.Dataset:
-        ds = xr.Dataset(
-            {"t": (("cell", "time"), np.random.randn(12 * (4**level), 100))},
-            coords={
-                "cell": np.arange(12 * (4**level), dtype=np.int64),
-                "time": np.arange(100, dtype=np.int64),
-            },
-        )
-        return ds.chunk({"time": 5})
 
-    fake_healpix_level = mock.MagicMock(return_value=7)
-    monkeypatch.setattr(xarray_accessor, "resolution_to_healpix_level", fake_healpix_level)
-    fake_resolution = mock.MagicMock(return_value=11)
-    monkeypatch.setattr(xarray_accessor, "get_latlon_resolution", fake_resolution)
+def test_get_healpix_level_from_resolution(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(xarray_accessor, "get_latlon_resolution", mock.MagicMock(return_value=0.1))
+    ds = xr.Dataset({"t": (("lat", "lon"), np.zeros((2, 2)))})
+    assert ds.gd.get_healpix_level() == gd.resolution_to_healpix_level(0.1)
 
-    level = 7
-    ds = _create_dataset(level)
-    kwargs = {
-        "mode": "w",
-    }
 
-    ds.gd.save_store(path=str(tmp_path), **kwargs)
-
-    fake_resolution.assert_called_with(ds)
-    fake_healpix_level.assert_called_with(11)
-
-    out_path = tmp_path / "level_7.zarr"
-    assert os.path.isdir(str(out_path))
-
-    ds0 = xr.open_zarr(str(out_path))
-    xr.testing.assert_equal(ds0, ds)
+@pytest.mark.parametrize(
+    "ds",
+    [
+        xr.Dataset({"t": (("lat", "lon"), np.zeros((18, 36)))}),
+        xr.Dataset({"t": ("cell", np.zeros(12 * 4**3))}, coords={"cell": np.arange(12 * 4**3)}),
+    ],
+    ids=["latlon", "healpix-without-metadata"],
+)
+def test_save_store_needs_metadata(tmp_path, ds: xr.Dataset) -> None:
+    """Without HEALPix metadata the level is unknown, so nothing is written."""
+    with pytest.raises(ValueError, match="save_store needs HEALPix data with its metadata"):
+        ds.gd.save_store(path=str(tmp_path), mode="w")
+    assert not any(tmp_path.iterdir())
 
 
 class TestDataTreeAccessor:

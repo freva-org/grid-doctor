@@ -636,9 +636,12 @@ class DatasetAccessor:
         return get_latlon_resolution(self._ds)
 
     def save_store(self, path: str, **kwargs: Any) -> None:
-        """Save the dataset at the level it is.
+        """Save HEALPix data as the pyramid level it is.
 
-        Requires the dataset to be in healpix.
+        Calls [`save_pyramid`][grid_doctor.save_pyramid] with this dataset
+        as its only level, the level recorded in its HEALPix metadata.  With
+        the default ``structure="flat"`` it is written to
+        ``<path>/level_<n>.zarr``.
 
         Parameters
         ----------
@@ -647,8 +650,26 @@ class DatasetAccessor:
             other value is treated as a local directory path.
         kwargs:
             Other arguments to be passed to [`save_pyramid`][grid_doctor.save_pyramid].
+
+        Raises
+        ------
+        ValueError
+            If the dataset has no HEALPix metadata, e.g. because it was not
+            regridded yet.
+
+        Examples
+        --------
+        ```python
+        ds.gd.regrid_to_healpix(9).gd.save_store("s3://bucket/tas")
+        ```
         """
-        level = self.get_healpix_level()
+        if not has_healpix_metadata(self._ds):
+            raise ValueError(
+                "save_store needs HEALPix data with its metadata, as written by "
+                "regrid_to_healpix.  Regrid the dataset first, e.g. "
+                "ds.gd.regrid_to_healpix(level).gd.save_store(path)."
+            )
+        level = HealpixMetadata.from_dataset(self._ds).grid.level
         save_pyramid({level: self._ds}, path, **kwargs)
 
 
