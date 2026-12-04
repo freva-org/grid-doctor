@@ -669,6 +669,29 @@ class TestMultiscalesStructure:
 class TestBuildSettings:
     """Workers must build their levels with the settings the init used."""
 
+    def test_worker_with_other_earth_model_writes_nothing(self, tmp_path: Path) -> None:
+        observation = xr.Dataset(
+            {"temperature": ("sample", [20.0])},
+            coords={"lat": ("sample", [45.0]), "lon": ("sample", [24.0])},
+        )
+        planned = gd.bin_to_healpix(observation, 4, ellipsoid="WGS84", source_units="deg").chunk({"cell": 384})
+        worker = gd.bin_to_healpix(observation, 4, ellipsoid="sphere", source_units="deg").chunk({"cell": 384})
+        np.testing.assert_array_equal(np.flatnonzero(planned.temperature.notnull().values), [154])
+        np.testing.assert_array_equal(np.flatnonzero(worker.temperature.notnull().values), [177])
+
+        manifest = gd.init_pyramid_store({4: planned}, str(tmp_path))
+        (task,) = manifest.tasks
+        with pytest.raises(ManifestError):
+            gd.write_pyramid_task({4: worker}, task)
+        assert not gd.is_task_done(task)
+        with xr.open_zarr(tmp_path / "level_4.zarr", chunks=None) as stored:
+            assert stored.temperature.isnull().all().item()
+
+        gd.write_pyramid_task({4: planned}, task)
+        assert gd.check_pyramid_store(manifest).complete
+        with xr.open_zarr(tmp_path / "level_4.zarr", chunks=None) as stored:
+            np.testing.assert_array_equal(stored.temperature.values, planned.temperature.values)
+
     def test_worker_with_other_coarsen_mode_writes_nothing(self, tmp_path: Path) -> None:
         source = _source()
         pyramid = _pyramid(source)
