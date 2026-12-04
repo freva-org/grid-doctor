@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Hashable, Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, Unpack
+from typing import TYPE_CHECKING, Literal, Unpack, cast
 
 import xarray as xr
 
@@ -36,6 +36,9 @@ from .types import (
     InitStoreOptions,
     Int64Array,
     MissingPolicy,
+    PyramidInitOptions,
+    PyramidOptions,
+    PyramidTaskOptions,
     RegridOptions,
     RemapMethod,
     S3Options,
@@ -450,6 +453,96 @@ class DatasetAccessor:
             ellipsoid=ellipsoid,
             nest=nest,
         )
+
+    def init_pyramid_store(
+        self,
+        path: str,
+        max_level: int | None = None,
+        min_level: int = 0,
+        **kwargs: Unpack[PyramidInitOptions],
+    ) -> PyramidManifest | None:
+        """Plan a fan-out conversion of this dataset into a pyramid store.
+
+        Builds the lazy pyramid with
+        [`create_healpix_pyramid`][grid_doctor.create_healpix_pyramid] and
+        passes it to [`init_pyramid_store`][grid_doctor.init_pyramid_store],
+        which creates the empty stores and plans the work.  Each task of the
+        returned manifest is then written with
+        [`write_pyramid_task`][grid_doctor.xarray_accessor.DatasetAccessor.write_pyramid_task],
+        typically one Slurm array-job element per task.
+
+        Opening the source is repeated by every task, so for many files it
+        pays to open them once and keep a virtual reference (e.g. with
+        VirtualiZarr or kerchunk) that later opens read cheaply.
+
+        Parameters
+        ----------
+        path:
+            Target prefix.  An ``"s3://bucket/pyramid"`` URL writes to S3; any
+            other value is treated as a local directory path.
+        max_level, min_level:
+            Levels of the pyramid, as for ``create_healpix_pyramid``.
+        **kwargs:
+            Options of ``create_healpix_pyramid`` (e.g. ``method``) and of
+            ``init_pyramid_store`` (e.g. ``split={"time": 72}``).  Pass the
+            pyramid options unchanged to every ``write_pyramid_task`` call:
+            the tasks must build the same pyramid the store was planned for.
+
+        Returns
+        -------
+        PyramidManifest or None
+            The plan, with one [`WriteTask`][grid_doctor.WriteTask] per unit
+            of work; ``None`` for ``structure="multiscales"``.
+
+        Examples
+        --------
+        ```python
+        options = {"max_level": 9, "method": "conservative"}
+        manifest = ds.gd.init_pyramid_store(path, split={"time": 72}, **options)
+        # in each array-job element:
+        ds.gd.write_pyramid_task(manifest.tasks[i], **options)
+        ```
+        """
+        store_keys = InitStoreOptions.__optional_keys__
+        store = cast(InitStoreOptions, {key: value for key, value in kwargs.items() if key in store_keys})
+        build = cast(PyramidOptions, {key: value for key, value in kwargs.items() if key not in store_keys})
+        pyramid = create_healpix_pyramid(self._ds, max_level, min_level, **build)
+        return init_pyramid_store(pyramid, path, **store)
+
+    def write_pyramid_task(
+        self,
+        task: WriteTask,
+        max_level: int | None = None,
+        min_level: int = 0,
+        **kwargs: Unpack[PyramidTaskOptions],
+    ) -> WriteTask:
+        """Convert and write one task of a store planned with ``init_pyramid_store``.
+
+        Selects the task's region of this dataset first (along the split
+        dimensions, e.g. its time steps), builds the pyramid of only that
+        slice with [`create_healpix_pyramid`][grid_doctor.create_healpix_pyramid],
+        and writes it with [`write_pyramid_task`][grid_doctor.write_pyramid_task].
+        So each task reads and regrids only its own part of the source.
+
+        Parameters
+        ----------
+        task:
+            The work unit, as taken from ``manifest.tasks``.
+        max_level, min_level:
+            Levels of the pyramid: the same as for ``init_pyramid_store``.
+        **kwargs:
+            The same pyramid options as for ``init_pyramid_store``, plus
+            ``s3_options`` for the target store.
+
+        Returns
+        -------
+        WriteTask
+            *task* itself, after its data has been written.
+        """
+        build = cast(PyramidOptions, {key: value for key, value in kwargs.items() if key != "s3_options"})
+        region = {dim: index for dim, index in task.isel().items() if dim in self._ds.dims}
+        pyramid = create_healpix_pyramid(self._ds.isel(region), max_level, min_level, **build)
+        return write_pyramid_task(pyramid, task, kwargs.get("s3_options"))
 
     def get_healpix_level(self) -> int:
         """Return the HEALPix level of the dataset.

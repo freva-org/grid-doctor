@@ -381,3 +381,85 @@ class TestDataTreeAccessor:
         (passed, path), kwargs = fake_init.call_args
         assert sorted(passed) == [0, 1] and path == "some/where"
         assert kwargs == {"split": {"time": 10}, "if_exists": "resume"}
+
+
+class TestPyramidFanoutFromSource:
+    """ds.gd.init_pyramid_store / write_pyramid_task on source data."""
+
+    @staticmethod
+    def _source() -> xr.Dataset:
+        rng = np.random.default_rng(0)
+        return xr.Dataset(
+            {"t": (("time", "lat", "lon"), rng.random((100, 4, 8)))},
+            coords={"time": np.arange(100), "lat": np.linspace(-60, 60, 4), "lon": np.linspace(0, 315, 8)},
+        ).chunk({"time": 25})
+
+    @staticmethod
+    def _fake_pyramid(seen: list[int]):
+        """A stand-in for create_healpix_pyramid that records the time steps it gets."""
+
+        def build(ds: xr.Dataset, max_level: int | None = None, min_level: int = 0, **kwargs: object):
+            seen.append(ds.sizes["time"])
+            mean = ds["t"].mean(("lat", "lon"))
+            return {
+                level: with_healpix_metadata(
+                    xr.Dataset(
+                        {"t": (("time", "cell"), (mean + level).data[:, None] * np.ones((1, 12 * 4**level)))},
+                        coords={"time": ds["time"], "cell": np.arange(12 * 4**level, dtype=np.int64)},
+                    ),
+                    level,
+                )
+                for level in range(min_level, (max_level or 1) + 1)
+            }
+
+        return build
+
+    def test_fanout_matches_save_pyramid(self, tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+        seen: list[int] = []
+        monkeypatch.setattr(xarray_accessor, "create_healpix_pyramid", self._fake_pyramid(seen))
+        source = self._source()
+
+        manifest = source.gd.init_pyramid_store(str(tmp_path / "fanout"), max_level=1, split={"time": 50})
+        assert manifest is not None and len(manifest.tasks) == 2
+        for task in manifest.tasks:
+            source.gd.write_pyramid_task(task, max_level=1)
+
+        # init built the full pyramid, each task only its own 50 time steps
+        assert seen == [100, 50, 50]
+        assert gd.check_pyramid_store(manifest).complete
+        gd.save_pyramid(self._fake_pyramid([])(source, 1), str(tmp_path / "direct"), mode="w")
+        for level in (0, 1):
+            xr.testing.assert_identical(
+                xr.open_zarr(str(tmp_path / "fanout" / f"level_{level}.zarr")),
+                xr.open_zarr(str(tmp_path / "direct" / f"level_{level}.zarr")),
+            )
+
+    def test_options_go_to_the_right_function(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        fake_build = mock.MagicMock(return_value={})
+        fake_init = mock.MagicMock()
+        monkeypatch.setattr(xarray_accessor, "create_healpix_pyramid", fake_build)
+        monkeypatch.setattr(xarray_accessor, "init_pyramid_store", fake_init)
+        source = self._source()
+
+        source.gd.init_pyramid_store(
+            "some/where", 7, method="conservative", coarsen_mode="mean", split={"time": 10}, s3_options={"anon": True}
+        )
+
+        fake_build.assert_called_once_with(source, 7, 0, method="conservative", coarsen_mode="mean")
+        fake_init.assert_called_once_with({}, "some/where", split={"time": 10}, s3_options={"anon": True})
+
+    def test_write_task_subsets_the_source(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        fake_build = mock.MagicMock(return_value={})
+        fake_write = mock.MagicMock(side_effect=lambda pyramid, task, s3: task)
+        monkeypatch.setattr(xarray_accessor, "create_healpix_pyramid", fake_build)
+        monkeypatch.setattr(xarray_accessor, "write_pyramid_task", fake_write)
+        task = mock.MagicMock()
+        task.isel.return_value = {"time": slice(25, 50), "level_only_dim": slice(0, 1)}
+        source = self._source()
+
+        assert source.gd.write_pyramid_task(task, 7, method="nearest", s3_options={"anon": True}) is task
+
+        (subset, level, min_level), kwargs = fake_build.call_args
+        xr.testing.assert_identical(subset, source.isel(time=slice(25, 50)))
+        assert (level, min_level, kwargs) == (7, 0, {"method": "nearest"})
+        fake_write.assert_called_once_with({}, task, {"anon": True})
