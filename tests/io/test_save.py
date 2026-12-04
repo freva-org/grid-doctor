@@ -847,6 +847,20 @@ class TestCheckPyramidLevels:
         with pytest.raises(ValueError):
             check_pyramid_levels({0: coarse, 1: fine})
 
+    def test_rejects_mixed_indexing_schemes(self) -> None:
+        ring = HealpixMetadata(HealpixGrid(level=0, indexing_scheme="ring")).apply(self._healpix(0, metadata=False))
+        with pytest.raises(ValueError, match=r"levels 0 and 1 use different HEALPix grids: \(ring.*\(nested"):
+            check_pyramid_levels({0: ring, 1: self._healpix(1)})
+
+    def test_rejects_other_earth_radius(self) -> None:
+        small = HealpixMetadata(HealpixGrid(level=0, earth_radius=6_000_000.0)).apply(self._healpix(0, metadata=False))
+        with pytest.raises(ValueError, match=r"\(nested, ellipsoid=sphere, earth_radius=6000000.0\)"):
+            check_pyramid_levels({0: small, 1: self._healpix(1)})
+
+    def test_levels_without_metadata_join_any_grid(self) -> None:
+        wgs84 = HealpixMetadata(HealpixGrid(level=0, ellipsoid="WGS84")).apply(self._healpix(0, metadata=False))
+        check_pyramid_levels({0: wgs84, 1: self._healpix(1, metadata=False)})
+
     def test_rejects_latlon_data(self) -> None:
         latlon = xr.Dataset({"t": (("lat", "lon"), np.zeros((18, 36)))})
         with pytest.raises(ValueError, match=r"level 8 is not HEALPix data.*'lat': 18"):

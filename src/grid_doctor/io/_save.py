@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Literal, overload
 
 import s3fs
 import xarray as xr
 
-from ..metadata import CELL_DIM, HealpixMetadata, has_healpix_metadata, level_group
+from ..metadata import CELL_DIM, HealpixGrid, HealpixMetadata, has_healpix_metadata, level_group
 from ..types import PyramidEncoding, Region, S3Options
 from ._fanout import (
     IfExists,
@@ -56,8 +57,11 @@ already implied by the cell index."""
 def check_pyramid_levels(pyramid: Mapping[int, xr.Dataset]) -> None:
     """Raise unless every dataset of *pyramid* is HEALPix data of its level.
 
-    A dataset with HEALPix metadata must record the level it is stored as.
-    One without must have a ``cell`` dimension of a full grid of that level
+    Every level needs a ``cell`` dimension.  A dataset with HEALPix
+    metadata must record the level it is stored as, and all levels with
+    metadata must share one grid (indexing scheme and earth model):
+    otherwise a coarse cell and its children cover different areas.  A
+    dataset without metadata must be a full grid of its level
     (``12 * 4**level`` cells).  This stops e.g. un-regridded lat/lon data
     from being written as ``level_<n>.zarr``.
 
@@ -66,25 +70,39 @@ def check_pyramid_levels(pyramid: Mapping[int, xr.Dataset]) -> None:
     ValueError
         Naming the level and what is wrong with its dataset.
     """
+    first: tuple[int, HealpixGrid] | None = None
     for level, dataset in pyramid.items():
-        if has_healpix_metadata(dataset):
-            recorded = HealpixMetadata.from_dataset(dataset).grid.level
-            if recorded != level:
-                raise ValueError(f"Pyramid level {level} holds HEALPix data of level {recorded}.")
-            continue
         cells = dataset.sizes.get(CELL_DIM)
         if cells is None:
             raise ValueError(
-                f"Pyramid level {level} is not HEALPix data: it has neither HEALPix metadata nor a "
-                f"{CELL_DIM!r} dimension (dimensions: {dict(dataset.sizes)}).  Regrid it first, e.g. "
-                "with regrid_to_healpix."
+                f"Pyramid level {level} is not HEALPix data: it has no {CELL_DIM!r} dimension "
+                f"(dimensions: {dict(dataset.sizes)}).  Regrid it first, e.g. with regrid_to_healpix."
             )
+        if has_healpix_metadata(dataset):
+            grid = HealpixMetadata.from_dataset(dataset).grid
+            if grid.level != level:
+                raise ValueError(f"Pyramid level {level} holds HEALPix data of level {grid.level}.")
+            if first is None:
+                first = (level, grid)
+            elif replace(grid, level=first[1].level) != first[1]:
+                raise ValueError(
+                    f"Pyramid levels {first[0]} and {level} use different HEALPix grids: "
+                    f"{_describe(first[1])} and {_describe(grid)}.  All levels must share one "
+                    "indexing scheme and earth model."
+                )
+            continue
         if cells != 12 * 4**level:
             raise ValueError(
                 f"Pyramid level {level} has {cells} cells but no HEALPix metadata; a full level-{level} "
                 f"grid has {12 * 4**level}.  Subsets need their HEALPix metadata (as written by "
                 "regrid_to_healpix and the select functions)."
             )
+
+
+def _describe(grid: HealpixGrid) -> str:
+    """Return the level-independent part of *grid* for error messages."""
+    radius = "" if grid.earth_radius is None else f", earth_radius={grid.earth_radius}"
+    return f"({grid.indexing_scheme}, ellipsoid={grid.ellipsoid}{radius})"
 
 
 @overload

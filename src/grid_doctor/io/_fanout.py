@@ -34,7 +34,7 @@ import os
 import socket
 import time
 import uuid
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -46,6 +46,7 @@ import s3fs
 import xarray as xr
 import zarr
 
+from ..metadata import Provenance
 from ..types import (
     BoolArray,
     EncodingDict,
@@ -812,6 +813,13 @@ def write_pyramid_task(
         spec = manifest.level(level)
         store = target.store(spec.store)
         group = zarr.open_group(store, mode="r+", zarr_format=task.zarr_format)
+        differences = provenance_differences(pyramid[level].attrs, group.attrs)
+        if differences:
+            raise ManifestError(
+                f"{task.task_id}: level {level} was built with other settings than the "
+                "init used (" + "; ".join(differences) + ").  Pass the same options to "
+                "every worker as to the init; nothing was written."
+            )
         encodings = stored_encodings(store, zarr_format=task.zarr_format)
         for name in task.variables:
             array_spec = spec.array(name)
@@ -872,6 +880,41 @@ def write_pyramid_task(
         marker["elapsed_s"],
     )
     return task
+
+
+_COMPARED_PROVENANCE = ("method", "coarsened_from_level", "coarsen_mode", "min_valid_fraction")
+"""Provenance fields that change the values; the package version does not."""
+
+
+def provenance_differences(built: Mapping[Hashable, object], stored: Mapping[str, object]) -> list[str]:
+    """Return how the provenance of a worker's level differs from the store's.
+
+    Only fields recorded on both sides are compared, so a pyramid whose
+    attributes were dropped (e.g. by an xarray operation) is not rejected
+    for that alone.
+
+    Parameters
+    ----------
+    built:
+        Attributes of the level the worker built.
+    stored:
+        Attributes the init wrote to the level's zarr group.
+
+    Returns
+    -------
+    list[str]
+        One ``"<field>: <built> != <stored>"`` entry per difference;
+        empty if the level was built the same way.
+    """
+    ours = Provenance.from_attrs(built)
+    stored_attrs: dict[Hashable, object] = {key: value for key, value in stored.items()}
+    theirs = Provenance.from_attrs(stored_attrs)
+    differences = []
+    for name in _COMPARED_PROVENANCE:
+        mine, init = getattr(ours, name), getattr(theirs, name)
+        if mine is not None and init is not None and mine != init:
+            differences.append(f"{name}: {mine!r} != {init!r} at init")
+    return differences
 
 
 def _select_region(var: "XrVariable", spec: ArraySpec, task: WriteTask) -> "XrVariable":
