@@ -15,6 +15,7 @@ import xarray as xr
 
 import grid_doctor as gd
 from grid_doctor import xarray_accessor
+from grid_doctor.io import ManifestError
 from grid_doctor.select import _DEFAULT_QUERY_DELTA
 from grid_doctor.xarray_accessor import DatasetAccessor, DataTreeAccessor
 
@@ -433,6 +434,43 @@ class TestPyramidFanoutFromSource:
                 xr.open_zarr(str(tmp_path / "fanout" / f"level_{level}.zarr")),
                 xr.open_zarr(str(tmp_path / "direct" / f"level_{level}.zarr")),
             )
+
+    def test_worker_respects_planned_min_valid_fraction(self, tmp_path: Path) -> None:
+        # Identity weights map each sample to one of the 48 level-1 cells.
+        ids = np.arange(1, 49)
+        weights = tmp_path / "weights.nc"
+        xr.Dataset(
+            {"row": ("n", ids), "col": ("n", ids), "S": ("n", np.ones(48))},
+            attrs={
+                "grid_doctor_level": 1,
+                "grid_doctor_ellipsoid": "sphere",
+                "grid_doctor_source_dims": '["sample"]',
+            },
+        ).to_netcdf(weights)
+        values = np.ones((2, 48))
+        values[:, 0] = np.nan  # first parent has three valid children at both times
+        source = xr.Dataset({"t": (("time", "sample"), values)}, coords={"time": [0, 1]}).chunk({"time": 1})
+        path = tmp_path / "pyramid"
+        options = dict(max_level=1, weights_path=weights, backend="scipy")
+        manifest = source.gd.init_pyramid_store(str(path), split={"time": 1}, min_valid_fraction=1.0, **options)
+        assert manifest is not None
+        first, second = manifest.tasks
+
+        source.gd.write_pyramid_task(first, min_valid_fraction=1.0, **options)
+        try:
+            source.gd.write_pyramid_task(second, **options)
+        except ManifestError:
+            # Rejecting an incompatible worker before it writes is also safe.
+            assert not gd.is_task_done(second)
+            with xr.open_zarr(path / "level_0.zarr", chunks=None) as coarse:
+                assert np.isnan(coarse.t.isel(time=1).values).all()
+            source.gd.write_pyramid_task(second, min_valid_fraction=1.0, **options)
+
+        assert gd.check_pyramid_store(manifest).complete
+        with xr.open_zarr(path / "level_0.zarr", chunks=None) as coarse:
+            assert coarse.attrs["grid_doctor_min_valid_fraction"] == 1.0
+            np.testing.assert_equal(coarse.t.isel(cell=1).values, [1.0, 1.0])
+            np.testing.assert_equal(coarse.t.isel(cell=0).values, [np.nan, np.nan])
 
     def test_options_go_to_the_right_function(self, monkeypatch: pytest.MonkeyPatch) -> None:
         fake_build = mock.MagicMock(return_value={})
