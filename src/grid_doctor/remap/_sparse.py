@@ -65,7 +65,8 @@ def extract_sparse_weights(
     One-based indices (as produced by ESMF) are converted to
     zero-based automatically.
 
-    Args:
+    Parameters
+    -------
         row: Destination (target) indices.
         col: Source indices.
         values: Weight values.
@@ -76,10 +77,12 @@ def extract_sparse_weights(
             too small when the last source cells are never used (e.g.
             ``nearest``).
 
-    Returns:
+    Returns
+    -------
         ``(matrix, n_target, n_source)``.
 
-    Raises:
+    Raises
+    -------
         ValueError: When the arrays have mismatched lengths or are
             empty.
     """
@@ -135,7 +138,8 @@ except ModuleNotFoundError:  # pragma: no cover
 def _build_numba_kernels() -> dict[tuple[str, bool], _Kernel] | None:
     """JIT-compile the fused Numba kernels on first use.
 
-    Returns:
+    Returns
+    -------
         Kernels keyed by ``(missing_policy, parallel)``, or ``None``
         when Numba is not available.
     """
@@ -244,14 +248,16 @@ def _apply_numba_single(
 ) -> FloatArray:
     """Apply weights to a single 1-D field using the Numba kernel.
 
-    Args:
+    Parameters
+    -------
         matrix: CSR weight matrix ``(n_target, n_source)``.
         values_1d: Source field, shape ``(n_source,)``.
         missing_policy: NaN handling strategy.
         parallel: Use the multi-threaded kernel.  Pass ``False`` when
             the caller already runs in parallel threads.
 
-    Returns:
+    Returns
+    -------
         Remapped field, shape ``(n_target,)``.
     """
     kernels = _get_numba_kernels()
@@ -277,12 +283,14 @@ def _apply_scipy_batched(
 ) -> FloatArray:
     """Apply weights to many slices in one batched sparse matmul.
 
-    Args:
+    Parameters
+    -------
         matrix: CSR weight matrix ``(n_target, n_source)``.
         values_2d: Source fields, shape ``(n_batch, n_source)``.
         missing_policy: NaN handling strategy.
 
-    Returns:
+    Returns
+    -------
         Remapped fields, shape ``(n_batch, n_target)``.
     """
     valid = np.isfinite(values_2d)
@@ -334,10 +342,12 @@ class _GpuMatrixCache:
     def get(self, matrix: csr_matrix) -> cp_csr_matrix:
         """Return the GPU-side CSR matrix, transferring if needed.
 
-        Args:
+        Parameters
+        -------
             matrix: Host-side SciPy CSR matrix.
 
-        Returns:
+        Returns
+        -------
             CuPy CSR matrix on the current GPU device.
         """
         key = id(matrix)
@@ -364,16 +374,19 @@ def _apply_cupy_batched(
     is transferred to the GPU, the sparse matmul runs via cuSPARSE,
     and the result is transferred back to host memory.
 
-    Args:
+    Parameters
+    -------
         matrix: Host-side CSR weight matrix
             ``(n_target, n_source)``.
         values_2d: Source fields, shape ``(n_batch, n_source)``.
         missing_policy: NaN handling strategy.
 
-    Returns:
+    Returns
+    -------
         Remapped fields on the host, shape ``(n_batch, n_target)``.
 
-    Raises:
+    Raises
+    -------
         RuntimeError: When CuPy is not available.
     """
     if not _HAS_CUPY or _gpu_cache is None:
@@ -435,7 +448,8 @@ def apply_weights_nd(
       CSR kernel with zero intermediate arrays.
     - ``"scipy"`` otherwise: batched sparse matmul via BLAS.
 
-    Args:
+    Parameters
+    -------
         values: Source data with shape
             ``(*batch_dims, *source_dims)``.
         matrix: CSR weight matrix ``(n_target, n_source)``.
@@ -451,7 +465,8 @@ def apply_weights_nd(
         parallel: Let the Numba kernel use its own thread team.  Set
             ``False`` inside dask tasks, which are already parallel.
 
-    Returns:
+    Returns
+    -------
         Remapped array with shape ``(*batch_dims, n_target)``.
     """
     # float32 sources stay float32: the kernels accumulate in float64

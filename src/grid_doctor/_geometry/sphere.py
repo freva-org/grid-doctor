@@ -16,11 +16,13 @@ def _lonlat_to_xyz(lon_deg: FloatArray, lat_deg: FloatArray) -> FloatArray:
     Both inputs are broadcast together before conversion, so any
     compatible shapes are accepted.
 
-    Args:
+    Parameters
+    -------
         lon_deg: Longitude in degrees.
         lat_deg: Latitude in degrees.
 
-    Returns:
+    Returns
+    -------
         Array of shape ``(*broadcast_shape, 3)`` with
         ``(x, y, z)`` columns.
     """
@@ -48,16 +50,19 @@ def _xyz_to_lonlat(
 ) -> tuple[float, float] | tuple[FloatArray, FloatArray]:
     """Convert Cartesian unit-sphere vectors back to lon/lat in degrees.
 
-    Args:
+    Parameters
+    -------
         xyz: Either a single ``(3,)`` vector or, when *batch* is
             *True*, an array of shape ``(..., 3)``.
         batch: When *True* the function operates element-wise over the
             leading dimensions and returns arrays instead of scalars.
 
-    Returns:
+    Returns
+    -------
         ``(lon_deg, lat_deg)`` as scalars (default) or arrays.
 
-    Raises:
+    Raises
+    -------
         ValueError: When any vector has zero length.
     """
     if batch:
@@ -90,11 +95,13 @@ def _spherical_centroid(
     The centroid is computed as the mean Cartesian vector projected back
     onto the unit sphere.
 
-    Args:
+    Parameters
+    -------
         lon_deg: Longitude values in degrees.
         lat_deg: Latitude values in degrees.
 
-    Returns:
+    Returns
+    -------
         ``(lon_deg, lat_deg)`` of the centroid.
     """
     xyz = _lonlat_to_xyz(lon_deg, lat_deg)
@@ -110,11 +117,13 @@ def _ensure_ccw(
     The winding test is performed in a local tangent-plane projection
     centred on the polygon's spherical centroid.
 
-    Args:
+    Parameters
+    -------
         lon_deg: Polygon vertex longitudes in degrees.
         lat_deg: Polygon vertex latitudes in degrees.
 
-    Returns:
+    Returns
+    -------
         ``(lon_deg, lat_deg)`` in counter-clockwise order.
     """
     pts = _lonlat_to_xyz(lon_deg, lat_deg)
@@ -156,16 +165,19 @@ def _vectorized_polygon_centres(
     The centre of each polygon is the normalised mean Cartesian vector
     of its valid corners, projected back to lon/lat.
 
-    Args:
+    Parameters
+    -------
         cell_lon: Corner longitudes, shape ``(n_face, max_corners)``.
             Invalid slots contain ``NaN``.
         cell_lat: Corner latitudes, same shape as *cell_lon*.
 
-    Returns:
+    Returns
+    -------
         ``(face_lon, face_lat)`` in degrees, each shape ``(n_face,)``.
         Longitudes are canonicalised to ``[-180, 180)``.
 
-    Raises:
+    Raises
+    -------
         ValueError: When any polygon has no valid corners or the
             mean vector has zero length.
     """

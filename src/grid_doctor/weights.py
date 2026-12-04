@@ -85,7 +85,8 @@ class SourceDescription:
     [`digest`][grid_doctor.weights.SourceDescription.digest] is, i.e. when
     they describe the same normalised geometry.
 
-    Attributes:
+    Attributes
+    -------
         dataset: Materialised gridpoint dataset used for weight
             generation.
         geometry: Normalised geometry dataset (degrees, longitudes in
@@ -222,7 +223,8 @@ class WeightsDescription:
     geometry (by [`digest`][grid_doctor.weights.SourceDescription.digest]),
     target and method.
 
-    Attributes:
+    Attributes
+    -------
         source: Source description.
         target: HEALPix target grid.
         method: Remapping method.
@@ -320,7 +322,8 @@ class WeightsRef:
     renumbering of their rows when they are applied, so it needs no file
     of its own.
 
-    Attributes:
+    Attributes
+    -------
         method: Remapping method.
         level: HEALPix level.
         key: Source digest (sha256 hex digest); see
@@ -350,8 +353,9 @@ class WeightsRef:
     def __post_init__(self) -> None:
         """Lowercase every string field, so one set of weights has one path, and validate them.
 
-        Raises:
-            ValueError: If a field cannot appear in a weight reference.
+        Raises
+        -------
+        ValueError: If a field cannot appear in a weight reference.
         """
         for name in self.__dataclass_fields__:
             value = getattr(self, name)
@@ -379,8 +383,9 @@ class WeightsRef:
     def parse(cls, path: str) -> WeightsRef:
         """Parse a relative weight file path, the inverse of [`path`][grid_doctor.weights.WeightsRef.path].
 
-        Raises:
-            ValueError: If *path* does not follow the layout.
+        Raises
+        -------
+        ValueError: If *path* does not follow the layout.
         """
         *dirs, file = path.strip("/").split("/")
         pairs = [d.partition("=") for d in dirs]
@@ -660,7 +665,8 @@ def check_coverage(path: str | Path) -> None:
     generated (and stored) with unmapped cells ignored. Files without the
     unmapped-cells attribute (older files) pass.
 
-    Raises:
+    Raises
+    -------
         ValueError: If the file records unmapped target cells.
     """
     with xr.open_dataset(path) as ds:

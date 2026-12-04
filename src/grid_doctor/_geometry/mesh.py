@@ -39,7 +39,8 @@ class PolygonMesh:
     curvilinear, unstructured, and HEALPix grids.  All coordinate values
     are in degrees.
 
-    Attributes:
+    Attributes
+    -------
         node_lon: Flattened node longitudes in degrees, shape
             `(n_node,)`.
         node_lat: Flattened node latitudes in degrees, shape
@@ -79,13 +80,16 @@ def _infer_bounds_1d(values: FloatArray) -> FloatArray:
     The boundaries are placed at the midpoints between consecutive
     centres, with half-step extrapolation at both ends.
 
-    Args:
+    Parameters
+    -------
         values: Sorted 1-D coordinate centres.
 
-    Returns:
+    Returns
+    -------
         Array of length ``values.size + 1``.
 
-    Raises:
+    Raises
+    -------
         ValueError: When *values* is not 1-D or has fewer than two
             elements.
     """
@@ -115,16 +119,19 @@ def _infer_curvilinear_corners(
 
     The implementation is fully vectorised: no Python loops are used.
 
-    Args:
+    Parameters
+    -------
         lat_deg: 2-D latitude centres with shape ``(ny, nx)``.
         lon_deg: 2-D longitude centres with shape ``(ny, nx)``.
 
-    Returns:
+    Returns
+    -------
         ``(lat_corner, lon_corner)`` each with shape
         ``(ny + 1, nx + 1)`` in degrees.  Longitudes are
         canonicalised to ``[-180, 180)``.
 
-    Raises:
+    Raises
+    -------
         ValueError: When the inputs are not two-dimensional.
     """
     if lat_deg.ndim != 2 or lon_deg.ndim != 2:
@@ -165,10 +172,12 @@ def _infer_curvilinear_corners(
 def _median_positive_step(values: FloatArray) -> float:
     """Return the median positive step size in a sorted array.
 
-    Args:
+    Parameters
+    -------
         values: 1-D coordinate values (need not be sorted).
 
-    Returns:
+    Returns
+    -------
         Median of the positive finite differences, or ``0.0`` when
         no positive step exists.
     """
@@ -188,10 +197,12 @@ def _lon_coverage_from_centres(lon_deg: FloatArray) -> float:
     width so that a global grid with centres at ``0, 15, ..., 345``
     reports a coverage of ``360``.
 
-    Args:
+    Parameters
+    -------
         lon_deg: Longitude centres in degrees.
 
-    Returns:
+    Returns
+    -------
         Estimated coverage in degrees, clamped to ``[0, 360]``.
     """
     lon = np.mod(lon_deg[np.isfinite(lon_deg)], 360.0)
@@ -212,10 +223,12 @@ def _lat_coverage_from_centres(lat_deg: FloatArray) -> float:
 
     One representative cell height is added to the raw span.
 
-    Args:
+    Parameters
+    -------
         lat_deg: Latitude centres in degrees.
 
-    Returns:
+    Returns
+    -------
         Estimated coverage in degrees, clamped to ``[0, 180]``.
     """
     lat = lat_deg[np.isfinite(lat_deg)]
@@ -239,11 +252,13 @@ def _looks_global(
     The test passes when the estimated longitude coverage is at least
     350 degrees and the latitude coverage is at least 170 degrees.
 
-    Args:
+    Parameters
+    -------
         ds: Source dataset.
         source_units: Angular unit convention.
 
-    Returns:
+    Returns
+    -------
         *True* when the source appears global.
     """
     lat, lon = _get_latlon_arrays(ds)
@@ -266,16 +281,19 @@ def _classify_source_kind(
 ) -> SourceKind:
     """Classify the source grid representation.
 
-    Args:
+    Parameters
+    -------
         ds: Source geometry dataset.
         explicit_kind: Caller-specified kind; returned as-is unless
             ``"auto"``.
 
-    Returns:
+    Returns
+    -------
         One of ``"regular"``, ``"curvilinear"``, or
         ``"unstructured"``.
 
-    Raises:
+    Raises
+    -------
         ValueError: When automatic classification fails.
     """
     if explicit_kind != "auto":
@@ -310,11 +328,13 @@ def _regular_grid_mesh(
     continuous sequence before the bounds are inferred, keeping the cell
     order.  Canonicalisation of face centres is applied internally.
 
-    Args:
+    Parameters
+    -------
         lat: 1-D latitude centres in degrees, shape ``(ny,)``.
         lon: 1-D longitude centres in degrees, shape ``(nx,)``.
 
-    Returns:
+    Returns
+    -------
         Compact polygon mesh.
     """
     lon = np.unwrap(lon.astype(np.float64, copy=False), period=360.0)
@@ -391,11 +411,13 @@ def _curvilinear_grid_mesh(
     Corner nodes are inferred with
     [`_infer_curvilinear_corners`][grid_doctor._geometry.mesh._infer_curvilinear_corners].
 
-    Args:
+    Parameters
+    -------
         lat: 2-D latitude centres, shape ``(ny, nx)``.
         lon: 2-D longitude centres, shape ``(ny, nx)``.
 
-    Returns:
+    Returns
+    -------
         Compact polygon mesh.
     """
     lat_corner, lon_corner = _infer_curvilinear_corners(lat, lon)
@@ -459,7 +481,8 @@ def _corner_mesh_from_arrays(
     *node_round_ndigits* decimal digits and using
     :func:`numpy.unique` on a structured ``(lon, lat)`` key.
 
-    Args:
+    Parameters
+    -------
         cell_lon: Corner longitudes, shape
             ``(n_face, max_face_nodes)``.  Invalid slots contain
             ``NaN``.
@@ -467,10 +490,12 @@ def _corner_mesh_from_arrays(
         node_round_ndigits: Number of decimal digits used for the
             deduplication rounding.
 
-    Returns:
+    Returns
+    -------
         Compact polygon mesh with deduplicated nodes.
 
-    Raises:
+    Raises
+    -------
         ValueError: When any face has fewer than three valid vertices.
     """
     if cell_lon.ndim != 2 or cell_lat.ndim != 2 or cell_lon.shape != cell_lat.shape:
@@ -552,10 +577,12 @@ def _mesh_to_polygons(
 
     This helper is intended for tests and small debugging scenarios.
 
-    Args:
+    Parameters
+    -------
         mesh: Source polygon mesh.
 
-    Returns:
+    Returns
+    -------
         List of ``(lon_deg, lat_deg)`` vertex arrays, one per face.
     """
     polygons: list[tuple[FloatArray, FloatArray]] = []
@@ -570,10 +597,12 @@ def _polygons_to_corner_arrays(
 ) -> tuple[FloatArray, FloatArray]:
     """Convert polygon tuples into NaN-padded corner arrays.
 
-    Args:
+    Parameters
+    -------
         polygons: List of ``(lon_deg, lat_deg)`` vertex arrays.
 
-    Returns:
+    Returns
+    -------
         ``(cell_lon, cell_lat)`` each with shape
         ``(n_face, max_face_nodes)``, padded with ``NaN``.
     """
@@ -606,15 +635,18 @@ def _source_mesh(
     [`_corner_mesh_from_arrays`][grid_doctor._geometry.mesh._corner_mesh_from_arrays]
     depending on the coordinate layout.
 
-    Args:
+    Parameters
+    -------
         ds: Source geometry dataset.
         source_units: Angular unit convention.
 
-    Returns:
+    Returns
+    -------
         ``(mesh, source_dims)`` where *source_dims* gives the
         dimension names in flattening order.
 
-    Raises:
+    Raises
+    -------
         ValueError: When the grid type cannot be handled or required
             vertex coordinates are missing.
     """
@@ -652,10 +684,12 @@ def _source_mesh(
 def _target_healpix_mesh(grid: HealpixGrid) -> tuple[Int64Array, PolygonMesh]:
     """Return the HEALPix destination mesh.
 
-    Args:
+    Parameters
+    -------
         grid: Target HEALPix grid.
 
-    Returns:
+    Returns
+    -------
         ``(ipix, mesh)`` where *ipix* is the pixel index array.
     """
     module, kwargs = _require_healpix_geo_module(grid)
