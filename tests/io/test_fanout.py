@@ -23,8 +23,9 @@ from grid_doctor.io import (
     StoreReport,
 )
 from grid_doctor.io import _fanout as fanout
-from grid_doctor.io._fanout import IncompleteStoreError
+from grid_doctor.io._fanout import IncompleteStoreError, provenance_differences
 from grid_doctor.io._save import save_pyramid
+from grid_doctor.pyramid import create_healpix_pyramid
 
 from ..helpers import _weight_file
 from ..io.fanout_helpers import _WEIGHTS, MAX_LEVEL, _assert_store_equals_pyramid, _pyramid, _run_all, _source
@@ -626,3 +627,42 @@ class TestMultiscalesStructure:
                 _pyramid(), str(tmp_path / "tree.zarr"), structure="multiscales", **kwargs
             )
         assert not (tmp_path / "tree.zarr").exists()
+
+
+class TestBuildSettings:
+    """Workers must build their levels with the settings the init used."""
+
+    def test_worker_with_other_coarsen_mode_writes_nothing(self, tmp_path: Path) -> None:
+        source = _source()
+        pyramid = _pyramid(source)
+        manifest = gd.init_pyramid_store(pyramid, str(tmp_path), split={"time": 2})
+        other = create_healpix_pyramid(
+            source, max_level=MAX_LEVEL, min_level=0, weights_path=_WEIGHTS[0], cell_chunks=192, coarsen_mode="mode"
+        )
+        with pytest.raises(ManifestError, match="coarsen_mode: 'mode' != 'mean' at init.*nothing was written"):
+            gd.write_pyramid_task(other, manifest.tasks[0])
+        assert not gd.is_task_done(manifest.tasks[0])
+        _run_all(pyramid, manifest.tasks)
+        _assert_store_equals_pyramid(tmp_path, pyramid)
+
+    def test_worker_without_attributes_is_accepted(self, tmp_path: Path) -> None:
+        pyramid = _pyramid()
+        manifest = gd.init_pyramid_store(pyramid, str(tmp_path), split={"time": 2})
+        bare = {level: ds.drop_attrs(deep=False) for level, ds in pyramid.items()}
+        _run_all(bare, manifest.tasks)
+        assert gd.check_pyramid_store(manifest).complete
+
+    def test_only_fields_recorded_on_both_sides_count(self) -> None:
+        stored = {
+            "grid_doctor_version": "1.0",
+            "grid_doctor_method": "conservative",
+            "grid_doctor_min_valid_fraction": 1.0,
+        }
+        assert provenance_differences({"grid_doctor_version": "2.0"}, stored) == []
+        assert provenance_differences({"grid_doctor_coarsen_mode": "mode"}, stored) == []
+        assert provenance_differences(
+            {"grid_doctor_method": "nearest", "grid_doctor_min_valid_fraction": 0.5}, stored
+        ) == [
+            "method: 'nearest' != 'conservative' at init",
+            "min_valid_fraction: 0.5 != 1.0 at init",
+        ]

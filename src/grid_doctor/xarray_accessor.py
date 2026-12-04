@@ -1,12 +1,27 @@
 """xarray accessors: ``ds.gd`` on datasets and ``dt.gd`` on pyramids.
 
-Importing ``grid_doctor`` registers both, so that grid-doctor's functions
-can be called as methods, e.g. ``ds.gd.regrid_to_healpix(level)`` or
-``dt.gd.save_pyramid(path)``.  The methods are not there yet: this module
-only registers the namespaces.
+Importing ``grid_doctor`` registers both, so grid-doctor's functions can be
+called as methods.  Each method calls the function of the same name (or,
+for the stores, the matching pyramid function) and returns its result;
+nothing is stored on the accessor.
 
-[`regrid_to_healpix`][grid_doctor.xarray_accessor.DatasetAccessor.regrid_to_healpix] computes or
-reuses one and applies it.  Two methods are supported:
+```python
+import grid_doctor as gd  # registers ds.gd and dt.gd
+
+level = ds.gd.get_healpix_level()          # level matching the resolution
+pyramid = ds.gd.create_healpix_pyramid()   # {level: Dataset}
+hpx = ds.gd.regrid_to_healpix(level)       # one level
+hpx.gd.save_store("s3://bucket/tas")       # writes level_<n>.zarr
+alps = hpx.gd.select_bbox(lon=(5, 17), lat=(43, 49))
+
+dt = xr.open_datatree("s3://bucket/tas.zarr", engine="zarr")
+dt.gd.save_store("/work/tas")              # a pyramid held as a DataTree
+```
+
+For large conversions on an HPC system,
+[`init_pyramid_store`][grid_doctor.xarray_accessor.DatasetAccessor.init_pyramid_store]
+and [`write_pyramid_task`][grid_doctor.xarray_accessor.DatasetAccessor.write_pyramid_task]
+split the work into tasks, e.g. one per Slurm array-job element.
 """
 
 from __future__ import annotations
@@ -14,16 +29,17 @@ from __future__ import annotations
 import logging
 from collections.abc import Hashable, Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, Unpack
+from typing import TYPE_CHECKING, Literal, Unpack, cast
 
 import xarray as xr
 
 if TYPE_CHECKING:
+    from .io import PyramidManifest, WriteTask
     from .weights import SourceDescription
 
 from ._geometry.coords import get_latlon_resolution
 from ._geometry.healpix import resolution_to_healpix_level
-from .io import save_pyramid
+from .io import init_pyramid_store, save_pyramid, write_pyramid_task
 from .metadata import LEVEL_PREFIX, HealpixMetadata, has_healpix_metadata
 from .pyramid import create_healpix_pyramid
 from .remap import apply_weight_file, compute_healpix_weights, regrid_to_healpix
@@ -32,10 +48,16 @@ from .types import (
     ApplyBackend,
     CoarsenMode,
     Ellipsoid,
+    InitStoreOptions,
     Int64Array,
     MissingPolicy,
+    PyramidInitOptions,
+    PyramidOptions,
+    PyramidTaskOptions,
     RegridOptions,
     RemapMethod,
+    S3Options,
+    SaveOptions,
     SourceKind,
     SourceUnits,
     ValidFraction,
@@ -269,7 +291,7 @@ class DatasetAccessor:
     ) -> Path:
         """Generate a reusable NetCDF weight file for HEALPix remapping.
 
-            Parameters
+        Parameters
         ----------
         level:
             HEALPix refinement level.  ``nside = 2**level``.
@@ -359,7 +381,7 @@ class DatasetAccessor:
     ) -> xr.Dataset:
         """Apply a previously generated ESMF weight file.
 
-            Uses the batched engine in
+        Uses the batched engine in
         `grid_doctor.remap._sparse` which replaces per-slice
         ``vectorize=True`` with a single batched sparse matmul for a
         typical 10–50× speedup.
@@ -447,6 +469,96 @@ class DatasetAccessor:
             nest=nest,
         )
 
+    def init_pyramid_store(
+        self,
+        path: str,
+        max_level: int | None = None,
+        min_level: int = 0,
+        **kwargs: Unpack[PyramidInitOptions],
+    ) -> PyramidManifest | None:
+        """Plan a fan-out conversion of this dataset into a pyramid store.
+
+        Builds the lazy pyramid with
+        [`create_healpix_pyramid`][grid_doctor.create_healpix_pyramid] and
+        passes it to [`init_pyramid_store`][grid_doctor.init_pyramid_store],
+        which creates the empty stores and plans the work.  Each task of the
+        returned manifest is then written with
+        [`write_pyramid_task`][grid_doctor.xarray_accessor.DatasetAccessor.write_pyramid_task],
+        typically one Slurm array-job element per task.
+
+        Opening the source is repeated by every task, so for many files it
+        pays to open them once and keep a virtual reference (e.g. with
+        VirtualiZarr or kerchunk) that later opens read cheaply.
+
+        Parameters
+        ----------
+        path:
+            Target prefix.  An ``"s3://bucket/pyramid"`` URL writes to S3; any
+            other value is treated as a local directory path.
+        max_level, min_level:
+            Levels of the pyramid, as for ``create_healpix_pyramid``.
+        **kwargs:
+            Options of ``create_healpix_pyramid`` (e.g. ``method``) and of
+            ``init_pyramid_store`` (e.g. ``split={"time": 72}``).  Pass the
+            pyramid options unchanged to every ``write_pyramid_task`` call:
+            the tasks must build the same pyramid the store was planned for.
+
+        Returns
+        -------
+        PyramidManifest or None
+            The plan, with one [`WriteTask`][grid_doctor.WriteTask] per unit
+            of work; ``None`` for ``structure="multiscales"``.
+
+        Examples
+        --------
+        ```python
+        options = {"max_level": 9, "method": "conservative"}
+        manifest = ds.gd.init_pyramid_store(path, split={"time": 72}, **options)
+        # in each array-job element:
+        ds.gd.write_pyramid_task(manifest.tasks[i], **options)
+        ```
+        """
+        store_keys = InitStoreOptions.__optional_keys__
+        store = cast(InitStoreOptions, {key: value for key, value in kwargs.items() if key in store_keys})
+        build = cast(PyramidOptions, {key: value for key, value in kwargs.items() if key not in store_keys})
+        pyramid = create_healpix_pyramid(self._ds, max_level, min_level, **build)
+        return init_pyramid_store(pyramid, path, **store)
+
+    def write_pyramid_task(
+        self,
+        task: WriteTask,
+        max_level: int | None = None,
+        min_level: int = 0,
+        **kwargs: Unpack[PyramidTaskOptions],
+    ) -> WriteTask:
+        """Convert and write one task of a store planned with ``init_pyramid_store``.
+
+        Selects the task's region of this dataset first (along the split
+        dimensions, e.g. its time steps), builds the pyramid of only that
+        slice with [`create_healpix_pyramid`][grid_doctor.create_healpix_pyramid],
+        and writes it with [`write_pyramid_task`][grid_doctor.write_pyramid_task].
+        So each task reads and regrids only its own part of the source.
+
+        Parameters
+        ----------
+        task:
+            The work unit, as taken from ``manifest.tasks``.
+        max_level, min_level:
+            Levels of the pyramid: the same as for ``init_pyramid_store``.
+        **kwargs:
+            The same pyramid options as for ``init_pyramid_store``, plus
+            ``s3_options`` for the target store.
+
+        Returns
+        -------
+        WriteTask
+            *task* itself, after its data has been written.
+        """
+        build = cast(PyramidOptions, {key: value for key, value in kwargs.items() if key != "s3_options"})
+        region = {dim: index for dim, index in task.isel().items() if dim in self._ds.dims}
+        pyramid = create_healpix_pyramid(self._ds.isel(region), max_level, min_level, **build)
+        return write_pyramid_task(pyramid, task, kwargs.get("s3_options"))
+
     def get_healpix_level(self) -> int:
         """Return the HEALPix level of the dataset.
 
@@ -467,7 +579,7 @@ class DatasetAccessor:
     ) -> xr.Dataset:
         """Extract the given HEALPix cells from the dataset.
 
-            Works on dense datasets (positional index equals cell ID, with or
+        Works on dense datasets (positional index equals cell ID, with or
         without materialised coordinates) and on compact subsets (``cell``
         coordinate holds actual IDs).  Contiguous ID runs are read as
         contiguous slices, so a spatially compact selection touches only
@@ -510,7 +622,7 @@ class DatasetAccessor:
     ) -> xr.Dataset:
         """Extract all cells covering a geographic bounding box.
 
-            The box is rasterised at the coarse level ``level - query_delta``;
+        The box is rasterised at the coarse level ``level - query_delta``;
         every coarse parent expands to one contiguous fine-level range of
         ``4**query_delta`` cells.  The result therefore *covers* the box
         (cells straddling the edge are included) with read granularity set
@@ -558,7 +670,7 @@ class DatasetAccessor:
     ) -> xr.Dataset:
         """Extract all cells within *radius* degrees of a centre point.
 
-            Parameters
+        Parameters
         ----------
         lon, lat:
             Centre coordinates in degrees.
@@ -595,10 +707,11 @@ class DatasetAccessor:
     ) -> xr.Dataset:
         """Attach computed cell coordinates to a compact subset.
 
-            HEALPix coordinates are a pure function of the cell index; stores
-        written with ``write_coords=False`` carry none, and this function
+        HEALPix coordinates are a pure function of the cell index; stores
+        written with ``write_coords=False`` carry none, and this method
         reconstructs them for exactly the cells at hand, on the ellipsoid
-        recorded in *ds* (the configured one if *ds* has no HEALPix metadata).
+        recorded in the dataset (the configured one if it has no HEALPix
+        metadata).
 
         Parameters
         ----------
@@ -619,7 +732,7 @@ class DatasetAccessor:
         return attach_cell_coords(self._ds, cells, level=level, attrs=attrs)
 
     def get_latlon_resolution(self) -> float:
-        """Estimate the horizontal resolution of *ds* in degrees.
+        """Estimate the horizontal resolution of the dataset in degrees.
 
         Returns
         -------
@@ -629,16 +742,23 @@ class DatasetAccessor:
         Examples
         --------
         ```python
-        resolution = get_latlon_resolution(ds)
-        level = resolution_to_healpix_level(resolution)
+        ds.gd.get_latlon_resolution()   # e.g. 0.25 for ERA5
         ```
+
+        See Also
+        --------
+        [`get_healpix_level`][grid_doctor.xarray_accessor.DatasetAccessor.get_healpix_level]:
+            The HEALPix level matching the resolution.
         """
         return get_latlon_resolution(self._ds)
 
-    def save_store(self, path: str, **kwargs: Any) -> None:
-        """Save the dataset at the level it is.
+    def save_store(self, path: str, **kwargs: Unpack[SaveOptions]) -> None:
+        """Save HEALPix data as the pyramid level it is.
 
-        Requires the dataset to be in healpix.
+        Calls [`save_pyramid`][grid_doctor.save_pyramid] with this dataset
+        as its only level, the level recorded in its HEALPix metadata.  With
+        the default ``structure="flat"`` it is written to
+        ``<path>/level_<n>.zarr``.
 
         Parameters
         ----------
@@ -647,8 +767,26 @@ class DatasetAccessor:
             other value is treated as a local directory path.
         kwargs:
             Other arguments to be passed to [`save_pyramid`][grid_doctor.save_pyramid].
+
+        Raises
+        ------
+        ValueError
+            If the dataset has no HEALPix metadata, e.g. because it was not
+            regridded yet.
+
+        Examples
+        --------
+        ```python
+        ds.gd.regrid_to_healpix(9).gd.save_store("s3://bucket/tas")
+        ```
         """
-        level = self.get_healpix_level()
+        if not has_healpix_metadata(self._ds):
+            raise ValueError(
+                "save_store needs HEALPix data with its metadata, as written by "
+                "regrid_to_healpix.  Regrid the dataset first, e.g. "
+                "ds.gd.regrid_to_healpix(level).gd.save_store(path)."
+            )
+        level = HealpixMetadata.from_dataset(self._ds).grid.level
         save_pyramid({level: self._ds}, path, **kwargs)
 
 
@@ -660,10 +798,15 @@ class DataTreeAccessor:
         self._dt = dt
 
     def _tree_to_pyramid(self) -> dict[int, xr.Dataset]:
-        """Create a pyramid dict from the DataTree.
+        """Return the tree's ``level_<n>`` groups as ``{n: Dataset}``.
 
-        Assumes that the datatree structure corresponds to the one used
-        by grid_doctor, with the level data in leaves names 'level_<level>'.
+        Coordinates stored in the root (e.g. ``time``) are inherited into
+        every level.  Other groups are skipped with a warning.
+
+        Raises
+        ------
+        ValueError
+            If the tree has no ``level_<n>`` group.
         """
         pyramid = {}
         for leaf in self._dt.leaves:
@@ -678,11 +821,13 @@ class DataTreeAccessor:
             raise ValueError(f"DataTree has no {LEVEL_PREFIX}n groups; not a valid grid-doctor structure.")
         return pyramid
 
-    def save_store(self, path: str, **kwargs: Any) -> None:
-        """Save the datatree as a pyramid.
+    def save_store(self, path: str, **kwargs: Unpack[SaveOptions]) -> None:
+        """Save the pyramid with [`save_pyramid`][grid_doctor.save_pyramid].
 
-        Requires the data to be in healpix.
-        The data is written as separate datasets rather than one tree.
+        The tree's ``level_<n>`` groups are the pyramid's levels.  With the
+        default ``structure="flat"``, each level is written as its own store
+        ``<path>/level_<n>.zarr``; with ``structure="multiscales"``, as one
+        store with a group per level.
 
         Parameters
         ----------
@@ -693,6 +838,61 @@ class DataTreeAccessor:
             Other arguments to be passed to [`save_pyramid`][grid_doctor.save_pyramid].
         """
         save_pyramid(self._tree_to_pyramid(), path, **kwargs)
+
+    def init_store(self, path: str, **kwargs: Unpack[InitStoreOptions]) -> PyramidManifest | None:
+        """Create the empty stores of the pyramid and plan the work to fill them.
+
+        Step one of a fan-out write; see
+        [`init_pyramid_store`][grid_doctor.init_pyramid_store], which this
+        calls with the tree's ``level_<n>`` groups as the pyramid.  Each
+        task of the returned manifest is then written with
+        [`write_store_task`][grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task].
+
+        Parameters
+        ----------
+        path:
+            Target prefix.  An ``"s3://bucket/pyramid"`` URL writes to S3; any
+            other value is treated as a local directory path.
+        **kwargs:
+            Options of [`init_pyramid_store`][grid_doctor.init_pyramid_store],
+            e.g. ``split={"time": 72}``.
+
+        Returns
+        -------
+        PyramidManifest or None
+            The plan, with one [`WriteTask`][grid_doctor.WriteTask] per unit
+            of work; ``None`` for ``structure="multiscales"``.
+
+        Examples
+        --------
+        ```python
+        manifest = dt.gd.init_store("s3://bucket/tas", split={"time": 72})
+        for task in manifest.tasks:          # one array-job element each
+            dt.gd.write_store_task(task)
+        ```
+        """
+        return init_pyramid_store(self._tree_to_pyramid(), path, **kwargs)
+
+    def write_store_task(self, task: WriteTask, s3_options: S3Options | None = None) -> WriteTask:
+        """Write one task of a store planned with ``init_store``.
+
+        Calls [`write_pyramid_task`][grid_doctor.write_pyramid_task] with
+        the tree's ``level_<n>`` groups as the pyramid; the task's region is
+        selected there.
+
+        Parameters
+        ----------
+        task:
+            The work unit, as taken from ``manifest.tasks``.
+        s3_options:
+            Options for :class:`s3fs.S3FileSystem`.
+
+        Returns
+        -------
+        WriteTask
+            *task* itself, after its data has been written.
+        """
+        return write_pyramid_task(self._tree_to_pyramid(), task, s3_options)
 
 
 __all__ = ["ACCESSOR_NAME", "DataTreeAccessor", "DatasetAccessor"]

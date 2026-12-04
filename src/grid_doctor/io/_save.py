@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Literal, overload
 
 import s3fs
 import xarray as xr
 
-from ..metadata import level_group
+from ..metadata import CELL_DIM, HealpixGrid, HealpixMetadata, has_healpix_metadata, level_group
 from ..types import PyramidEncoding, Region, S3Options
 from ._fanout import (
     IfExists,
@@ -53,6 +54,57 @@ already implied by the cell index."""
 # ===================================================================
 
 
+def check_pyramid_levels(pyramid: Mapping[int, xr.Dataset]) -> None:
+    """Raise unless every dataset of *pyramid* is HEALPix data of its level.
+
+    Every level needs a ``cell`` dimension.  A dataset with HEALPix
+    metadata must record the level it is stored as, and all levels with
+    metadata must share one grid (indexing scheme and earth model):
+    otherwise a coarse cell and its children cover different areas.  A
+    dataset without metadata must be a full grid of its level
+    (``12 * 4**level`` cells).  This stops e.g. un-regridded lat/lon data
+    from being written as ``level_<n>.zarr``.
+
+    Raises
+    ------
+    ValueError
+        Naming the level and what is wrong with its dataset.
+    """
+    first: tuple[int, HealpixGrid] | None = None
+    for level, dataset in pyramid.items():
+        cells = dataset.sizes.get(CELL_DIM)
+        if cells is None:
+            raise ValueError(
+                f"Pyramid level {level} is not HEALPix data: it has no {CELL_DIM!r} dimension "
+                f"(dimensions: {dict(dataset.sizes)}).  Regrid it first, e.g. with regrid_to_healpix."
+            )
+        if has_healpix_metadata(dataset):
+            grid = HealpixMetadata.from_dataset(dataset).grid
+            if grid.level != level:
+                raise ValueError(f"Pyramid level {level} holds HEALPix data of level {grid.level}.")
+            if first is None:
+                first = (level, grid)
+            elif replace(grid, level=first[1].level) != first[1]:
+                raise ValueError(
+                    f"Pyramid levels {first[0]} and {level} use different HEALPix grids: "
+                    f"{_describe(first[1])} and {_describe(grid)}.  All levels must share one "
+                    "indexing scheme and earth model."
+                )
+            continue
+        if cells != 12 * 4**level:
+            raise ValueError(
+                f"Pyramid level {level} has {cells} cells but no HEALPix metadata; a full level-{level} "
+                f"grid has {12 * 4**level}.  Subsets need their HEALPix metadata (as written by "
+                "regrid_to_healpix and the select functions)."
+            )
+
+
+def _describe(grid: HealpixGrid) -> str:
+    """Return the level-independent part of *grid* for error messages."""
+    radius = "" if grid.earth_radius is None else f", earth_radius={grid.earth_radius}"
+    return f"({grid.indexing_scheme}, ellipsoid={grid.ellipsoid}{radius})"
+
+
 @overload
 def init_pyramid_store(
     pyramid: dict[int, xr.Dataset],
@@ -85,6 +137,23 @@ def init_pyramid_store(
     variables_per_task: int | None = None,
     if_exists: IfExists = "error",
 ) -> None: ...
+
+
+@overload
+def init_pyramid_store(
+    pyramid: dict[int, xr.Dataset],
+    path: str,
+    s3_options: S3Options | None = None,
+    *,
+    zarr_format: Literal[2, 3] = 2,
+    encoding: PyramidEncoding | None = None,
+    write_coords: bool | Literal["auto"] = "auto",
+    materialise: list[str] | None = None,
+    structure: Literal["flat", "multiscales"] = "flat",
+    split: Mapping[str, int] | None = None,
+    variables_per_task: int | None = None,
+    if_exists: IfExists = "error",
+) -> PyramidManifest | None: ...
 
 
 def init_pyramid_store(
@@ -228,6 +297,7 @@ def init_pyramid_store(
         raise ValueError(f"if_exists must be 'error', 'resume' or 'overwrite', got {if_exists!r}")
     if structure not in ("flat", "multiscales"):
         raise ValueError(f"structure must be 'flat' or 'multiscales', got {structure!r}")
+    check_pyramid_levels(pyramid)
     materialise = list(materialise or [])
     if structure == "multiscales":
         unsupported = [
@@ -422,7 +492,13 @@ def save_pyramid(
     structure: Specify whether to write the datasets in the pyramid to
         separate stores ('flat'), or combine them into a datatree
         ('multiscales').
+
+    Raises
+    ------
+    ValueError
+        If a dataset is not HEALPix data of the level it is stored as.
     """
+    check_pyramid_levels(pyramid)
     fs = get_filesystem(path, s3_options)
 
     if structure == "multiscales":

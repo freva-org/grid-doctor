@@ -13,7 +13,7 @@ from __future__ import annotations
 import inspect
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Literal, NamedTuple, cast
+from typing import TYPE_CHECKING, Literal, NamedTuple, cast
 
 import dask.array as da
 import s3fs
@@ -35,14 +35,17 @@ from grid_doctor.types import (
 # ``encode_zarr_variable`` gained ``zarr_format`` in recent xarray releases.
 _ENCODE_TAKES_FORMAT = "zarr_format" in inspect.signature(_xr_encode_zarr_variable).parameters
 
+if TYPE_CHECKING:
+    from ..types import XrVariable
 
-def encode_zarr_variable(var: xr.Variable, *, name: str, zarr_format: Literal[2, 3]) -> xr.Variable:
+
+def encode_zarr_variable(var: "XrVariable", *, name: str, zarr_format: Literal[2, 3]) -> "XrVariable":
     """Encode *var* exactly as ``to_zarr`` would, across xarray versions."""
     kwargs: dict[str, str | Literal[2, 3]] = {"name": name}
     if _ENCODE_TAKES_FORMAT:
         kwargs["zarr_format"] = zarr_format
     encoded = _xr_encode_zarr_variable(var, **kwargs)  # type: ignore
-    return cast(xr.Variable, encoded)
+    return cast("XrVariable", encoded)
 
 
 def get_array(group: zarr.Group, name: str) -> ZarrArray:
