@@ -62,7 +62,8 @@ logger = logging.getLogger(__name__)
 class OfflineWeightConfig:
     """Configuration for offline ESMF weight generation.
 
-    Attributes:
+    Attributes
+    -------
         enabled: Enable offline weight generation with
             `ESMF_RegridWeightGen`.
         nproc: Number of MPI ranks used for the offline command.
@@ -117,7 +118,8 @@ def _scratch_dir() -> str | None:
 def _require_esmpy() -> ModuleType:
     """Import and return the ``esmpy`` module.
 
-    Raises:
+    Raises
+    -------
         ImportError: When ESMPy is not installed.
     """
     try:
@@ -144,11 +146,13 @@ def _mesh_from_polygon_mesh(
 ) -> Mesh:
     """Construct an ESMPy :class:`Mesh` from a compact polygon mesh.
 
-    Args:
+    Parameters
+    -------
         mesh: Source or target polygon mesh.
         esmpy_mod: The imported ``esmpy`` module.
 
-    Returns:
+    Returns
+    -------
         An ``esmpy.Mesh`` instance ready for use with
         ``esmpy.Regrid``.
     """
@@ -213,14 +217,16 @@ def write_ugrid_mesh_file(
     The output conforms to UGRID-1.0 conventions and is accepted by
     `ESMF_RegridWeightGen --src_type UGRID`.
 
-    Args:
+    Parameters
+    -------
         polygons: Either a
             [`PolygonMesh`][grid_doctor._geometry.mesh.PolygonMesh] or
             a list of ``(lon_deg, lat_deg)`` polygon tuples.
         path: Output file path.
         mesh_name: Name used for the mesh topology variable.
 
-    Returns:
+    Returns
+    -------
         Resolved output path.
     """
     output = Path(path)
@@ -309,7 +315,8 @@ def run_esmf_regrid_weightgen(
 ) -> Path:
     """Run ``ESMF_RegridWeightGen`` under MPI.
 
-    Args:
+    Parameters
+    -------
         src_mesh: Source UGRID mesh file.
         dst_mesh: Destination UGRID mesh file.
         weights_path: Output NetCDF weight file.
@@ -319,7 +326,8 @@ def run_esmf_regrid_weightgen(
         src_regional: Pass ``--src_regional`` when *True*.
         dst_regional: Pass ``--dst_regional`` when *True*.
 
-    Returns:
+    Returns
+    -------
         Path to the generated weight file.
     """
     method_arg = "neareststod" if method == "nearest" else "conserve"
@@ -381,13 +389,15 @@ def _default_offline_enabled(
     - the method is ``"conservative"``, ``nproc > 1``, and the grid
       is large (source >= 200 000 cells or target >= 1 000 000 cells).
 
-    Args:
+    Parameters
+    -------
         method: Weight-generation method.
         source_cell_count: Number of source cells.
         target_cell_count: Number of target cells.
         config: Offline configuration.
 
-    Returns:
+    Returns
+    -------
         *True* when the offline path should be used.
     """
     if config.enabled:
@@ -413,7 +423,8 @@ def _compute_weights_in_memory(
 ) -> Path:
     """Compute weights with ESMPy using compact mesh arrays.
 
-    Args:
+    Parameters
+    -------
         source_mesh: Source polygon mesh.
         target_mesh: Target polygon mesh.
         weights_path: Output weight file.
@@ -421,7 +432,8 @@ def _compute_weights_in_memory(
         ignore_unmapped: Ignore unmapped destination cells when *True*.
         large_file: Enable ESMPy large-file support.
 
-    Returns:
+    Returns
+    -------
         Path to the generated weight file.
     """
     esmpy_mod = _require_esmpy()
@@ -479,7 +491,8 @@ def compute_healpix_weights_backend(
     either the in-memory ESMPy workflow or the offline
     ``ESMF_RegridWeightGen`` path.
 
-    Args:
+    Parameters
+    -------
         source: Source dataset or source path.
         level: HEALPix refinement level.
         method: Weight method (``"nearest"`` or ``"conservative"``).
@@ -509,10 +522,12 @@ def compute_healpix_weights_backend(
             [`describe_source`][grid_doctor.weights.describe_source];
             skips describing the source again.
 
-    Returns:
+    Returns
+    -------
         Path to the generated weight file.
 
-    Raises:
+    Raises
+    -------
         ValueError: When *method* is not supported.
         FileNotFoundError: When the offline ESMF executable or MPI
             launcher cannot be found.
@@ -659,7 +674,8 @@ def _run_offline_esmf(
     UGRID mesh files, runs ``ESMF_RegridWeightGen``, and cleans up
     intermediate files.
 
-    Args:
+    Parameters
+    -------
         source_desc: Resolved source description.
         target_mesh: HEALPix target polygon mesh.
         target_path: Output weight file path.
@@ -669,10 +685,12 @@ def _run_offline_esmf(
         config: Offline execution configuration.
         ignore_unmapped: Ignore unmapped destination cells.
 
-    Returns:
+    Returns
+    -------
         Path to the generated weight file.
 
-    Raises:
+    Raises
+    -------
         FileNotFoundError: When the ESMF executable or MPI launcher
             is missing.
     """
