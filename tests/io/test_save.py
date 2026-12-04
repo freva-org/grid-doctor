@@ -21,7 +21,7 @@ from grid_doctor.io._save import (
     save_pyramid,
 )
 from grid_doctor.io._xarray import omit_coordinates_attribute
-from grid_doctor.metadata import CRS_VAR, LAT_VAR, LON_VAR, PyramidMetadata
+from grid_doctor.metadata import CRS_VAR, LAT_VAR, LON_VAR, HealpixGrid, HealpixMetadata, PyramidMetadata
 
 from ..helpers import _weight_file, with_healpix_metadata
 from .fanout_helpers import MAX_LEVEL, _source
@@ -837,6 +837,15 @@ class TestCheckPyramidLevels:
             xr.Dataset({"t": ("cell", np.zeros(3))}, coords={"cell": [5, 6, 7]}), 9, sparse=True
         )
         check_pyramid_levels({9: subset})
+
+    def test_rejects_mixed_earth_models(self) -> None:
+        grid = HealpixGrid(level=0, ellipsoid="WGS84")
+        coarse = HealpixMetadata(grid).apply(self._healpix(0, metadata=False))
+        fine = self._healpix(1)  # spherical
+        check_pyramid_levels({0: coarse})
+        check_pyramid_levels({1: fine})
+        with pytest.raises(ValueError):
+            check_pyramid_levels({0: coarse, 1: fine})
 
     def test_rejects_latlon_data(self) -> None:
         latlon = xr.Dataset({"t": (("lat", "lon"), np.zeros((18, 36)))})
