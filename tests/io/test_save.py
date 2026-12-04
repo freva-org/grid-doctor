@@ -856,6 +856,12 @@ class TestCheckPyramidLevels:
         with pytest.raises(ValueError, match="level 3 holds HEALPix data of level 2"):
             check_pyramid_levels({3: self._healpix(2)})
 
+    def test_rejects_metadata_without_cell_dimension(self) -> None:
+        point = self._healpix(1).isel(cell=0, drop=True)
+        assert CRS_VAR in point.coords and "cell" not in point.dims
+        with pytest.raises(ValueError, match="cell"):
+            check_pyramid_levels({1: point})
+
     def test_rejects_wrong_cell_count_without_metadata(self) -> None:
         with pytest.raises(ValueError, match="level 1 has 12 cells but no HEALPix metadata; .* has 48"):
             check_pyramid_levels({1: self._healpix(0, metadata=False)})
