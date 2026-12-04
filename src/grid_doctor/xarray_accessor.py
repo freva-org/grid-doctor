@@ -1,12 +1,27 @@
 """xarray accessors: ``ds.gd`` on datasets and ``dt.gd`` on pyramids.
 
-Importing ``grid_doctor`` registers both, so that grid-doctor's functions
-can be called as methods, e.g. ``ds.gd.regrid_to_healpix(level)`` or
-``dt.gd.save_pyramid(path)``.  The methods are not there yet: this module
-only registers the namespaces.
+Importing ``grid_doctor`` registers both, so grid-doctor's functions can be
+called as methods.  Each method calls the function of the same name (or,
+for the stores, the matching pyramid function) and returns its result;
+nothing is stored on the accessor.
 
-[`regrid_to_healpix`][grid_doctor.xarray_accessor.DatasetAccessor.regrid_to_healpix] computes or
-reuses one and applies it.  Two methods are supported:
+```python
+import grid_doctor as gd  # registers ds.gd and dt.gd
+
+level = ds.gd.get_healpix_level()          # level matching the resolution
+pyramid = ds.gd.create_healpix_pyramid()   # {level: Dataset}
+hpx = ds.gd.regrid_to_healpix(level)       # one level
+hpx.gd.save_store("s3://bucket/tas")       # writes level_<n>.zarr
+alps = hpx.gd.select_bbox(lon=(5, 17), lat=(43, 49))
+
+dt = xr.open_datatree("s3://bucket/tas.zarr", engine="zarr")
+dt.gd.save_store("/work/tas")              # a pyramid held as a DataTree
+```
+
+For large conversions on an HPC system,
+[`init_pyramid_store`][grid_doctor.xarray_accessor.DatasetAccessor.init_pyramid_store]
+and [`write_pyramid_task`][grid_doctor.xarray_accessor.DatasetAccessor.write_pyramid_task]
+split the work into tasks, e.g. one per Slurm array-job element.
 """
 
 from __future__ import annotations
@@ -276,7 +291,7 @@ class DatasetAccessor:
     ) -> Path:
         """Generate a reusable NetCDF weight file for HEALPix remapping.
 
-            Parameters
+        Parameters
         ----------
         level:
             HEALPix refinement level.  ``nside = 2**level``.
@@ -366,7 +381,7 @@ class DatasetAccessor:
     ) -> xr.Dataset:
         """Apply a previously generated ESMF weight file.
 
-            Uses the batched engine in
+        Uses the batched engine in
         `grid_doctor.remap._sparse` which replaces per-slice
         ``vectorize=True`` with a single batched sparse matmul for a
         typical 10–50× speedup.
@@ -564,7 +579,7 @@ class DatasetAccessor:
     ) -> xr.Dataset:
         """Extract the given HEALPix cells from the dataset.
 
-            Works on dense datasets (positional index equals cell ID, with or
+        Works on dense datasets (positional index equals cell ID, with or
         without materialised coordinates) and on compact subsets (``cell``
         coordinate holds actual IDs).  Contiguous ID runs are read as
         contiguous slices, so a spatially compact selection touches only
@@ -607,7 +622,7 @@ class DatasetAccessor:
     ) -> xr.Dataset:
         """Extract all cells covering a geographic bounding box.
 
-            The box is rasterised at the coarse level ``level - query_delta``;
+        The box is rasterised at the coarse level ``level - query_delta``;
         every coarse parent expands to one contiguous fine-level range of
         ``4**query_delta`` cells.  The result therefore *covers* the box
         (cells straddling the edge are included) with read granularity set
@@ -655,7 +670,7 @@ class DatasetAccessor:
     ) -> xr.Dataset:
         """Extract all cells within *radius* degrees of a centre point.
 
-            Parameters
+        Parameters
         ----------
         lon, lat:
             Centre coordinates in degrees.
@@ -692,10 +707,11 @@ class DatasetAccessor:
     ) -> xr.Dataset:
         """Attach computed cell coordinates to a compact subset.
 
-            HEALPix coordinates are a pure function of the cell index; stores
-        written with ``write_coords=False`` carry none, and this function
+        HEALPix coordinates are a pure function of the cell index; stores
+        written with ``write_coords=False`` carry none, and this method
         reconstructs them for exactly the cells at hand, on the ellipsoid
-        recorded in *ds* (the configured one if *ds* has no HEALPix metadata).
+        recorded in the dataset (the configured one if it has no HEALPix
+        metadata).
 
         Parameters
         ----------
@@ -716,7 +732,7 @@ class DatasetAccessor:
         return attach_cell_coords(self._ds, cells, level=level, attrs=attrs)
 
     def get_latlon_resolution(self) -> float:
-        """Estimate the horizontal resolution of *ds* in degrees.
+        """Estimate the horizontal resolution of the dataset in degrees.
 
         Returns
         -------
@@ -726,9 +742,13 @@ class DatasetAccessor:
         Examples
         --------
         ```python
-        resolution = get_latlon_resolution(ds)
-        level = resolution_to_healpix_level(resolution)
+        ds.gd.get_latlon_resolution()   # e.g. 0.25 for ERA5
         ```
+
+        See Also
+        --------
+        [`get_healpix_level`][grid_doctor.xarray_accessor.DatasetAccessor.get_healpix_level]:
+            The HEALPix level matching the resolution.
         """
         return get_latlon_resolution(self._ds)
 
@@ -778,10 +798,15 @@ class DataTreeAccessor:
         self._dt = dt
 
     def _tree_to_pyramid(self) -> dict[int, xr.Dataset]:
-        """Create a pyramid dict from the DataTree.
+        """Return the tree's ``level_<n>`` groups as ``{n: Dataset}``.
 
-        Assumes that the datatree structure corresponds to the one used
-        by grid_doctor, with the level data in leaves names 'level_<level>'.
+        Coordinates stored in the root (e.g. ``time``) are inherited into
+        every level.  Other groups are skipped with a warning.
+
+        Raises
+        ------
+        ValueError
+            If the tree has no ``level_<n>`` group.
         """
         pyramid = {}
         for leaf in self._dt.leaves:
@@ -797,10 +822,12 @@ class DataTreeAccessor:
         return pyramid
 
     def save_store(self, path: str, **kwargs: Unpack[SaveOptions]) -> None:
-        """Save the datatree as a pyramid.
+        """Save the pyramid with [`save_pyramid`][grid_doctor.save_pyramid].
 
-        Requires the data to be in healpix.
-        The data is written as separate datasets rather than one tree.
+        The tree's ``level_<n>`` groups are the pyramid's levels.  With the
+        default ``structure="flat"``, each level is written as its own store
+        ``<path>/level_<n>.zarr``; with ``structure="multiscales"``, as one
+        store with a group per level.
 
         Parameters
         ----------
