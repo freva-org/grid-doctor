@@ -12,11 +12,11 @@ import json
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NamedTuple, cast
+from uuid import uuid4
 
 import dask.array as da
 import numpy as np
 import xarray as xr
-from dask.base import tokenize
 
 if TYPE_CHECKING:
     from scipy.sparse import csr_array, csr_matrix
@@ -317,38 +317,26 @@ def _row_blocks(matrix: csr_array, size: int) -> list[csr_matrix]:
 
 
 def _apply_weights_rowblocked(
-    data: xr.DataArray,
-    source_dims: tuple[str, ...],
-    row_blocks: list[csr_matrix],
+    values: da.Array,
     *,
+    n_source_dims: int,
+    row_blocks: list[csr_matrix],
     missing_policy: MissingPolicy,
     backend: ApplyBackend,
-    parallel: bool,
-) -> xr.DataArray:
-    """Apply weights to dask-backed *data*, one output chunk per row block.
+) -> da.Array:
+    """Apply weights along the trailing source dimensions, one output chunk per row block.
 
     Rows of the weight matrix are independent, so output chunk ``k`` is
     ``W[rows_k] @ x``.  The source still has to be complete per batch
     chunk, but every task only produces (and carries the weights for)
     its own slice of HEALPix cells.
     """
-    kwargs: dict[str, str | bool] = {
-        "missing_policy": missing_policy,
-        "backend": backend,
-        "parallel": parallel,
-    }
-    batch_dims = [str(d) for d in data.dims if d not in source_dims]
-    ordered = data.transpose(*batch_dims, *source_dims)
-    n_batch = len(batch_dims)
-    arr = ordered.data.rechunk({i: -1 for i in range(n_batch, ordered.ndim)})
-    flat = arr.reshape(*arr.shape[:n_batch], -1)
-    # Name tasks after the source and the block position instead of
-    # letting dask hash every weight block (slow for large matrices).
-    # The blocks are views of one data buffer that stays alive as long as
-    # any task needs it, so its id cannot be reused by another matrix.
-    weights = row_blocks[0].data
-    buffer = weights.base if weights.base is not None else weights
-    matrix_id = (id(buffer), buffer.size, sum(b.nnz for b in row_blocks))
+    n_batch = values.ndim - n_source_dims
+    arr = values.rechunk({i: -1 for i in range(n_batch, values.ndim)})
+    flat = arr.reshape(*arr.shape[:n_batch], row_blocks[0].shape[1])
+    # Serialized graphs may outlive their local weight buffers. Give each
+    # remap unique task keys without hashing the entire sparse matrix.
+    graph_id = uuid4().hex
 
     parts = [
         flat.map_blocks(
@@ -358,18 +346,14 @@ def _apply_weights_rowblocked(
             chunks=(*flat.chunks[:-1], (block.shape[0],)),
             dtype=np.float64,
             meta=np.empty((0,) * flat.ndim, dtype=np.float64),
-            name="regrid-" + tokenize(flat.name, matrix_id, index, sorted(kwargs.items())),
-            **kwargs,
+            name=f"regrid-{graph_id}-{index}",
+            missing_policy=missing_policy,
+            backend=backend,
+            parallel=False,
         )
         for index, block in enumerate(row_blocks)
     ]
-    coords = {str(k): v for k, v in ordered.coords.items() if set(v.dims) <= set(batch_dims)}
-    return xr.DataArray(
-        da.concatenate(parts, axis=-1),
-        dims=(*batch_dims, "cell"),
-        coords=coords,
-        name=data.name,
-    )
+    return cast(da.Array, da.concatenate(parts, axis=-1))
 
 
 def apply_weight_file(
@@ -494,15 +478,25 @@ def apply_weight_file(
         if cell_chunk is not None and data.chunks is not None:
             if row_blocks is None:
                 row_blocks = _row_blocks(matrix, cell_chunk)
-            regridded[str(name)] = _apply_weights_rowblocked(
+            regridded[str(name)] = xr.apply_ufunc(
+                _apply_weights_rowblocked,
                 data,
-                resolved_sd,
-                row_blocks,
-                missing_policy=missing_policy,
-                backend=backend,
-                parallel=False,
+                input_core_dims=[list(resolved_sd)],
+                output_core_dims=[["cell"]],
+                exclude_dims=set(resolved_sd),
+                dask="allowed",
+                kwargs={
+                    "row_blocks": row_blocks,
+                    "n_source_dims": n_src_dims,
+                    "missing_policy": missing_policy,
+                    "backend": backend,
+                },
             )
             continue
+
+        if data.chunks is not None:
+            # The gufunc needs the whole source grid for each batch chunk.
+            data = data.chunk({dim: -1 for dim in resolved_sd})
 
         regridded[str(name)] = cast(
             xr.DataArray,

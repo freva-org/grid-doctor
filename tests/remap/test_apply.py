@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import pytest
@@ -536,7 +536,35 @@ def _source(chunked: bool) -> xr.Dataset:
     return ds.chunk(time=1) if chunked else ds
 
 
+@pytest.mark.parametrize(("chunked", "cell_chunks"), [(False, None), (True, None), (True, 256)])
+def test_empty_time_selection(tmp_path: Path, chunked: bool, cell_chunks: int | None) -> None:
+    weights = _weight_file(tmp_path / "weights.nc")
+    source = _source(chunked)
+    expected = remap.apply_weight_file(source, weights, backend="scipy").isel(time=slice(0, 0))
+    empty = remap.apply_weight_file(
+        source.isel(time=slice(0, 0)), weights, backend="scipy", cell_chunks=cell_chunks
+    )
+
+    xr.testing.assert_identical(empty.compute(), expected.compute())
+
+
 class TestRowBlockedRegrid:
+    @pytest.mark.parametrize("keep_attrs", [True, False, "default"])
+    def test_variable_attributes_match_unchunked(
+        self, tmp_path: Path, keep_attrs: bool | str
+    ) -> None:
+        weights = _weight_file(tmp_path / "w.nc")
+        source = _source(False)
+        source["sst"].attrs = {"units": "K", "standard_name": "sea_surface_temperature"}
+        with xr.set_options(keep_attrs=keep_attrs):
+            eager = remap.apply_weight_file(source, weights)
+            blocked = remap.apply_weight_file(source.chunk(time=1), weights, cell_chunks=256)
+
+        assert blocked["sst"].attrs == eager["sst"].attrs
+        if keep_attrs is True:
+            assert blocked["sst"].attrs["units"] == "K"
+            assert blocked["sst"].attrs["standard_name"] == "sea_surface_temperature"
+
     def test_matches_unchunked(self, tmp_path: Path) -> None:
         weights = _weight_file(tmp_path / "w.nc")
         reference = remap.apply_weight_file(_source(False), weights, cell_chunks=None)
@@ -563,6 +591,20 @@ class TestRowBlockedRegrid:
         out = remap.apply_weight_file(_source(True), weights)
         assert out["sst"].chunks[-1] == (NPIX,)
 
+    @pytest.mark.parametrize("cell_chunks", ["auto", None])
+    def test_single_target_chunk_with_chunked_source(
+        self, tmp_path: Path, cell_chunks: Literal["auto"] | None
+    ) -> None:
+        weights = _weight_file(tmp_path / "w.nc")
+        source = _source(False)
+        expected = remap.apply_weight_file(source, weights, backend="scipy")
+        chunked = source.chunk({"time": 2, "lat": NLAT // 2, "lon": NLON // 2})
+
+        result = remap.apply_weight_file(chunked, weights, backend="scipy", cell_chunks=cell_chunks)
+
+        assert result.sst.chunks == ((2, 2), (NPIX,))
+        xr.testing.assert_identical(result.compute(), expected)
+
     def test_rejects_tiny_chunks(self, tmp_path: Path) -> None:
         with pytest.raises(ValueError, match="cell_chunks"):
             remap.apply_weight_file(
@@ -580,6 +622,30 @@ def test_row_blocks_share_weight_buffers() -> None:
     from scipy.sparse import vstack
 
     assert (vstack(blocks) != matrix).nnz == 0
+
+
+def test_row_blocks_with_distinct_column_indices_have_distinct_tasks() -> None:
+    import dask.array as da
+    from scipy.sparse import csr_matrix
+
+    values = np.arange(8.0)
+    source = da.from_array(values)
+    weights = np.ones(8)
+    outputs = []
+    for cols in (np.arange(8), np.arange(7, -1, -1)):
+        # The numerical weights share their buffer but map different sources.
+        matrix = csr_matrix((weights, cols, np.arange(9)), shape=(8, 8))
+        outputs.append(
+            apply_module._apply_weights_rowblocked(
+                source,
+                n_source_dims=1,
+                row_blocks=apply_module._row_blocks(matrix, 4),
+                missing_policy="renormalize",
+                backend="scipy",
+            )
+        )
+
+    np.testing.assert_array_equal(da.stack(outputs).compute(), [values, values[::-1]])
 
 
 @pytest.mark.parametrize(
