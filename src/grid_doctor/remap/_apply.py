@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 import logging
 import warnings
+from collections.abc import Hashable, Iterator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NamedTuple, cast
 from uuid import uuid4
@@ -44,6 +46,7 @@ from ..types import (
 from ._sparse import (
     apply_weights_nd,
     extract_sparse_weights,
+    weight_indices,
 )
 
 logger = logging.getLogger(__name__)
@@ -103,7 +106,62 @@ class _WeightFile(NamedTuple):
     legacy_curvilinear_hash: str | None
 
 
-def _read_weight_file(weights_path: str | Path, nest: bool | None = None) -> _WeightFile:
+@contextmanager
+def _weight_dataset(path: str | Path) -> Iterator[tuple[xr.Dataset, Mapping[Hashable, int | None]]]:
+    """Open weights and their declared grid sizes, including dimensions unused by any variable."""
+    for name, engine in xr.backends.list_engines().items():
+        if not engine.guess_can_open(path):
+            continue
+        store: xr.backends.AbstractDataStore
+        if name == "h5netcdf":
+            store = xr.backends.H5NetCDFStore.open(path)
+        elif name == "netcdf4":
+            store = xr.backends.NetCDF4DataStore.open(path)
+        elif name == "scipy":
+            store = xr.backends.ScipyDataStore(str(path))
+        else:
+            break
+        # A Dataset cannot represent NetCDF dimensions with no variable (e.g. n_b).
+        # Keep the backend store open for both its dimension table and xarray's CF decoding.
+        with store, xr.open_dataset(store) as dataset:
+            yield dataset, store.get_dimensions()
+        return
+    with xr.open_dataset(path) as dataset:
+        yield dataset, dataset.sizes
+
+
+def _weight_target_level(
+    path: str | Path, level: int, size: int | None, requested: int | Literal["auto"] | None
+) -> int:
+    """Resolve HEALPix metadata against the grid size, allowing non-HEALPix weights when unspecified."""
+    if requested is not None and requested != "auto":
+        if level >= 0 and level != requested:
+            raise ValueError(f"{path} records HEALPix level {level}, but level {requested} was requested.")
+        level = HealpixGrid(requested).level
+    elif level < 0 and requested == "auto":
+        if size is None:
+            raise ValueError(f"{path} records neither a HEALPix level nor a destination grid size; supply a level.")
+        level = max(0, ((size // 12).bit_length() - 1) // 2)
+    if level >= 0 and size is not None and size != (npix := HealpixGrid(level).npix):
+        raise ValueError(f"{path} declares {size} destination cells, but HEALPix level {level} has {npix}.")
+    return level
+
+
+def _require_coverage(unmapped: int, path: str | Path, *, healpix: bool) -> None:
+    if unmapped > 0:
+        target = "HEALPix target" if healpix else "target"
+        raise ValueError(
+            f"{unmapped} {target} cells of {path} are not covered by the source grid; "
+            "pass ignore_unmapped=True to accept them as missing values."
+        )
+
+
+def _read_weight_file(
+    weights_path: str | Path,
+    nest: bool | None = None,
+    target_level: int | Literal["auto"] | None = None,
+    ignore_unmapped: bool = True,
+) -> _WeightFile:
     """Read a weight file and return matrix plus metadata.
 
     With *nest*, the target rows are renumbered into that HEALPix order
@@ -111,7 +169,14 @@ def _read_weight_file(weights_path: str | Path, nest: bool | None = None) -> _We
     """
     from ..weights import _NEAREST_CENTRE_VERSION, nested_to_ring, ring_to_nested
 
-    with xr.open_dataset(weights_path) as wds:
+    with _weight_dataset(weights_path) as (wds, dimensions):
+        level = int(wds.attrs.get(keys.LEVEL_ATTR, -1))
+        if not ignore_unmapped:
+            _require_coverage(
+                int(wds.attrs.get(keys.UNMAPPED_CELLS_ATTR, 0)),
+                weights_path,
+                healpix=level >= 0 or target_level is not None,
+            )
         if (
             wds.attrs.get(keys.METHOD_ATTR) == "nearest"
             and any(key in wds.attrs for key in (keys.WEIGHTS_VERSION_ATTR, keys.BACKEND_ATTR, keys.SOURCE_UNITS_ATTR))
@@ -127,20 +192,42 @@ def _read_weight_file(weights_path: str | Path, nest: bool | None = None) -> _We
         col_name = "col" if "col" in wds else "src_address"
         val_name = "S" if "S" in wds else "remap_matrix"
 
-        level = int(wds.attrs.get(keys.LEVEL_ATTR, -1))
-        source_size = wds.attrs.get(keys.SOURCE_SIZE_ATTR)
         order = str(wds.attrs.get(keys.ORDER_ATTR, "nested"))
+        change_order = nest is not None and nest != (order == "nested")
+        # A regional grid may leave the last cells (or every cell) without
+        # links. Only infer sizes from the addresses when no size was stored.
+        source_size = wds.attrs.get(keys.SOURCE_SIZE_ATTR, dimensions.get("n_a", dimensions.get("src_grid_size")))
+        target_size = dimensions.get("n_b", dimensions.get("dst_grid_size"))
+        requested = "auto" if target_level is None and change_order else target_level
+        level = _weight_target_level(weights_path, level, target_size, requested)
+        if level >= 0:
+            target_size = HealpixGrid(level).npix
+        if not ignore_unmapped and target_size is None:
+            raise ValueError("Checking coverage requires a declared destination grid size or an explicit target_level.")
         rows = wds[row_name].values
-        if nest is not None and nest != (order == "nested"):
+        columns = wds[col_name].values
+        if change_order:
             renumber = nested_to_ring if order == "nested" else ring_to_nested
-            rows = renumber(rows.astype(np.int64) - 1, level) + 1  # rows are 1-based
+            if rows.size and columns.size:
+                row_ids, col_ids = weight_indices(rows), weight_indices(columns)
+                base = int(row_ids.min() >= 1 and col_ids.min() >= 1)
+                row_ids = row_ids - base
+                if row_ids.min() < 0 or row_ids.max() >= HealpixGrid(level).npix or col_ids.min() < 0:
+                    raise ValueError("Weight address outside the grid.")
+                rows = renumber(row_ids, level) + 1
+                columns = col_ids + (1 - base)
             order = "nested" if nest else "ring"
         matrix, n_target, n_source = extract_sparse_weights(
             row=rows,
-            col=wds[col_name].values,
+            col=columns,
             values=wds[val_name].values,
+            n_target=target_size,
             n_source=int(source_size) if source_size is not None else None,
         )
+        if not ignore_unmapped:
+            matrix.eliminate_zeros()
+            unmapped = int(np.count_nonzero(matrix.indptr[1:] == matrix.indptr[:-1]))
+            _require_coverage(unmapped, weights_path, healpix=level >= 0)
         method_raw = wds.attrs.get(keys.METHOD_ATTR)
         method = str(method_raw) if method_raw is not None else None
         stored_source_dims = _parse_source_dims_attr(wds.attrs.get(keys.SOURCE_DIMS_ATTR))
@@ -310,10 +397,6 @@ def _resolve_source_dims_for_weight_application(
     if src_lat.size == n_source:
         return inferred
 
-    guessed = _guess_source_dims_from_size(ds, n_source)
-    if guessed is not None:
-        return guessed
-
     raise ValueError(
         f"Weight file expects {n_source} source cells, dataset has {src_lat.size}. Pass source_dims= or grid=."
     )
@@ -417,6 +500,8 @@ def apply_weight_file(
     cell_chunks: int | Literal["auto"] | None = "auto",
     ellipsoid: Ellipsoid | None = None,
     nest: bool | None = None,
+    target_level: int | Literal["auto"] | None = None,
+    ignore_unmapped: bool = True,
 ) -> xr.Dataset:
     """Apply a previously generated ESMF weight file to *ds*.
 
@@ -487,6 +572,14 @@ def apply_weight_file(
         ``False``. ``None`` (default) keeps the order of the weight file.
         Stored weight files are nested; their rows are renumbered for
         ring output, so one file serves both orders.
+    target_level:
+        Required HEALPix target level, or ``"auto"`` to read it from the
+        weight file's level or declared destination size. The default
+        also accepts generic weight files with no HEALPix metadata.
+    ignore_unmapped:
+        If false, require a nonzero weight for every destination cell.
+        For files without a declared target size, supply ``target_level``
+        when checking the coverage of a HEALPix grid.
 
     Returns
     -------
@@ -502,7 +595,7 @@ def apply_weight_file(
     if missing_policy not in {"renormalize", "propagate"}:
         raise ValueError("missing_policy must be 'renormalize' or 'propagate'.")
 
-    weights = _read_weight_file(weights_path, nest=nest)
+    weights = _read_weight_file(weights_path, nest=nest, target_level=target_level, ignore_unmapped=ignore_unmapped)
     matrix, n_target = weights.matrix, weights.n_target
     # Checked before regridding, so a mismatch fails fast.
     ellipsoid = _weights_ellipsoid(ellipsoid, weights.ellipsoid, weights_path)

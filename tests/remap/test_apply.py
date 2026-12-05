@@ -255,6 +255,125 @@ class TestApplyWeightFile:
                 apply_weight_file(data, weights)
             np.testing.assert_array_equal(apply_weight_file(data, weights, source_dims=stored_order).temperature, expected)
 
+    @pytest.mark.parametrize("mapped_cells", [[2], []], ids=["regional", "no-overlap"])
+    def test_preserves_full_target_grid(self, tmp_path: Path, mapped_cells: list[int]) -> None:
+        # A regional ESMF weight file has no records for uncovered cells.
+        path = tmp_path / "weights.nc"
+        cells = np.array(mapped_cells, dtype=np.int32)
+        xr.Dataset(
+            {
+                "row": ("link", cells + 1),
+                "col": ("link", np.ones(cells.size, dtype=np.int32)),
+                "S": ("link", np.ones(cells.size)),
+            },
+            attrs={"grid_doctor_level": 0, "grid_doctor_source_size": 2},
+        ).to_netcdf(path)
+        src = xr.Dataset({"t": ("cell", [9.0, 7.0])}).chunk(cell=1)
+        out = apply_weight_file(src, path, source_dims=("cell",), backend="scipy", cell_chunks=4)
+
+        assert out.t.chunks == ((4, 4, 4),)
+        np.testing.assert_array_equal(out.cell, np.arange(12))
+        expected = np.full(12, np.nan)
+        expected[cells] = 9.0
+        np.testing.assert_allclose(out.t.values, expected)
+
+    @pytest.mark.parametrize(
+        ("src_dim", "dst_dim", "col", "row", "weight"),
+        [
+            ("n_a", "n_b", "col", "row", "S"),
+            ("src_grid_size", "dst_grid_size", "src_address", "dst_address", "remap_matrix"),
+        ],
+    )
+    def test_uses_standard_grid_sizes(
+        self, tmp_path: Path, src_dim: str, dst_dim: str, col: str, row: str, weight: str
+    ) -> None:
+        path = tmp_path / "weights.nc"
+        xr.Dataset(
+            {row: ("link", [2]), col: ("link", [1]), weight: ("link", [1.0])},
+            coords={src_dim: np.arange(3), dst_dim: np.arange(4)},
+        ).to_netcdf(path)
+        src = xr.Dataset({"t": ("cell", [1.0, 2.0, 3.0])})
+        out = apply_weight_file(src, path, source_dims=("cell",), backend="scipy")
+        np.testing.assert_allclose(out.t.values, [np.nan, 1.0, np.nan, np.nan])
+
+    @pytest.mark.parametrize("file_format", ["netcdf3", "netcdf4"])
+    def test_reads_dimensions_without_coordinate_variables(self, tmp_path: Path, file_format: str) -> None:
+        # Links-only NetCDF files can declare grid sizes without writing
+        # coordinate arrays for them. xarray.Dataset.sizes omits those dimensions.
+        path = tmp_path / "weights.nc"
+        dimensions = {"n_a": 3, "n_b": 4, "n_s": 1}
+        links = {"row": np.array([2], dtype="i4"), "col": np.array([1], dtype="i4"), "S": np.array([1.0])}
+        if file_format == "netcdf4":
+            import h5netcdf
+
+            with h5netcdf.File(path, "w") as store:
+                store.dimensions = dimensions
+                for name, array in links.items():
+                    store.create_variable(name, ("n_s",), data=array)
+        else:
+            from scipy.io import netcdf_file
+
+            with netcdf_file(path, "w") as nc:
+                for name, size in dimensions.items():
+                    nc.createDimension(name, size)
+                for name, array in links.items():
+                    nc.createVariable(name, array.dtype.char, ("n_s",))[:] = array
+
+        source = xr.Dataset({"t": ("cell", [10.0, 20.0, 30.0])})
+        result = apply_weight_file(source, path, source_dims=("cell",), backend="scipy")
+        np.testing.assert_allclose(result.t.values, [np.nan, 10.0, np.nan, np.nan])
+
+    def test_horizontal_size_mismatch_cannot_remap_time(self, tmp_path: Path) -> None:
+        path = tmp_path / "weights.nc"
+        xr.Dataset(
+            {"row": ("link", [1]), "col": ("link", [1]), "S": ("link", [1.0])},
+            attrs={"grid_doctor_source_size": 4},
+        ).to_netcdf(path)
+        source = xr.Dataset(
+            {"t": (("time", "lat", "lon"), np.zeros((4, 2, 3)))},
+            coords={"time": np.arange(4), "lat": [-30, 30], "lon": [0, 120, 240]},
+        )
+        with pytest.raises(ValueError, match="expects 4 source cells, dataset has 6"):
+            apply_weight_file(source, path)
+
+    def test_conflicting_declared_size_and_recorded_level(self, tmp_path: Path) -> None:
+        import h5netcdf
+
+        path = tmp_path / "weights.nc"
+        with h5netcdf.File(path, "w") as store:
+            store.dimensions = {"n_s": 1, "n_b": 48}
+            store.attrs.update(grid_doctor_level=0, grid_doctor_source_size=1)
+            for name in ("row", "col", "S"):
+                store.create_variable(name, ("n_s",), data=[1])
+        source = xr.Dataset({"t": ("cell", [5.0])})
+        with pytest.raises(ValueError, match="48 destination cells, but HEALPix level 0 has 12"):
+            apply_weight_file(source, path)
+
+    def test_renumbering_zero_based_regional_links(self, tmp_path: Path) -> None:
+        from grid_doctor.weights import nested_to_ring
+
+        path = tmp_path / "weights.nc"
+        xr.Dataset(
+            {"row": ("link", [0]), "col": ("link", [1]), "S": ("link", [1.0])},
+            attrs={"grid_doctor_level": 1, "grid_doctor_source_size": 2},
+        ).to_netcdf(path)
+        source = xr.Dataset({"t": ("src", [5.0, 9.0])})
+        result = apply_weight_file(source, path, source_dims=("src",), nest=False, backend="scipy")
+        expected = np.full(48, np.nan)
+        expected[nested_to_ring([0], 1)] = 9.0
+        np.testing.assert_allclose(result.t.values, expected)
+
+    @pytest.mark.parametrize("invalid", [1.5, 50.0])
+    def test_renumbering_validates_addresses(self, tmp_path: Path, invalid: float) -> None:
+        path = tmp_path / "weights.nc"
+        xr.Dataset(
+            {"row": ("link", [invalid]), "col": ("link", [1]), "S": ("link", [1.0])},
+            attrs={"grid_doctor_level": 1, "grid_doctor_source_size": 1},
+        ).to_netcdf(path)
+        source = xr.Dataset({"t": ("src", [5.0])})
+        with pytest.raises(ValueError, match="address"):
+            apply_weight_file(source, path, source_dims=("src",), nest=False)
+
     @staticmethod
     def _unused_trailing_sources(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch, n_source: int, source_size: int | None
