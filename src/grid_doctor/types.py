@@ -9,7 +9,7 @@ functions.
 
 from collections.abc import Callable, Collection, Mapping, MutableMapping
 from pathlib import Path
-from typing import Any, Literal, TypeAlias, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, TypeAlias, TypedDict
 
 import numpy as np
 import numpy.typing as npt
@@ -22,6 +22,12 @@ FloatingArray: TypeAlias = npt.NDArray[np.floating[Any]]
 
 GenericArray: TypeAlias = np.ndarray[tuple[int, ...], np.dtype[np.generic]]
 """NumPy array of any dtype and shape (without ``Any`` in its type)."""
+
+# Older xarray releases expose Variable as a non-generic class.
+if TYPE_CHECKING:
+    XrVariable: TypeAlias = xr.Variable[tuple[int, ...], np.dtype[np.generic]]  # type: ignore[type-arg,unused-ignore]
+else:
+    XrVariable = xr.Variable
 
 BoolArray: TypeAlias = np.ndarray[tuple[int, ...], np.dtype[np.bool_]]
 """Boolean NumPy array of any shape."""
