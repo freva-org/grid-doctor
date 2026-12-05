@@ -11,6 +11,7 @@ import pytest
 import xarray as xr
 
 from grid_doctor import remap
+from grid_doctor.metadata import _keys as keys
 from grid_doctor.remap import _apply as apply_module
 from grid_doctor.remap import apply_weight_file
 from grid_doctor.remap._apply import (
@@ -19,6 +20,7 @@ from grid_doctor.remap._apply import (
     _parse_source_dims_attr,
     _resolve_source_dims_for_weight_application,
 )
+from grid_doctor.weights import _source_hash, describe_source
 
 from ..helpers import _weight_file
 
@@ -215,6 +217,44 @@ class TestResolveSourceDims:
 
 
 class TestApplyWeightFile:
+    @pytest.mark.parametrize("layout", ["legacy-yx", "legacy-xy", "canonical", "legacy-mixed"])
+    def test_curvilinear_weight_column_order(self, curvilinear_ds: xr.Dataset, tmp_path: Path, layout: str) -> None:
+        # Identity rows make the result read back the matrix's source order.
+        source = curvilinear_ds.isel(time=0, level=0, y=slice(0, 3), x=slice(0, 3))
+        desc = describe_source(source, source_units="deg")
+        geometry = desc.geometry
+        attrs = desc.metadata.copy()
+        stored_order = ("y", "x")
+        if layout != "canonical":
+            del attrs[keys.CURVILINEAR_LAYOUT_ATTR]
+        if layout == "legacy-xy":
+            stored_order = ("x", "y")
+            geometry = geometry.transpose(*stored_order)
+        if layout == "legacy-mixed":
+            geometry = geometry.assign_coords(lon=geometry.lon.T.variable)
+        attrs[keys.SOURCE_HASH_ATTR] = _source_hash(geometry)
+        addr = np.arange(1, 10)
+        weights = tmp_path / "weights.nc"
+        xr.Dataset(
+            {"row": ("link", addr), "col": ("link", addr), "S": ("link", np.ones(9))}, attrs=attrs
+        ).to_netcdf(weights)
+        data = source.drop_vars(["lat", "lon"])
+
+        if layout == "legacy-mixed":
+            # A legacy mesh built by pairing unlike axis orders has no valid order.
+            with pytest.raises(ValueError, match="regenerate"):
+                apply_weight_file(source, weights)
+            return
+        expected = source.temperature.transpose(*stored_order).values.ravel()
+        np.testing.assert_array_equal(apply_weight_file(source, weights).temperature, expected)
+        np.testing.assert_array_equal(apply_weight_file(data, weights, grid=source).temperature, expected)
+        if layout == "canonical":
+            np.testing.assert_array_equal(apply_weight_file(data, weights).temperature, expected)
+        else:
+            with pytest.raises(ValueError, match="grid=.*source_dims="):
+                apply_weight_file(data, weights)
+            np.testing.assert_array_equal(apply_weight_file(data, weights, source_dims=stored_order).temperature, expected)
+
     @staticmethod
     def _unused_trailing_sources(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch, n_source: int, source_size: int | None

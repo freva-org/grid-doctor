@@ -249,6 +249,48 @@ class TestSourceHash:
 class TestCanonicalSourceDigest:
     """The digest is computed from the normalised geometry, so conventions do not matter."""
 
+    def test_curvilinear_transpose_preserves_cache_and_column_order(self, tmp_path: Path) -> None:
+        grid = _wrf_ds().assign(t=(("south_north", "west_east"), np.arange(12).reshape(3, 4)))
+        grid["lat_bnds"] = grid.XLAT + xr.DataArray([-0.25, -0.25, 0.25, 0.25], dims="vertex")
+        grid["lon_bnds"] = grid.XLONG + xr.DataArray([-0.25, 0.25, 0.25, -0.25], dims="vertex")
+        transposed = grid.transpose("vertex", "west_east", "south_north")
+        original = describe_source(grid, source_units="deg")
+        desc = describe_source(transposed, source_units="deg")
+        target = HealpixGrid(level=0)
+        store = WeightsStore(tmp_path)
+        path = store.local_path(WeightsDescription(original, target, "conservative"))
+        path.parent.mkdir(parents=True)
+        cells = np.arange(1, 13)
+        weights = xr.Dataset(
+            {"row": ("n_s", cells), "col": ("n_s", cells), "S": ("n_s", np.ones(12))},
+            attrs={
+                "grid_doctor_level": 0,
+                "grid_doctor_source_kind": "curvilinear",
+                "grid_doctor_source_hash": original.digest,
+                "grid_doctor_source_dims": '["south_north", "west_east"]',
+            },
+        )
+        weights.to_netcdf(path)
+
+        assert desc.digest == _source_hash(grid) == original.digest
+        assert desc.source_dims == ("south_north", "west_east")
+        np.testing.assert_array_equal(desc.source_mesh.face_lat, original.source_mesh.face_lat)
+        np.testing.assert_array_equal(desc.source_mesh.face_lon, original.source_mesh.face_lon)
+        assert gd.get_latlon_resolution(transposed) == gd.get_latlon_resolution(grid)
+        found = cached_weights(transposed, 0, method="conservative", source_units="deg", store=store)
+        assert found == path
+        np.testing.assert_array_equal(gd.apply_weight_file(transposed, found, backend="scipy").t, np.arange(12))
+
+        # A v1 writer hashed the transposed bounds in their on-disk order and
+        # flattened its centres in (west_east, south_north) order.
+        legacy = tmp_path / "legacy.nc"
+        weights.assign_attrs(
+            grid_doctor_source_hash="85c7d93cc1d14d9597430bd71678d3ebcc678b80baad43747e4d3daa33be8098"
+        ).to_netcdf(legacy)
+        np.testing.assert_array_equal(
+            gd.apply_weight_file(transposed, legacy, backend="scipy").t, grid.t.values.T.ravel()
+        )
+
     LON = np.arange(8) * 45.0  # 0, 45, ..., 315
 
     @staticmethod

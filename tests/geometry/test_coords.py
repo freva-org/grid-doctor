@@ -56,6 +56,28 @@ class TestGridDetection:
 
 
 class TestResolutionHelpers:
+    @pytest.mark.parametrize("curvilinear", [False, True])
+    @pytest.mark.parametrize("units", ["degrees", "radians"])
+    def test_resolution_across_antimeridian(self, curvilinear: bool, units: str) -> None:
+        lat, lon = np.array([-10.0, 10.0]), np.array([179.0, -179.0])
+        if units == "radians":
+            lat, lon = np.deg2rad(lat), np.deg2rad(lon)
+        if curvilinear:
+            lon, lat = np.meshgrid(lon, lat)
+        ds = xr.Dataset(coords={
+            "lat": (("y", "x") if curvilinear else "y", lat, {"units": units}),
+            "lon": (("y", "x") if curvilinear else "x", lon, {"units": units}),
+        })
+        assert get_latlon_resolution(ds) == pytest.approx(2.0)
+
+    def test_radian_resolution_is_reported_in_degrees(self) -> None:
+        coords = np.deg2rad([10.0, 20.0, 30.0])
+        ds = xr.Dataset(coords={
+            "lat": ("lat", coords, {"units": "radians"}),
+            "lon": ("lon", coords, {"units": "radians"}),
+        })
+        assert get_latlon_resolution(ds) == pytest.approx(10.0)
+
     def test_regular_resolution(self, regular_ds: xr.Dataset) -> None:
         resolution = get_latlon_resolution(regular_ds)
         assert 0.0 < resolution < 30.0

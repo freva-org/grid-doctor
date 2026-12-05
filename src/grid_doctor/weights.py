@@ -136,13 +136,16 @@ class SourceDescription:
     @cached_property
     def metadata(self) -> dict[str, str | int | float | bool]:
         """Source attributes to persist into the weight file."""
-        return {
+        attrs: dict[str, str | int | float | bool] = {
             keys.SOURCE_KIND_ATTR: self.kind,
             keys.SOURCE_DIMS_ATTR: json.dumps(list(self.source_dims)),
             keys.SOURCE_SIZE_ATTR: self.source_mesh.face_count,
             keys.SOURCE_UNITS_ATTR: "deg",
             keys.SOURCE_LOOKS_GLOBAL_ATTR: int(self.looks_global),
         }
+        if self.kind == "curvilinear":
+            attrs[keys.CURVILINEAR_LAYOUT_ATTR] = "yx"
+        return attrs
 
     @cached_property
     def digest(self) -> str:
@@ -256,6 +259,23 @@ _NAN_MICRO: Final = np.iinfo(np.int64).min
 """Integer standing for NaN (e.g. padding vertices) in the digest."""
 
 
+def _digest_coordinates(ds: xr.Dataset) -> tuple[list[xr.DataArray], list[xr.DataArray]]:
+    """Return canonical and on-disk coordinate orders (identical for most grids)."""
+    centres = [ds[name] for name in _get_latlon_names(ds)]
+    try:
+        vertices = [ds[name] for name in _get_vertex_names(ds)]
+    except ValueError:
+        return centres, centres
+
+    original = centres + vertices
+    axes = centres[0].dims
+    if len(axes) != 2 or not all(set(axes).issubset(v.dims) for v in vertices):
+        return original, original
+    if all(v.dims[:2] == axes for v in vertices):
+        return original, original
+    return centres + [v.transpose(*axes, ...) for v in vertices], original
+
+
 def _source_hash(ds: xr.Dataset) -> str:
     """Hash the cell centres and vertices of *ds*.
 
@@ -269,24 +289,31 @@ def _source_hash(ds: xr.Dataset) -> str:
     (separate ``lat``/``lon`` dims form a regular grid, a shared ``cell``
     dim does not). The algorithm is specified in the weights store docs.
     """
-    names = [_get_latlon_names(ds)]
-    try:
-        names.append(_get_vertex_names(ds))
-    except ValueError:
-        pass  # vertices are optional
+    coordinates, _ = _digest_coordinates(ds)
+    return _hash_coordinates(coordinates)
 
+
+def _matches_source_hash(ds: xr.Dataset, digest: str) -> bool:
+    """Also recognise old files hashed with curvilinear bounds in storage order."""
+    coordinates, original = _digest_coordinates(ds)
+    return _hash_coordinates(coordinates) == digest or (
+        original is not coordinates and _hash_coordinates(original) == digest
+    )
+
+
+def _hash_coordinates(coordinates: list[xr.DataArray]) -> str:
+    """Hash coordinate dimensions and quantised values in the supplied order."""
     # Dimensions as positions of first appearance: name-free, but keeps
     # which coordinates share a dimension.
     dim_ids: dict[str, int] = {}
     digest = hashlib.sha256()
-    for lat_name, lon_name in names:
-        for name in (lat_name, lon_name):
-            dims = tuple(dim_ids.setdefault(str(d), len(dim_ids)) for d in ds[name].dims)
-            values = np.asarray(ds[name].values, dtype=np.float64)
-            nan = np.isnan(values)
-            micro = np.where(nan, _NAN_MICRO, np.rint(np.where(nan, 0.0, values) * _MICRO_SCALE).astype(np.int64))
-            digest.update(f"dims={dims};shape={values.shape};".encode())
-            digest.update(np.ascontiguousarray(micro, dtype="<i8").tobytes())  # same bytes on any host
+    for coordinate in coordinates:
+        dims = tuple(dim_ids.setdefault(str(d), len(dim_ids)) for d in coordinate.dims)
+        values = np.asarray(coordinate.values, dtype=np.float64)
+        nan = np.isnan(values)
+        micro = np.where(nan, _NAN_MICRO, np.rint(np.where(nan, 0.0, values) * _MICRO_SCALE).astype(np.int64))
+        digest.update(f"dims={dims};shape={values.shape};".encode())
+        digest.update(np.ascontiguousarray(micro, dtype="<i8").tobytes())  # same bytes on any host
     return digest.hexdigest()
 
 

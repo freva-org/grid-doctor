@@ -25,12 +25,13 @@ if TYPE_CHECKING:
 from .._geometry.coords import (
     _UNSTRUCTURED_DIMS,
     _get_latlon_arrays,
+    _get_latlon_names,
     _get_spatial_dims,
     _get_unstructured_dim,
     _is_unstructured,
 )
 from .._geometry.healpix import _attach_healpix_coords
-from .._geometry.normalise import _canonical_lon, _normalise_angle_units
+from .._geometry.normalise import _canonical_lon, _normalise_angle_units, normalise_dataset
 from ..metadata import ELLIPSOID_ATTR, ELLIPSOIDS, HealpixGrid
 from ..metadata import _keys as keys
 from ..types import (
@@ -99,6 +100,7 @@ class _WeightFile(NamedTuple):
     stored_source_dims: tuple[str, ...] | None
     ellipsoid: str | None
     """As stored; ``None`` if the file records none (see `_weights_ellipsoid`)."""
+    legacy_curvilinear_hash: str | None
 
 
 def _read_weight_file(weights_path: str | Path, nest: bool | None = None) -> _WeightFile:
@@ -143,6 +145,9 @@ def _read_weight_file(weights_path: str | Path, nest: bool | None = None) -> _We
         method = str(method_raw) if method_raw is not None else None
         stored_source_dims = _parse_source_dims_attr(wds.attrs.get(keys.SOURCE_DIMS_ATTR))
         ellipsoid = wds.attrs.get(ELLIPSOID_ATTR)
+        legacy_hash = None
+        if wds.attrs.get(keys.SOURCE_KIND_ATTR) == "curvilinear" and keys.CURVILINEAR_LAYOUT_ATTR not in wds.attrs:
+            legacy_hash = wds.attrs.get(keys.SOURCE_HASH_ATTR)
     return _WeightFile(
         matrix,
         n_target,
@@ -152,6 +157,7 @@ def _read_weight_file(weights_path: str | Path, nest: bool | None = None) -> _We
         method,
         stored_source_dims,
         None if ellipsoid is None else str(ellipsoid),
+        legacy_hash,
     )
 
 
@@ -227,6 +233,37 @@ def _guess_source_dims_from_size(
     if len(matches) == 1:
         return (matches[0],)
     return None
+
+
+def _legacy_curvilinear_dims(geometry: xr.Dataset, digest: str, source_units: SourceUnits) -> tuple[str, ...]:
+    """Recover the coordinate storage order used to build a legacy curvilinear mesh."""
+    from ..weights import _matches_source_hash
+
+    hint = (
+        "Pass the original geometry as grid=, specify source_dims= in original weight-column order, "
+        "or regenerate the weights."
+    )
+    try:
+        lat_name, lon_name = _get_latlon_names(geometry)
+    except ValueError:
+        raise ValueError(
+            f"Legacy curvilinear weights need source coordinates to identify their column order. {hint}"
+        ) from None
+    geometry = normalise_dataset(geometry, source_units)
+    lat, lon = geometry[lat_name], geometry[lon_name]
+    if lat.ndim == 2 and lon.dims == lat.dims:
+        if _matches_source_hash(geometry, digest):
+            return tuple(map(str, lat.dims))
+        # Older writers flattened the coordinates in array order, even when
+        # they recorded the dimension names in the opposite order.
+        transposed = geometry.assign({lat_name: lat.T.variable, lon_name: lon.T.variable})
+        if _matches_source_hash(transposed, digest):
+            return tuple(map(str, lat.T.dims))
+    raise ValueError(
+        "The source geometry does not match the legacy curvilinear weights in either axis order. "
+        "Check grid= against the original geometry. If the file paired latitude and longitude "
+        "in different dimension orders, regenerate the weights."
+    )
 
 
 def _resolve_source_dims_for_weight_application(
@@ -425,7 +462,9 @@ def apply_weight_file(
     grid:
         Optional grid dataset with source geometry.
     source_dims:
-        Optional explicit source dimensions.
+        Optional source dimensions in weight-column flattening order. For a
+        legacy curvilinear file, supply the original coordinates or specify
+        this order explicitly when the data has no coordinates.
     source_units:
         Unit convention for geometry-based inference.
     backend:
@@ -463,19 +502,22 @@ def apply_weight_file(
     if missing_policy not in {"renormalize", "propagate"}:
         raise ValueError("missing_policy must be 'renormalize' or 'propagate'.")
 
-    matrix, n_target, n_source, level, order, method, stored_sd, stored_ellipsoid = _read_weight_file(
-        weights_path, nest=nest
-    )
+    weights = _read_weight_file(weights_path, nest=nest)
+    matrix, n_target = weights.matrix, weights.n_target
     # Checked before regridding, so a mismatch fails fast.
-    ellipsoid = _weights_ellipsoid(ellipsoid, stored_ellipsoid, weights_path)
+    ellipsoid = _weights_ellipsoid(ellipsoid, weights.ellipsoid, weights_path)
 
+    if weights.legacy_curvilinear_hash is not None and source_dims is None:
+        source_dims = _legacy_curvilinear_dims(
+            grid if grid is not None else ds, weights.legacy_curvilinear_hash, source_units
+        )
     resolved_sd = _resolve_source_dims_for_weight_application(
         ds,
-        n_source=n_source,
+        n_source=weights.n_source,
         grid=grid,
         source_dims=source_dims,
         source_units=source_units,
-        stored_source_dims=stored_sd,
+        stored_source_dims=weights.stored_source_dims,
     )
     n_src_dims = len(resolved_sd)
     cell_chunk = _resolve_cell_chunk(cell_chunks, n_target)
@@ -534,11 +576,11 @@ def apply_weight_file(
         )
 
     result = xr.Dataset(regridded, attrs=ds.attrs.copy())
-    if level >= 0:
+    if weights.level >= 0:
         target_grid = HealpixGrid.from_nest(
-            level,
-            nest=(order == "nested"),
+            weights.level,
+            nest=(weights.order == "nested"),
             ellipsoid=ellipsoid,
         )
-        result = _attach_healpix_coords(result, target_grid, method=method)
+        result = _attach_healpix_coords(result, target_grid, method=weights.method)
     return result

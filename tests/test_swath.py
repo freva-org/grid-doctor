@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import dask.array as da
 import numpy as np
 import pytest
 import xarray as xr
+from dask import delayed
 
 import grid_doctor
 from grid_doctor import coarsen_healpix
@@ -79,6 +81,20 @@ def swath_ds(target_cells: np.ndarray) -> xr.Dataset:
 
 
 class TestResolvePointCoords:
+    def test_auto_units_read_lazy_point_coordinates_once(self) -> None:
+        reads = []
+
+        @delayed
+        def read_coordinates() -> np.ndarray:
+            reads.append(1)
+            return np.array([[0.5], [1.0]])
+
+        coordinates = da.from_delayed(read_coordinates(), shape=(2, 1), dtype=np.float64)
+        ds = xr.Dataset(coords={"lat": ("sample", coordinates[0]), "lon": ("sample", coordinates[1])})
+        lat, lon, _ = resolve_point_coords(ds, lat_name=None, lon_name=None, source_units="auto")
+        np.testing.assert_allclose([lat, lon], np.rad2deg([[0.5], [1.0]]))
+        assert len(reads) == 1
+
     def test_auto_detection(self, swath_ds: xr.Dataset) -> None:
         lat, lon, dims = resolve_point_coords(
             swath_ds, lat_name=None, lon_name=None, source_units="auto"
@@ -122,6 +138,19 @@ class TestResolvePointCoords:
         result = bin_to_healpix(rad, LEVEL, source_units="rad")
         expected = bin_to_healpix(ds, LEVEL)
         xr.testing.assert_allclose(result["field"], expected["field"])
+
+    def test_degree_units_near_equator_and_prime_meridian(self) -> None:
+        ds = xr.Dataset(
+            {"field": ("sample", [16.0])},
+            coords={
+                "latitude": ("sample", [1.0], {"units": "degrees_north"}),
+                "longitude": ("sample", [2.0], {"units": "degrees_east"}),
+            },
+        )
+        expected = bin_to_healpix(ds, LEVEL, dense=False, source_units="deg")
+        actual = bin_to_healpix(ds, LEVEL, dense=False)
+        xr.testing.assert_identical(actual, expected)
+
 # ===================================================================
 # Fill-value handling
 # ===================================================================
