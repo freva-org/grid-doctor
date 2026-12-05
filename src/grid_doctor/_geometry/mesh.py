@@ -452,6 +452,7 @@ def _corner_mesh_from_arrays(
     cell_lat: FloatArray,
     *,
     node_round_ndigits: int = 12,
+    face_centres: tuple[FloatArray, FloatArray] | None = None,
 ) -> PolygonMesh:
     """Construct a mesh from padded per-face corner arrays.
 
@@ -466,6 +467,8 @@ def _corner_mesh_from_arrays(
         cell_lat: Corner latitudes, same shape as *cell_lon*.
         node_round_ndigits: Number of decimal digits used for the
             deduplication rounding.
+        face_centres: Longitude and latitude of the sampling points in
+            degrees, one per face. Polygon-only inputs use vertex averages.
 
     Returns:
         Compact polygon mesh with deduplicated nodes.
@@ -529,7 +532,13 @@ def _corner_mesh_from_arrays(
             f"remapping."
         )
 
-    face_lon, face_lat = _vectorized_polygon_centres(canonical, cell_lat)
+    if face_centres is None:
+        face_lon, face_lat = _vectorized_polygon_centres(canonical, cell_lat)
+    else:
+        lon, lat = face_centres
+        if lon.shape != (cell_lon.shape[0],) or lat.shape != lon.shape:
+            raise ValueError("Expected one longitude and latitude centre per mesh face.")
+        face_lon, face_lat = _canonical_lon(lon), lat
 
     return PolygonMesh(
         node_lon=original_lon[unique_idx].astype(np.float64, copy=False),
@@ -627,10 +636,11 @@ def _source_mesh(
                 "'lon_vertices'/'lat_vertices', or CF bounds variables "
                 "referenced by lon:bounds and lat:bounds."
             )
-        lon_v = _canonical_lon(_normalise_angle_units(_to_float64(ds[lon_name].values), source_units))
+        lon_v = _normalise_angle_units(_to_float64(ds[lon_name].values), source_units)
         lat_v = _normalise_angle_units(_to_float64(ds[lat_name].values), source_units)
-        mesh = _corner_mesh_from_arrays(lon_v, lat_v)
-        return mesh, (_get_unstructured_dim(ds),)
+        lat, lon = _get_latlon_arrays(ds)
+        centres = _normalise_angle_units(lon, source_units), _normalise_angle_units(lat, source_units)
+        return _corner_mesh_from_arrays(lon_v, lat_v, face_centres=centres), (_get_unstructured_dim(ds),)
 
     lat, lon = _get_latlon_arrays(ds)
     lat = _normalise_angle_units(lat, source_units)
@@ -663,4 +673,5 @@ def _target_healpix_mesh(grid: HealpixGrid) -> tuple[Int64Array, PolygonMesh]:
     lon_v, lat_v = module.vertices(ipix, grid.level, **kwargs)
     cell_lon = _canonical_lon(np.asarray(lon_v, dtype=np.float64))
     cell_lat = np.asarray(lat_v, dtype=np.float64)
-    return ipix, _corner_mesh_from_arrays(cell_lon, cell_lat)
+    lon, lat = module.healpix_to_lonlat(ipix, grid.level, **kwargs)
+    return ipix, _corner_mesh_from_arrays(cell_lon, cell_lat, face_centres=(_to_float64(lon), _to_float64(lat)))

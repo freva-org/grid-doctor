@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NamedTuple, cast
 from uuid import uuid4
@@ -106,9 +107,20 @@ def _read_weight_file(weights_path: str | Path, nest: bool | None = None) -> _We
     With *nest*, the target rows are renumbered into that HEALPix order
     when the file is in the other one; ``None`` keeps the file's order.
     """
-    from ..weights import nested_to_ring, ring_to_nested
+    from ..weights import _NEAREST_CENTRE_VERSION, nested_to_ring, ring_to_nested
 
     with xr.open_dataset(weights_path) as wds:
+        if (
+            wds.attrs.get(keys.METHOD_ATTR) == "nearest"
+            and any(key in wds.attrs for key in (keys.WEIGHTS_VERSION_ATTR, keys.BACKEND_ATTR, keys.SOURCE_UNITS_ATTR))
+            and int(wds.attrs.get(keys.WEIGHTS_VERSION_ATTR, 1)) < _NEAREST_CENTRE_VERSION
+        ):
+            warnings.warn(
+                f"{weights_path} contains older grid-doctor nearest weights. Their cell centres may differ "
+                "from the reported coordinates. Regenerate the file with compute_healpix_weights(method='nearest').",
+                UserWarning,
+                stacklevel=3,
+            )
         row_name = "row" if "row" in wds else "dst_address"
         col_name = "col" if "col" in wds else "src_address"
         val_name = "S" if "S" in wds else "remap_matrix"

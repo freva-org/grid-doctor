@@ -16,6 +16,7 @@ from grid_doctor.weights import (
     WEIGHTS_VERSION,
     WeightsDescription,
     WeightsRef,
+    WeightsStore,
     _source_hash,
     cached_weights,
     describe_source,
@@ -293,7 +294,7 @@ KEY = "0123456789abcdef" * 4  # a sha256 hex digest
 
 
 class TestWeightRef:
-    PREFIX = "version=1/grid=healpix/ellipsoid=sphere"
+    PREFIX = "version=2/grid=healpix/ellipsoid=sphere"
 
     def test_roundtrip(self, regular_ds: xr.Dataset) -> None:
         desc = WeightsDescription(describe_source(regular_ds), HealpixGrid(level=3, indexing_scheme="ring"), "nearest")
@@ -332,7 +333,7 @@ class TestWeightRef:
         source = describe_source(regular_ds)
         wgs84 = WeightsDescription(source, HealpixGrid(level=3, ellipsoid="WGS84"), "nearest").ref
         sphere = WeightsDescription(source, HealpixGrid(level=3), "nearest").ref
-        assert wgs84.path == f"version=1/grid=healpix/ellipsoid=wgs84/level=3/method=nearest/{source.digest}.nc"
+        assert wgs84.path == f"version=2/grid=healpix/ellipsoid=wgs84/level=3/method=nearest/{source.digest}.nc"
         assert wgs84 != sphere
         assert WeightsRef.parse(wgs84.path) == wgs84
 
@@ -342,7 +343,8 @@ class TestWeightRef:
             f"{PREFIX}/level=3/{KEY}.nc",  # method missing
             f"{PREFIX}/method=nearest/level=3/{KEY}.nc",  # wrong order
             f"grid=healpix/ellipsoid=sphere/level=3/method=nearest/{KEY}.nc",  # no version
-            f"version=2/grid=healpix/ellipsoid=sphere/level=3/method=nearest/{KEY}.nc",
+            f"version=3/grid=healpix/ellipsoid=sphere/level=3/method=nearest/{KEY}.nc",
+            f"version=2/grid=healpix/ellipsoid=sphere/level=3/method=conservative/{KEY}.nc",
             f"version=1/grid=other/ellipsoid=sphere/level=3/method=nearest/{KEY}.nc",
             f"version=1/grid=healpix/level=3/method=nearest/{KEY}.nc",  # no ellipsoid
             f"version=1/grid=healpix/ellipsoid=grs80/level=3/method=nearest/{KEY}.nc",  # unsupported
@@ -370,7 +372,7 @@ class TestWeightRef:
             ("key", "../" + KEY[3:]),  # would escape the directory
             ("grid", "other"),
             ("ellipsoid", "grs80"),  # unsupported
-            ("version", 2),
+            ("version", 3),
         ],
     )
     def test_constructor_validates(self, field: str, value: object) -> None:
@@ -485,6 +487,20 @@ class TestCachedWeights:
     def test_reuses_weights(self, regular_ds: xr.Dataset, tmp_path: Path, computed: list[dict[str, object]]) -> None:
         assert cached_weights(regular_ds, 2, store=tmp_path) == cached_weights(regular_ds, 2, store=tmp_path)
         assert len(computed) == 1
+
+    def test_legacy_nearest_is_listed_but_recomputed(
+        self, regular_ds: xr.Dataset, tmp_path: Path, computed: list[dict[str, object]]
+    ) -> None:
+        store = WeightsStore(tmp_path)
+        key = describe_source(regular_ds).digest
+        old = WeightsRef("nearest", 2, key, version=1)
+        old_path = store.local_path(old)
+        old_path.parent.mkdir(parents=True)
+        old_path.touch()
+        current = WeightsRef("nearest", 2, key)
+        assert cached_weights(regular_ds, 2, method="nearest", store=store) == store.local_path(current)
+        assert len(computed) == 1
+        assert store.find(method="nearest") == [old, current]
 
     def test_same_grid_in_radians_shares_weights(
         self, regular_ds: xr.Dataset, tmp_path: Path, computed: list[dict[str, object]]

@@ -296,10 +296,10 @@ _REF_ELLIPSOIDS: Final = frozenset(e.lower() for e in ELLIPSOIDS)
 """Ellipsoids as spelled in [`WeightsRef`][grid_doctor.weights.WeightsRef] paths."""
 
 WEIGHTS_VERSION: Final = 1
-"""Version of the [`WeightsRef`][grid_doctor.weights.WeightsRef] path scheme.
+"""Original weight reference version, still current for conservative weights."""
 
-Not the grid-doctor package version: bump it only when the path layout changes.
-"""
+_NEAREST_CENTRE_VERSION: Final = 2
+"""Nearest weights computed at the published HEALPix cell centres."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -314,8 +314,8 @@ class WeightsRef:
 
     Every part that changes the weights is a directory, so the path is
     unique per weight file and the fields used for searching can be read
-    from a listing without opening files. ``version`` is the version of the
-    path scheme itself. Files hold nested-order weights; ring order is a
+    from a listing without opening files. ``version`` identifies the path
+    scheme and the weight computation. Files hold nested-order weights; ring order is a
     renumbering of their rows when they are applied, so it needs no file
     of its own.
 
@@ -327,7 +327,8 @@ class WeightsRef:
         grid: Target grid; always ``"healpix"``.
         ellipsoid: Ellipsoid of the HEALPix cell vertices, lowercased
             (``"sphere"`` or ``"wgs84"``).
-        version: Version of the path scheme.
+        version: Defaults to 2 for nearest weights and 1 for conservative.
+            An explicit 1 can also address historical nearest weights.
     """
 
     HIERARCHY: ClassVar[tuple[str, ...]] = (
@@ -342,27 +343,41 @@ class WeightsRef:
     method: RemapMethod
     level: int
     key: str
-    grid: str = GRID_MAPPING_NAME
-    ellipsoid: str = "sphere"
-    version: int = WEIGHTS_VERSION
+    grid: str
+    ellipsoid: str
+    version: int
 
-    def __post_init__(self) -> None:
-        """Lowercase every string field, so one set of weights has one path, and validate them.
+    def __init__(
+        self,
+        method: RemapMethod,
+        level: int,
+        key: str,
+        grid: str = GRID_MAPPING_NAME,
+        ellipsoid: str = "sphere",
+        version: int | None = None,
+    ) -> None:
+        """Normalise the reference and resolve the default version for the method.
 
         Raises:
             ValueError: If a field cannot appear in a weight reference.
         """
-        for name in self.__dataclass_fields__:
-            value = getattr(self, name)
-            if isinstance(value, str):
-                object.__setattr__(self, name, value.lower())
+        for name, value in (
+            ("method", method),
+            ("level", level),
+            ("key", key),
+            ("grid", grid),
+            ("ellipsoid", ellipsoid),
+        ):
+            object.__setattr__(self, name, value.lower() if isinstance(value, str) else value)
+        current = _NEAREST_CENTRE_VERSION if self.method == "nearest" else WEIGHTS_VERSION
+        object.__setattr__(self, "version", current if version is None else version)
         valid = {
             "method": self.method in get_args(RemapMethod),
             "level": type(self.level) is int and 0 <= self.level <= MAX_LEVEL,
             "key": isinstance(self.key, str) and _SHA256_HEX.fullmatch(self.key) is not None,
             "grid": self.grid == GRID_MAPPING_NAME,
             "ellipsoid": self.ellipsoid in _REF_ELLIPSOIDS,
-            "version": self.version == WEIGHTS_VERSION,
+            "version": type(self.version) is int and self.version in (WEIGHTS_VERSION, current),
         }
         for name, ok in valid.items():
             if not ok:

@@ -292,7 +292,6 @@ class TestWeightGeneration:
         from grid_doctor.metadata import HealpixGrid
         from grid_doctor.metadata import _keys as keys
         from grid_doctor.weights import (
-            WEIGHTS_VERSION,
             WeightsDescription,
             describe_source,
         )
@@ -302,7 +301,7 @@ class TestWeightGeneration:
         ref = WeightsDescription(describe_source(regular_ds), HealpixGrid(level=1, indexing_scheme="ring"), "nearest").ref
         with xr.open_dataset(out) as ds:
             attrs = ds.attrs
-        assert attrs[keys.WEIGHTS_VERSION_ATTR] == WEIGHTS_VERSION
+        assert attrs[keys.WEIGHTS_VERSION_ATTR] == ref.version == 2
         assert attrs[keys.SOURCE_HASH_ATTR] == ref.key
         assert attrs[keys.LEVEL_ATTR] == ref.level
         assert attrs[keys.ORDER_ATTR] == "ring"  # stored files are nested; this one was renumbered

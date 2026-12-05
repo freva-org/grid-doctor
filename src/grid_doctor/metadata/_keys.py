@@ -86,7 +86,7 @@ IMPLICIT_COORDS_ATTR: Final = f"{ATTR_PREFIX}implicit_coords"
 # weight files written by older versions stay readable.
 
 WEIGHTS_VERSION_ATTR: Final = f"{ATTR_PREFIX}weights_version"
-"""Version of the weights path scheme (``WEIGHTS_VERSION``)."""
+"""Weight reference version for the file's remapping method."""
 SOURCE_HASH_ATTR: Final = f"{ATTR_PREFIX}source_hash"
 """Digest of the normalised source geometry; the weight file name."""
 LEVEL_ATTR: Final = f"{ATTR_PREFIX}level"
