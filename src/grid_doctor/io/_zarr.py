@@ -27,6 +27,7 @@ from grid_doctor.types import (
     EncodingDict,
     IndexSlice,
     S3Options,
+    XrVariable,
     ZarrArray,
     ZarrOptions,
     ZarrStore,
@@ -36,13 +37,13 @@ from grid_doctor.types import (
 _ENCODE_TAKES_FORMAT = "zarr_format" in inspect.signature(_xr_encode_zarr_variable).parameters
 
 
-def encode_zarr_variable(var: xr.Variable, *, name: str, zarr_format: Literal[2, 3]) -> xr.Variable:
+def encode_zarr_variable(var: XrVariable, *, name: str, zarr_format: Literal[2, 3]) -> XrVariable:
     """Encode *var* exactly as ``to_zarr`` would, across xarray versions."""
     kwargs: dict[str, str | Literal[2, 3]] = {"name": name}
     if _ENCODE_TAKES_FORMAT:
         kwargs["zarr_format"] = zarr_format
     encoded = _xr_encode_zarr_variable(var, **kwargs)  # type: ignore
-    return cast(xr.Variable, encoded)
+    return cast(XrVariable, encoded)
 
 
 def get_array(group: zarr.Group, name: str) -> ZarrArray:

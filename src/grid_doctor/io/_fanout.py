@@ -52,6 +52,7 @@ from ..types import (
     GenericArray,
     IndexSlice,
     S3Options,
+    XrVariable,
     ZarrArray,
     ZarrStore,
 )
@@ -871,7 +872,7 @@ def write_pyramid_task(
     return task
 
 
-def _select_region(var: xr.Variable, spec: ArraySpec, task: WriteTask) -> xr.Variable:
+def _select_region(var: XrVariable, spec: ArraySpec, task: WriteTask) -> XrVariable:
     """Bring *var* to the task's region, accepting full or pre-subset data."""
     if set(var.dims) != set(spec.dims):
         raise ManifestError(f"{task.task_id}: {spec.name!r} has dims {var.dims}, the store expects {spec.dims}")
