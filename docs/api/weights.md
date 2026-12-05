@@ -33,6 +33,12 @@ compute the weights once and reuse them afterwards:
 hp_ds = gd.regrid_to_healpix(ds)  # level derived from the grid resolution
 ```
 
+### Lookup within one Earth model
+
+The store keeps spherical and WGS84 weights in separate directories.
+`ellipsoid="WGS84"` selects the WGS84 directory; otherwise the configured
+Earth model applies (a sphere by default).
+
 The default store is the `GRID_DOCTOR_WEIGHTS_STORE` environment
 variable, or `$XDG_CACHE_HOME/grid-doctor/weights` (`~/.cache/grid-doctor/weights`) when it is unset. To compute into an
 explicit file instead, use
@@ -56,9 +62,20 @@ ds_ring = gd.apply_weight_file(ds, weights_file, nest=False)
 pyramid = gd.create_healpix_pyramid(ds, max_level=9, weights_path=weights_file, nest=False)
 ```
 
-The target rows are then renumbered in memory (see
-[`nested_to_ring`][grid_doctor.weights.nested_to_ring]); no ESMF run and
-no second file are needed.
+Renumbering the target rows uses the same weights for either order at
+each level (see [`nested_to_ring`][grid_doctor.weights.nested_to_ring]).
+For a ring pyramid, `weights_path` supplies the finest level. Each coarser
+level looks up its own weights in the default store and computes them on a
+cache miss using the finest file's ellipsoid and recorded method. For an
+external file without a recorded method, pass the matching `method=`.
+
+A raw NetCDF weight file for a HEALPix target can
+declare the target size through `n_b` or `dst_grid_size`. Files without
+`grid_doctor_order` are assumed to use nested order. If a file records
+neither a size nor a level, pass `level=` to `regrid_to_healpix` or
+`max_level=` to `create_healpix_pyramid`. This retains unmapped cells at
+the end of a regional weight matrix. Pass `ignore_unmapped=False` to
+require a contributing source cell for every target cell when applying the file.
 
 ## Sharing weights
 
@@ -96,7 +113,13 @@ digest of the source grid:
 ```
 <root>/version=1/grid=healpix/ellipsoid=sphere/level=9/method=conservative/<digest>.nc
 <root>/version=1/grid=healpix/ellipsoid=wgs84/level=9/method=conservative/<digest>.nc
+<root>/version=2/grid=healpix/ellipsoid=sphere/level=9/method=nearest/<digest>.nc
 ```
+
+Version 2 nearest weights use the published HEALPix cell centres. Older
+nearest weights may select a different source cell. Cached lookups compute
+new nearest weights automatically. For explicit files, regenerate them with
+`compute_healpix_weights(ds, level, method="nearest", weights_path=path)`.
 
 Tools such as pyarrow, DuckDB or Polars read the directory names as
 columns. One grid has the same digest at every level and method, so
@@ -122,7 +145,11 @@ depends only on the cells and their order, so other tools can compute
 the same digest and share weight files with grid-doctor:
 
 1. **Coordinates.** Take the cell-centre latitude and longitude and, if
-   present, the cell-vertex latitude and longitude, in degrees.
+   present, the cell-vertex latitude and longitude, in degrees. Align
+   curvilinear centres on `(y, x)` when their dimension names identify the
+   axes. For unnamed axes use the latitude coordinate's dimension order.
+   Put those same horizontal dimensions first on curvilinear bounds,
+   retaining the vertex order within each cell.
 2. **Quantise.** Round every value to integer micro-degrees,
    `round(value * 1_000_000)` (round half to even). Wrap longitudes into
    `[-180_000_000, 180_000_000)`, so `180` and `-180` are equal. Missing
@@ -141,6 +168,13 @@ longitude convention do not change the digest. Cell order does, because
 it defines the columns of the weight matrix. Vertex coordinates are hashed
 instead of a node/connectivity list (`face_nodes`): they describe the same
 cells and need no shared node numbering between tools.
+
+Older grid-doctor curvilinear files may record the wrong source dimension
+order. When applying one, supply the original coordinates in the dataset or
+via `grid=` so grid-doctor can verify their order against the stored digest.
+With a geometry-free dataset, pass `source_dims=` to
+[`apply_weight_file`][grid_doctor.apply_weight_file] in the original
+latitude coordinate's array order.
 
 ## API
 

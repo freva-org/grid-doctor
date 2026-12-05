@@ -222,6 +222,49 @@ class TestPyramidBuilders:
         assert set(pyramid) == {0, 1, 2}
         assert calls == [2, 1, 0]
 
+    def test_ring_pyramid_uses_explicit_weights_only_at_finest_level(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        source = xr.Dataset(
+            {"t": (("lat", "lon"), [[10.0, 20.0], [30.0, 40.0]])},
+            coords={"lat": [0.0, 30.0], "lon": [0.0, 45.0]},
+        )
+
+        def write_weights(path: Path, level: int) -> Path:
+            rows = np.arange(1, 12 * 4**level + 1)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            xr.Dataset(
+                {
+                    "row": ("n_s", rows),
+                    "col": ("n_s", np.full_like(rows, level + 1)),
+                    "S": ("n_s", np.ones(rows.size)),
+                },
+                attrs={
+                    "grid_doctor_level": level,
+                    "grid_doctor_source_size": 4,
+                    "grid_doctor_method": "nearest",
+                    "grid_doctor_ellipsoid": "WGS84",
+                },
+            ).to_netcdf(path)
+            return path
+
+        def compute(ds: xr.Dataset, level: int, **kwargs: Any) -> Path:
+            assert kwargs["method"] == "nearest"
+            assert kwargs["ellipsoid"] == "WGS84"
+            return write_weights(Path(kwargs["weights_path"]), level)
+
+        finest_file = write_weights(tmp_path / "finest.nc", 2)
+        monkeypatch.setattr(remap, "compute_healpix_weights", compute)
+        pyramid = create_healpix_pyramid(source, nest=False, weights_path=finest_file, backend="scipy")
+
+        assert set(pyramid) == {0, 1, 2}
+        for level, dataset in pyramid.items():
+            grid = HealpixMetadata.from_dataset(dataset).grid
+            assert grid.level == level and not grid.nest
+            assert grid.ellipsoid == "WGS84"
+            assert dataset.sizes["cell"] == 12 * 4**level
+            np.testing.assert_array_equal(dataset.t.values, 10.0 * (level + 1))
+
     def test_create_healpix_pyramid_forwards_coarsen_params(
         self, regular_ds: xr.Dataset, monkeypatch: pytest.MonkeyPatch
     ) -> None:

@@ -781,11 +781,10 @@ def cached_weights(
     ellipsoid = _ellipsoid_or_config(ellipsoid)
     if not isinstance(store, WeightsStore):
         store = WeightsStore(store)
-    if level is None:
-        level = resolution_to_healpix_level(get_latlon_resolution(ds))
-
     describe_kwargs = {k: kwargs[k] for k in ("grid", "source_kind", "spectral_transform_command") if k in kwargs}
     source = describe_source(ds, source_units=source_units, **describe_kwargs)  # type: ignore[arg-type]
+    if level is None:
+        level = resolution_to_healpix_level(get_latlon_resolution(source.geometry))
     target = HealpixGrid(level=level, ellipsoid=ellipsoid)  # stored weights are nested
     desc = WeightsDescription(source, target, method)
 

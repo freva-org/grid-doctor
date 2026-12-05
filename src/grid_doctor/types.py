@@ -155,6 +155,7 @@ class RegridOptions(WeightOptions, total=False):
 
     nest: bool
     method: RemapMethod
+    ellipsoid: Ellipsoid | None
     source_units: SourceUnits
     weights_path: str | Path | None
     missing_policy: MissingPolicy

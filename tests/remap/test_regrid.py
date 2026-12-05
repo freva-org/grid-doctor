@@ -13,7 +13,7 @@ import xarray as xr
 from grid_doctor import config, remap
 from grid_doctor._geometry import healpix as healpix_module
 from grid_doctor._geometry import mesh as mesh_module
-from grid_doctor.metadata import ELLIPSOID_ATTR
+from grid_doctor.metadata import ELLIPSOID_ATTR, HealpixMetadata
 from grid_doctor.remap import _esmf as esmf_module
 from grid_doctor.remap import _regrid as regrid_module
 from grid_doctor.remap import (
@@ -21,6 +21,7 @@ from grid_doctor.remap import (
     regrid_to_healpix,
 )
 from grid_doctor.types import Ellipsoid
+from grid_doctor.weights import nested_to_ring
 
 from ..helpers import _FakeHealpixModule
 
@@ -104,6 +105,65 @@ def test_regrid_to_healpix_reuses_default_store(
 
 
 class TestPublicRegridding:
+    @pytest.mark.parametrize(("rows", "weights", "unmapped"), [([1, 2], [1.0, 0.0], 11), ([], [], 12)])
+    def test_strict_coverage_checks_raw_weight_links(
+        self, tmp_path: Path, rows: list[int], weights: list[float], unmapped: int
+    ) -> None:
+        path = tmp_path / "regional.nc"
+        xr.Dataset(
+            {
+                "row": ("n_s", np.asarray(rows, dtype=int)),
+                "col": ("n_s", np.ones(len(rows), dtype=int)),
+                "S": ("n_s", weights),
+            },
+            coords={"n_a": [0], "n_b": np.arange(12)},
+        ).to_netcdf(path)
+        source = xr.Dataset({"t": ("sample", [7.0])})
+        with pytest.raises(ValueError, match=rf"{unmapped} HEALPix target cells"):
+            regrid_to_healpix(source, weights_path=path, ignore_unmapped=False)
+        out = regrid_to_healpix(source, weights_path=path, backend="scipy")
+        assert np.isnan(out.t.values).sum() == unmapped
+
+    def test_existing_weights_honor_strict_coverage(self, regular_ds: xr.Dataset, tmp_path: Path) -> None:
+        path = tmp_path / "weights.nc"
+        xr.Dataset(attrs={"grid_doctor_unmapped_cells": 2}).to_netcdf(path)
+        with pytest.raises(ValueError, match="2 HEALPix target cells"):
+            regrid_to_healpix(regular_ds, weights_path=path, ignore_unmapped=False)
+
+    def test_rejects_mismatched_weight_file_level(self, regular_ds: xr.Dataset, tmp_path: Path) -> None:
+        path = tmp_path / "weights.nc"
+        xr.Dataset(
+            {"row": ("n_s", [1]), "col": ("n_s", [1]), "S": ("n_s", [1.0])},
+            attrs={"grid_doctor_level": 3},
+        ).to_netcdf(path)
+        with pytest.raises(ValueError, match="level 3, but level 2 was requested"):
+            regrid_to_healpix(regular_ds, 2, weights_path=path)
+
+    @pytest.mark.parametrize("size_dim", ["n_b", "dst_grid_size", None])
+    def test_raw_regional_weights_resolve_ring_level(self, tmp_path: Path, size_dim: str | None) -> None:
+        # Only the first nested cell is mapped; the last row cannot reveal the grid size.
+        path = tmp_path / "raw.nc"
+        weights = xr.Dataset({"row": ("n_s", [1]), "col": ("n_s", [1]), "S": ("n_s", [1.0])})
+        if size_dim is not None:
+            weights = weights.assign_coords({size_dim: np.arange(48)})
+        weights.to_netcdf(path)
+        source = xr.Dataset({"t": ("sample", [7.0])})
+
+        if size_dim is None:
+            with pytest.raises(ValueError, match="supply a level"):
+                regrid_to_healpix(source, weights_path=path, nest=False)
+        else:
+            with pytest.raises(ValueError, match="48 destination cells"):
+                regrid_to_healpix(source, 2, weights_path=path, nest=False)
+
+        level = 1 if size_dim is None else None
+        out = regrid_to_healpix(source, level, weights_path=path, nest=False, backend="scipy")
+        grid = HealpixMetadata.from_dataset(out).grid
+        assert grid.level == 1 and not grid.nest
+        expected = np.full(48, np.nan)
+        expected[nested_to_ring(np.array([0]), 1)] = 7.0
+        np.testing.assert_equal(out.t.values, expected)
+
     def test_regrid_to_healpix_nearest(
         self,
         monkeypatch: pytest.MonkeyPatch,
@@ -273,6 +333,21 @@ class TestWeightGeneration:
         monkeypatch.setattr(esmf_module, "_require_esmpy", lambda: _FakeESMPy())
         for module in (mesh_module, healpix_module):
             monkeypatch.setattr(module, "_require_healpix_geo_module", lambda grid: (_FakeHealpixModule(), {}))
+
+    @pytest.mark.parametrize("explicit_path", [False, True])
+    def test_auto_level_uses_external_grid_in_degrees(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, explicit_path: bool
+    ) -> None:
+        self._fake_healpix(monkeypatch)
+        ds = xr.Dataset({"t": (("y", "x"), np.ones((2, 2)))})
+        grid = xr.Dataset(coords={"lat": ("y", np.deg2rad([0, 30])), "lon": ("x", np.deg2rad([0, 30]))})
+        result = regrid_to_healpix(
+            ds, grid=grid, source_units="rad", method="nearest", backend="scipy",
+            weights_path=tmp_path / "weights.nc" if explicit_path else None,
+        )
+        # A 30-degree grid selects level 1, with 48 pixels.
+        assert result.sizes == {"cell": 48}
+        np.testing.assert_array_equal(result.t, np.ones(48))
 
     def test_write_is_atomic(
         self, monkeypatch: pytest.MonkeyPatch, regular_ds: xr.Dataset, tmp_path: Path

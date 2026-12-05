@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Hashable, Mapping
+from dataclasses import replace
 
 import numpy as np
 import xarray as xr
@@ -312,8 +313,9 @@ def attach_cell_coords(
 
     HEALPix coordinates are a pure function of the cell index; stores
     written with ``write_coords=False`` carry none, and this function
-    reconstructs them for exactly the cells at hand, on the ellipsoid
-    recorded in *ds* (the configured one if *ds* has no HEALPix metadata).
+    reconstructs them for exactly the cells at hand, using the ordering
+    and earth geometry recorded in *ds*. Without HEALPix metadata it uses
+    nested ordering and the configured ellipsoid.
 
     Parameters
     ----------
@@ -336,7 +338,10 @@ def attach_cell_coords(
     cells = np.asarray(cells, dtype=np.int64)
     if ds.sizes.get("cell") != cells.size:
         raise ValueError(f"Dataset has {ds.sizes.get('cell')} cells but {cells.size} IDs were provided.")
-    grid = HealpixGrid(level=level, ellipsoid=_dataset_ellipsoid(ds))
+    if has_healpix_metadata(ds):
+        grid = replace(HealpixMetadata.from_dataset(ds).grid, level=level)
+    else:
+        grid = HealpixGrid(level=level, ellipsoid=_ellipsoid_or_config(None))
     module, kwargs = _require_healpix_geo_module(grid)
     lon_deg, lat_deg = module.healpix_to_lonlat(cells, level, **kwargs)
 
