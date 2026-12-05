@@ -54,6 +54,15 @@ class TestGridDetection:
         with pytest.raises(ValueError, match="Could not locate"):
             _get_latlon_arrays(xr.Dataset({"t": (("x",), np.zeros(3))}))
 
+    @pytest.mark.parametrize("lon_dims", [("x",), ("y", "other_x")])
+    def test_curvilinear_centres_require_shared_dimensions(self, lon_dims: tuple[str, ...]) -> None:
+        ds = xr.Dataset(coords={
+            "lat": (("y", "x"), np.zeros((2, 2))),
+            "lon": (lon_dims, np.zeros((2,) * len(lon_dims))),
+        })
+        with pytest.raises(ValueError, match="must share two spatial dimensions"):
+            _get_latlon_arrays(ds)
+
 
 class TestResolutionHelpers:
     @pytest.mark.parametrize("curvilinear", [False, True])

@@ -124,6 +124,14 @@ class TestBackendPolygonMeshes:
                 np.array([[0.0, 180.0]]), np.array([[0.0, 0.0]])
             )
 
+    @pytest.mark.parametrize(("n_lon", "n_lat"), [(2, 2), (1, 2)])
+    def test_face_centres_require_one_pair_per_polygon(self, n_lon: int, n_lat: int) -> None:
+        with pytest.raises(ValueError, match="one longitude and latitude centre per mesh face"):
+            _corner_mesh_from_arrays(
+                np.array([[0.0, 1.0, 0.0]]), np.array([[0.0, 0.0, 1.0]]),
+                face_centres=(np.zeros(n_lon), np.zeros(n_lat)),
+            )
+
     def test_corner_mesh_validates_and_collapses_repeated_nodes(self) -> None:
         with pytest.raises(ValueError, match="shape"):
             _corner_mesh_from_arrays(np.zeros(3), np.zeros(3))

@@ -297,7 +297,9 @@ class TestApplyWeightFile:
         np.testing.assert_allclose(out.t.values, [np.nan, 1.0, np.nan, np.nan])
 
     @pytest.mark.parametrize("file_format", ["netcdf3", "netcdf4"])
-    def test_reads_dimensions_without_coordinate_variables(self, tmp_path: Path, file_format: str) -> None:
+    def test_reads_dimensions_without_coordinate_variables(
+        self, tmp_path: Path, file_format: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         # Links-only NetCDF files can declare grid sizes without writing
         # coordinate arrays for them. xarray.Dataset.sizes omits those dimensions.
         path = tmp_path / "weights.nc"
@@ -319,9 +321,41 @@ class TestApplyWeightFile:
                 for name, array in links.items():
                     nc.createVariable(name, array.dtype.char, ("n_s",))[:] = array
 
+        # Either format must work when the optional netCDF4 package is absent.
+        engines = xr.backends.list_engines()
+        available = {name: engines[name] for name in ("h5netcdf", "scipy")}
+        monkeypatch.setattr(xr.backends, "list_engines", lambda: available)
         source = xr.Dataset({"t": ("cell", [10.0, 20.0, 30.0])})
         result = apply_weight_file(source, path, source_dims=("cell",), backend="scipy")
         np.testing.assert_allclose(result.t.values, [np.nan, 10.0, np.nan, np.nan])
+
+    def test_xarray_backend_preserves_unmapped_targets(self, tmp_path: Path) -> None:
+        path = tmp_path / "weights.zarr"
+        xr.Dataset(
+            {"row": ("link", [2]), "col": ("link", [1]), "S": ("link", [1.0])},
+            coords={"n_b": np.arange(3)},
+        ).to_zarr(path, zarr_format=2)
+        source = xr.Dataset({"t": ("sample", [4.0])})
+        result = apply_weight_file(source, path, backend="scipy")
+        np.testing.assert_allclose(result.t.values, [np.nan, 4.0, np.nan])
+
+    def test_strict_coverage_requires_known_target_size(self, tmp_path: Path) -> None:
+        path = tmp_path / "weights.nc"
+        xr.Dataset({"row": ("link", [1]), "col": ("link", [1]), "S": ("link", [1.0])}).to_netcdf(path)
+        source = xr.Dataset({"t": ("sample", [7.0])})
+        with pytest.raises(ValueError, match="declared destination grid size or an explicit target_level"):
+            apply_weight_file(source, path, ignore_unmapped=False)
+
+    def test_legacy_nearest_weights_warn_and_remain_readable(self, tmp_path: Path) -> None:
+        path = tmp_path / "weights.nc"
+        xr.Dataset(
+            {"row": ("link", [1]), "col": ("link", [1]), "S": ("link", [1.0])},
+            attrs={keys.METHOD_ATTR: "nearest", keys.WEIGHTS_VERSION_ATTR: 1},
+        ).to_netcdf(path)
+        source = xr.Dataset({"t": ("sample", [7.0])})
+        with pytest.warns(UserWarning, match="Regenerate the file with compute_healpix_weights"):
+            result = apply_weight_file(source, path, backend="scipy")
+        np.testing.assert_equal(result.t.values, [7.0])
 
     def test_horizontal_size_mismatch_cannot_remap_time(self, tmp_path: Path) -> None:
         path = tmp_path / "weights.nc"
