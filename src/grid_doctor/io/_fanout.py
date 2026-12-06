@@ -34,7 +34,7 @@ import os
 import socket
 import time
 import uuid
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -53,6 +53,7 @@ from ..types import (
     GenericArray,
     IndexSlice,
     S3Options,
+    XrVariable,
     ZarrArray,
     ZarrStore,
 )
@@ -76,9 +77,6 @@ from ._zarr import (
     store_all,
     stored_encodings,
 )
-
-if TYPE_CHECKING:
-    from ..types import XrVariable
 
 logger = logging.getLogger(__name__)
 
@@ -882,7 +880,12 @@ def write_pyramid_task(
     return task
 
 
-_COMPARED_PROVENANCE = ("method", "coarsened_from_level", "coarsen_mode", "min_valid_fraction")
+_COMPARED_PROVENANCE = (
+    "method",
+    "coarsened_from_level",
+    "coarsen_mode",
+    "min_valid_fraction",
+)
 """Provenance fields that change the values; the package version does not."""
 
 
