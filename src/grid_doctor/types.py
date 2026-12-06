@@ -9,7 +9,7 @@ functions.
 
 from collections.abc import Callable, Collection, Mapping, MutableMapping
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, TypeAlias, TypedDict
+from typing import Any, Literal, TypeAlias, TypedDict
 
 import numpy as np
 import numpy.typing as npt
@@ -24,10 +24,6 @@ GenericArray: TypeAlias = np.ndarray[tuple[int, ...], np.dtype[np.generic]]
 """NumPy array of any dtype and shape (without ``Any`` in its type)."""
 
 # Older xarray releases expose Variable as a non-generic class.
-if TYPE_CHECKING:
-    XrVariable: TypeAlias = xr.Variable[tuple[int, ...], np.dtype[np.generic]]  # type: ignore[type-arg,unused-ignore]
-else:
-    XrVariable = xr.Variable
 
 BoolArray: TypeAlias = np.ndarray[tuple[int, ...], np.dtype[np.bool_]]
 """Boolean NumPy array of any shape."""
@@ -40,6 +36,9 @@ IndexSlice: TypeAlias = "slice[int | None, int | None, int | None]"
 
 RegridFunc = Callable[[FloatingArray], FloatingArray]
 """A function regridding one block of values."""
+
+XrVariable: TypeAlias = "xr.Variable[tuple[int, ...], np.dtype[np.generic]]"  # type: ignore[type-arg,unused-ignore]
+"""An xarray Variable of any shape and dtype."""
 
 # ---------------------------------------------------------------------
 # Storage
@@ -167,6 +166,62 @@ class RegridOptions(WeightOptions, total=False):
     missing_policy: MissingPolicy
     backend: ApplyBackend
     cell_chunks: int | Literal["auto"] | None
+
+
+class PyramidOptions(RegridOptions, total=False):
+    """Keyword options of [`create_healpix_pyramid`][grid_doctor.create_healpix_pyramid].
+
+    The regridding options of [`RegridOptions`][grid_doctor.types.RegridOptions]
+    plus the ones for building the coarser levels.
+    """
+
+    coarsen_mode: CoarsenMode
+    min_valid_fraction: float
+    valid_fraction: ValidFraction
+
+
+class SaveOptions(TypedDict, total=False):
+    """Keyword options of [`save_pyramid`][grid_doctor.save_pyramid]."""
+
+    s3_options: S3Options | None
+    mode: Literal["a", "w", "r+"]
+    region: Literal["auto"] | Region
+    zarr_format: Literal[2, 3]
+    encoding: PyramidEncoding | None
+    write_coords: bool | Literal["auto"]
+    structure: Literal["flat", "multiscales"]
+
+
+class InitStoreOptions(TypedDict, total=False):
+    """Keyword options of [`init_pyramid_store`][grid_doctor.init_pyramid_store]."""
+
+    s3_options: S3Options | None
+    zarr_format: Literal[2, 3]
+    encoding: PyramidEncoding | None
+    write_coords: bool | Literal["auto"]
+    materialise: list[str] | None
+    structure: Literal["flat", "multiscales"]
+    split: Mapping[str, int] | None
+    variables_per_task: int | None
+    if_exists: Literal["error", "resume", "overwrite"]
+
+
+class PyramidInitOptions(PyramidOptions, InitStoreOptions, total=False):
+    """Options to build a pyramid and initialise its store in one go.
+
+    Those of [`PyramidOptions`][grid_doctor.types.PyramidOptions] and of
+    [`InitStoreOptions`][grid_doctor.types.InitStoreOptions] together.
+    """
+
+
+class PyramidTaskOptions(PyramidOptions, total=False):
+    """Options to build a pyramid and write one task of it.
+
+    Those of [`PyramidOptions`][grid_doctor.types.PyramidOptions] plus the
+    S3 options of [`write_pyramid_task`][grid_doctor.write_pyramid_task].
+    """
+
+    s3_options: S3Options | None
 
 
 class ZarrOptions(TypedDict, total=False):

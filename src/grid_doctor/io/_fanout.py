@@ -34,7 +34,7 @@ import os
 import socket
 import time
 import uuid
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -46,6 +46,9 @@ import s3fs
 import xarray as xr
 import zarr
 
+from ..metadata import CELL_DIM, CRS_VAR, HealpixGrid, HealpixMetadata, Provenance, has_healpix_metadata
+from ..metadata._cf import grid_from_mapping, is_healpix_grid_mapping
+from ..metadata._keys import SPARSE_ATTR
 from ..types import (
     BoolArray,
     EncodingDict,
@@ -429,7 +432,8 @@ def resume_init(
     layouts, split, materialised variables and every task's variables,
     region and levels.  The coordinate values the init wrote are
     compared too (see `coordinate_differences`), so a pyramid of another
-    time range with the same shape is not resumed into the store.
+    time range with the same shape is not resumed into the store, and so
+    are the build settings and the HEALPix grid (see `build_differences`).
     Nothing is written.
 
     Raises
@@ -478,6 +482,8 @@ def resume_init(
                     zarr_format=zarr_format,
                 )
             )
+            group = zarr.open_group(target.store(name), mode="r", zarr_format=zarr_format)
+            differences.extend(f"level {level}: {problem}" for problem in build_differences(template, group))
             levels.append(spec)
 
     if not differences:
@@ -525,7 +531,9 @@ def coordinate_differences(
     Checked are the arrays in *names* (a level's ``coords``) that exist in
     both *dataset* and the store and do not span a spatial dimension:
     ``cell``, ``latitude`` and ``longitude`` are a pure function of the
-    HEALPix index and can be very large.  Values are encoded exactly as
+    HEALPix index and can be very large.  The exception is the ``cell``
+    coordinate of a sparse level: its IDs say where the values lie and
+    it is only as long as the data.  Values are encoded exactly as
     they would be stored (same units, dtype, packing) and compared with
     the stored bytes, so the check is exact for times, integers and
     floats alike and independent of the in-memory dtype.
@@ -553,6 +561,8 @@ def coordinate_differences(
     region = dict(region or {})
     group = zarr.open_group(store, mode="r", zarr_format=zarr_format)
     members = set(group.array_keys())
+    # Sparse cell IDs say where the data lies; they are as small as the data.
+    sparse = bool(group.attrs.get(SPARSE_ATTR)) or bool(dataset.attrs.get(SPARSE_ATTR))
     encodings: EncodingDict | None = None
     decoded: xr.Dataset | None = None
     problems: list[str] = []
@@ -560,7 +570,7 @@ def coordinate_differences(
         if name not in dataset.variables or name not in members:
             continue
         var = dataset.variables[name]
-        if set(var.dims) & set(SPATIAL_DIMS):
+        if set(var.dims) & set(SPATIAL_DIMS) and not (name == CELL_DIM and sparse):
             continue
         stored = group[name]
         if not isinstance(stored, zarr.Array):
@@ -810,6 +820,13 @@ def write_pyramid_task(
         spec = manifest.level(level)
         store = target.store(spec.store)
         group = zarr.open_group(store, mode="r+", zarr_format=task.zarr_format)
+        differences = build_differences(pyramid[level], group)
+        if differences:
+            raise ManifestError(
+                f"{task.task_id}: level {level} was built with other settings than the "
+                "init used (" + "; ".join(differences) + ").  Pass the same options to "
+                "every worker as to the init; nothing was written."
+            )
         encodings = stored_encodings(store, zarr_format=task.zarr_format)
         for name in task.variables:
             array_spec = spec.array(name)
@@ -872,7 +889,85 @@ def write_pyramid_task(
     return task
 
 
-def _select_region(var: XrVariable, spec: ArraySpec, task: WriteTask) -> XrVariable:
+_COMPARED_PROVENANCE = (
+    "method",
+    "coarsened_from_level",
+    "coarsen_mode",
+    "min_valid_fraction",
+)
+"""Provenance fields that change the values; the package version does not."""
+
+
+def provenance_differences(built: Mapping[Hashable, object], stored: Mapping[str, object]) -> list[str]:
+    """Return how the provenance of a worker's level differs from the store's.
+
+    Only fields recorded on both sides are compared, so a pyramid whose
+    attributes were dropped (e.g. by an xarray operation) is not rejected
+    for that alone.
+
+    Parameters
+    ----------
+    built:
+        Attributes of the level the worker built.
+    stored:
+        Attributes the init wrote to the level's zarr group.
+
+    Returns
+    -------
+    list[str]
+        One ``"<field>: <built> != <stored>"`` entry per difference;
+        empty if the level was built the same way.
+    """
+    ours = Provenance.from_attrs(built)
+    stored_attrs: dict[Hashable, object] = {key: value for key, value in stored.items()}
+    theirs = Provenance.from_attrs(stored_attrs)
+    differences = []
+    for name in _COMPARED_PROVENANCE:
+        mine, init = getattr(ours, name), getattr(theirs, name)
+        if mine is not None and init is not None and mine != init:
+            differences.append(f"{name}: {mine!r} != {init!r} at init")
+    return differences
+
+
+def build_differences(dataset: xr.Dataset, group: zarr.Group) -> list[str]:
+    """Return how *dataset* was built differently from the level the init stored.
+
+    Compared are the provenance fields that change the values (see
+    `provenance_differences`) and the HEALPix grid: indexing scheme,
+    ellipsoid and earth radius.  A level binned on a sphere has the same
+    shape as one binned on WGS84 but puts the values into other cells.
+
+    Parameters
+    ----------
+    dataset:
+        One level of the pyramid a worker or a resumed init built.
+    group:
+        The level's zarr group in the store.
+
+    Returns
+    -------
+    list[str]
+        One line per difference; empty if the level was built the same way.
+    """
+    differences = provenance_differences(dataset.attrs, group.attrs)
+    if not has_healpix_metadata(dataset) or CRS_VAR not in group:
+        return differences
+    stored_attrs: dict[Hashable, object] = {key: value for key, value in group[CRS_VAR].attrs.items()}
+    if not is_healpix_grid_mapping(stored_attrs):
+        return differences
+    mine, init = HealpixMetadata.from_dataset(dataset).grid, grid_from_mapping(stored_attrs)
+    if mine != init:
+        differences.append(f"grid: {describe_grid(mine)} != {describe_grid(init)} at init")
+    return differences
+
+
+def describe_grid(grid: HealpixGrid) -> str:
+    """Return the level-independent part of *grid* (ordering, earth model) for error messages."""
+    radius = "" if grid.earth_radius is None else f", earth_radius={grid.earth_radius}"
+    return f"({grid.indexing_scheme}, ellipsoid={grid.ellipsoid}{radius})"
+
+
+def _select_region(var: "XrVariable", spec: ArraySpec, task: WriteTask) -> "XrVariable":
     """Bring *var* to the task's region, accepting full or pre-subset data."""
     if set(var.dims) != set(spec.dims):
         raise ManifestError(f"{task.task_id}: {spec.name!r} has dims {var.dims}, the store expects {spec.dims}")
