@@ -34,7 +34,7 @@ from ..types import (
     SourceUnits,
     WeightOptions,
 )
-from ..weights import cached_weights
+from ..weights import cached_weights, describe_source
 from ._apply import apply_weight_file
 from ._esmf import (
     OfflineWeightConfig,
@@ -194,8 +194,10 @@ def regrid_to_healpix(
     ds:
         Source dataset on a regular, curvilinear, or unstructured grid.
     level:
-        HEALPix refinement level. Derived from the grid resolution when
-        omitted.
+        HEALPix refinement level. With existing weights the file's level
+        or declared target grid size determines it. Supply the level for
+        a raw weight file that records neither. New weights default to the
+        level derived from the source resolution.
     nest:
         Use nested HEALPix ordering when ``True``.
     method:
@@ -281,8 +283,17 @@ def regrid_to_healpix(
     else:
         weight_file = Path(weights_path)
         if not weight_file.exists():
+            description = None
             if level is None:
-                level = resolution_to_healpix_level(get_latlon_resolution(ds))
+                description = describe_source(
+                    ds,
+                    grid=grid,
+                    source_units=source_units,
+                    source_kind=source_kind,
+                    spectral_transform_command=spectral_transform_command,
+                    workdir=Path(workdir) if workdir is not None else None,
+                )
+                level = resolution_to_healpix_level(get_latlon_resolution(description.geometry))
             weight_file = compute_healpix_weights(
                 ds,
                 level,
@@ -291,16 +302,21 @@ def regrid_to_healpix(
                 source_units=source_units,
                 weights_path=weight_file,
                 ellipsoid=ellipsoid,
+                source_description=description,
                 **options,
             )
     return apply_weight_file(
         ds,
         weight_file,
         missing_policy=missing_policy,
+        grid=grid,
+        source_units=source_units,
         backend=backend,
         cell_chunks=cell_chunks,
         ellipsoid=ellipsoid,
         nest=nest,
+        target_level=level if level is not None else "auto",
+        ignore_unmapped=ignore_unmapped is not False,
     )
 
 

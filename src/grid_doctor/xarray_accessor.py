@@ -378,6 +378,8 @@ class DatasetAccessor:
         cell_chunks: int | Literal["auto"] | None = "auto",
         ellipsoid: Ellipsoid | None = None,
         nest: bool | None = None,
+        target_level: int | Literal["auto"] | None = None,
+        ignore_unmapped: bool = True,
     ) -> xr.Dataset:
         """Apply a previously generated ESMF weight file.
 
@@ -444,6 +446,13 @@ class DatasetAccessor:
             ``False``. ``None`` (default) keeps the order of the weight file.
             Stored weight files are nested; their rows are renumbered for
             ring output, so one file serves both orders.
+        target_level:
+            Expected HEALPix level. Use ``"auto"`` to resolve it from the
+            weight file's metadata or declared target size. The default
+            also accepts files describing other target grids.
+        ignore_unmapped:
+            Set to ``False`` to require a contributing source cell for every
+            destination cell.
 
         Returns
         -------
@@ -464,6 +473,8 @@ class DatasetAccessor:
             source_dims=source_dims,
             source_units=source_units,
             backend=backend,
+            target_level=target_level,
+            ignore_unmapped=ignore_unmapped,
             cell_chunks=cell_chunks,
             ellipsoid=ellipsoid,
             nest=nest,

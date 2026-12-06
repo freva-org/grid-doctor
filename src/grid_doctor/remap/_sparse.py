@@ -29,14 +29,17 @@ from __future__ import annotations
 
 import logging
 import types
+import weakref
 from collections.abc import Callable
+from math import prod
+from threading import Lock
 from typing import TYPE_CHECKING, Literal, cast
 
 import numpy as np
 import numpy.typing as npt
 from scipy.sparse import coo_matrix, csr_matrix
 
-from ..types import ApplyBackend, FloatArray, IntArray, MissingPolicy
+from ..types import ApplyBackend, FloatArray, Int64Array, IntArray, MissingPolicy
 
 #: A fused sparse-apply kernel: ``(indptr, indices, data, values, out)``.
 _Kernel = Callable[[IntArray, IntArray, FloatArray, FloatArray, FloatArray], None]
@@ -50,6 +53,17 @@ logger = logging.getLogger(__name__)
 # ===================================================================
 # Weight-file extraction
 # ===================================================================
+
+
+def weight_indices(addresses: FloatArray) -> Int64Array:
+    """Flatten numeric weight addresses without truncating them or changing their index base."""
+    raw = np.asarray(addresses).ravel()
+    if raw.dtype.kind in "iuf":
+        with np.errstate(invalid="ignore"):
+            indices = raw.astype(np.int64, copy=False)
+        if np.can_cast(raw.dtype, np.int64) or np.array_equal(raw, indices):
+            return indices
+    raise ValueError("Weight addresses must be finite integers representable as int64.")
 
 
 def extract_sparse_weights(
@@ -81,18 +95,18 @@ def extract_sparse_weights(
 
     Raises:
         ValueError: When the arrays have mismatched lengths or are
-            empty.
+            empty without declared source and target sizes.
     """
-    row_i = np.asarray(row, dtype=np.int64).ravel()
-    col_i = np.asarray(col, dtype=np.int64).ravel()
+    row_i = weight_indices(row)
+    col_i = weight_indices(col)
     values = np.asarray(values, dtype=np.float64).ravel()
 
     if row_i.size != values.size or col_i.size != values.size:
         raise ValueError("row, col, and values arrays must have the same length.")
     if row_i.size == 0:
-        raise ValueError("Weight arrays are empty.")
-
-    if row_i.min() >= 1 and col.min() >= 1:
+        if n_target is None or n_source is None:
+            raise ValueError("Weight arrays are empty; both grid sizes are needed.")
+    elif row_i.min() >= 1 and col_i.min() >= 1:
         row_i = row_i - 1
         col_i = col_i - 1
 
@@ -132,6 +146,17 @@ except ModuleNotFoundError:  # pragma: no cover
     pass
 
 
+def _cupy_available() -> bool:
+    """Check for a usable CUDA device on the worker running the task."""
+    if not _HAS_CUPY:
+        return False
+    try:
+        return bool(cp.is_available())
+    except cp.cuda.runtime.CUDARuntimeError:
+        # Some CuPy releases raise when the driver is absent or incompatible.
+        return False
+
+
 def _build_numba_kernels() -> dict[tuple[str, bool], _Kernel] | None:
     """JIT-compile the fused Numba kernels on first use.
 
@@ -161,7 +186,7 @@ def _build_numba_kernels() -> dict[tuple[str, bool], _Kernel] | None:
                 if np.isfinite(v):
                     wsum += w * v
                     sup += w
-            out[i] = wsum / sup if sup > 0.0 else np.nan
+            out[i] = wsum / sup if sup != 0.0 else np.nan
 
     def _numba_propagate(
         indptr: npt.NDArray[np.int32],
@@ -174,16 +199,18 @@ def _build_numba_kernels() -> dict[tuple[str, bool], _Kernel] | None:
         n_target = indptr.size - 1
         for i in numba.prange(n_target):
             wsum = 0.0
-            has_nan = False
+            has_contributor = False
             for j in range(indptr[i], indptr[i + 1]):
-                c = indices[j]
                 w = data[j]
-                v = values[c]
-                if np.isfinite(v):
-                    wsum += w * v
-                else:
-                    has_nan = True
-            out[i] = np.nan if has_nan else wsum
+                if w == 0.0:
+                    continue
+                has_contributor = True
+                v = values[indices[j]]
+                if not np.isfinite(v):
+                    wsum = np.nan
+                    break
+                wsum += w * v
+            out[i] = wsum if has_contributor else np.nan
 
     return {
         (policy, parallel): _compile(func, parallel=parallel)
@@ -270,6 +297,16 @@ def _apply_numba_single(
 # ===================================================================
 
 
+def _support_weights(matrix: csr_matrix) -> csr_matrix:
+    """Return positive contributor weights for missing-data detection."""
+    if matrix.nnz and matrix.data.min() <= 0.0:
+        # Signed weights can cancel, and stored zeros do not contribute.
+        support = abs(matrix)
+        support.eliminate_zeros()
+        return support
+    return matrix
+
+
 def _apply_scipy_batched(
     matrix: csr_matrix,
     values_2d: FloatArray,
@@ -292,24 +329,25 @@ def _apply_scipy_batched(
     weighted = np.asarray(matrix @ filled.T, dtype=np.float64).T
 
     if missing_policy == "propagate":
-        missing = np.asarray(matrix @ (~valid).astype(np.float64).T, dtype=np.float64).T
+        footprint = _support_weights(matrix)
+        missing = np.asarray(footprint @ (~valid).astype(np.float64).T, dtype=np.float64).T
         weighted[missing > 0.0] = np.nan
+        weighted[:, footprint.indptr[:-1] == footprint.indptr[1:]] = np.nan
         return weighted
 
-    # Renormalize: try to detect a static NaN mask.
+    # A source is either valid in every slice or missing in every slice
+    # exactly when its all/any reductions agree.
     n_batch = values_2d.shape[0]
-    if n_batch > 1 and np.array_equal(valid[0], valid[-1]):
-        # Heuristic: if first and last slices share the same mask,
-        # assume the mask is static (covers the common land/ocean case).
+    if n_batch > 1 and np.array_equal(valid.all(axis=0), valid.any(axis=0)):
         support_1d = np.asarray(matrix @ valid[0].astype(np.float64), dtype=np.float64)
         with np.errstate(invalid="ignore", divide="ignore"):
             weighted /= support_1d[np.newaxis, :]
-        weighted[:, support_1d <= 0.0] = np.nan
+        weighted[:, support_1d == 0.0] = np.nan
     else:
         support = np.asarray(matrix @ valid.astype(np.float64).T, dtype=np.float64).T
         with np.errstate(invalid="ignore", divide="ignore"):
             weighted /= support
-        weighted[support <= 0.0] = np.nan
+        weighted[support == 0.0] = np.nan
 
     return weighted
 
@@ -324,12 +362,13 @@ class _GpuMatrixCache:
 
     The weight matrix is constant across all slices, so transferring
     it once and reusing it across calls saves significant PCIe
-    bandwidth.  The cache is keyed on the ``id()`` of the host-side
-    CSR matrix.
+    bandwidth. Each CUDA device gets a separate copy that expires with
+    the host-side CSR matrix.
     """
 
     def __init__(self) -> None:
-        self._cache: dict[int, cp_csr_matrix] = {}
+        self._cache: dict[tuple[int, int], cp_csr_matrix] = {}
+        self._lock = Lock()
 
     def get(self, matrix: csr_matrix) -> cp_csr_matrix:
         """Return the GPU-side CSR matrix, transferring if needed.
@@ -340,14 +379,18 @@ class _GpuMatrixCache:
         Returns:
             CuPy CSR matrix on the current GPU device.
         """
-        key = id(matrix)
-        if key not in self._cache:
-            self._cache[key] = cp_csr_matrix(matrix)
-        return self._cache[key]
+        key = (cp.cuda.runtime.getDevice(), id(matrix))
+        with self._lock:
+            if key not in self._cache:
+                self._cache[key] = cp_csr_matrix(matrix)
+                # Release device memory before the host object ID can be reused.
+                weakref.finalize(matrix, self._cache.pop, key, None)
+            return self._cache[key]
 
     def clear(self) -> None:
         """Drop all cached GPU matrices."""
-        self._cache.clear()
+        with self._lock:
+            self._cache.clear()
 
 
 _gpu_cache = _GpuMatrixCache() if _HAS_CUPY else None
@@ -389,20 +432,22 @@ def _apply_cupy_batched(
     weighted_gpu = (gpu_matrix @ filled_gpu.T).T
 
     if missing_policy == "propagate":
-        missing_gpu = (gpu_matrix @ (~valid_gpu).astype(cp.float64).T).T
+        footprint = _gpu_cache.get(_support_weights(matrix))
+        missing_gpu = (footprint @ (~valid_gpu).astype(cp.float64).T).T
         weighted_gpu[missing_gpu > 0.0] = cp.nan
+        weighted_gpu[:, footprint.indptr[:-1] == footprint.indptr[1:]] = cp.nan
         return cast(FloatArray, cp.asnumpy(weighted_gpu).astype(np.float64))
 
     # Renormalize: same static-mask optimisation as SciPy path.
     n_batch = values_2d.shape[0]
-    if n_batch > 1 and cp.array_equal(valid_gpu[0], valid_gpu[-1]):
+    if n_batch > 1 and cp.array_equal(valid_gpu.all(axis=0), valid_gpu.any(axis=0)):
         support_1d = gpu_matrix @ valid_gpu[0].astype(cp.float64)
         weighted_gpu /= support_1d[cp.newaxis, :]
-        weighted_gpu[:, support_1d <= 0.0] = cp.nan
+        weighted_gpu[:, support_1d == 0.0] = cp.nan
     else:
         support_gpu = (gpu_matrix @ valid_gpu.astype(cp.float64).T).T
         weighted_gpu /= support_gpu
-        weighted_gpu[support_gpu <= 0.0] = cp.nan
+        weighted_gpu[support_gpu == 0.0] = cp.nan
 
     return cast(FloatArray, cp.asnumpy(weighted_gpu).astype(np.float64))
 
@@ -429,7 +474,7 @@ def apply_weights_nd(
 
     Backend selection (``"auto"``):
 
-    - ``"cupy"`` when CuPy is installed: cuSPARSE on the GPU
+    - ``"cupy"`` when CuPy has a usable device: cuSPARSE on the GPU
       with a cached device-side weight matrix.
     - ``"numba"`` for a single slice when Numba is installed: fused
       CSR kernel with zero intermediate arrays.
@@ -462,24 +507,22 @@ def apply_weights_nd(
         arr = arr.astype(np.float64)
     n_target, n_source = matrix.shape
 
-    # Flatten source dims into a single trailing dimension.
-    if n_source_dims > 1:
-        batch_shape = arr.shape[:-n_source_dims]
-        arr = arr.reshape(*batch_shape, -1)
-    else:
-        batch_shape = arr.shape[:-1]
-
-    if arr.shape[-1] != n_source:
+    if not 1 <= n_source_dims <= arr.ndim:
+        raise ValueError("n_source_dims must specify one or more trailing dimensions of the input.")
+    batch_shape = arr.shape[:-n_source_dims]
+    source_size = prod(arr.shape[-n_source_dims:])
+    if source_size != n_source:
         raise ValueError(
-            f"Trailing source size {arr.shape[-1]} does not match weight matrix source dimension {n_source}."
+            f"Trailing source size {source_size} does not match weight matrix source dimension {n_source}."
         )
 
-    # Reshape to (n_batch, n_source) for the engine.
-    n_batch = int(np.prod(batch_shape)) if batch_shape else 1
+    n_batch = prod(batch_shape)
+    if n_batch == 0:
+        return np.empty((*batch_shape, n_target), dtype=np.float64)
     flat_2d = arr.reshape(n_batch, n_source)
 
     # --- Backend dispatch ---
-    use_cupy = backend == "cupy" or (backend == "auto" and _HAS_CUPY)
+    use_cupy = backend == "cupy" or (backend == "auto" and _cupy_available())
     use_numba = not use_cupy and (backend == "numba" or (backend == "auto" and n_batch == 1 and _HAS_NUMBA))
 
     if use_cupy:

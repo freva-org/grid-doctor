@@ -11,7 +11,7 @@ import numpy_groupies as npg
 import xarray as xr
 
 from .._geometry.coords import _LAT_NAMES, _LON_NAMES
-from .._geometry.normalise import _canonical_lon, _normalise_angle_units
+from .._geometry.normalise import _canonical_lon, _normalise_angle_units, _resolve_pair_units
 from ..types import BinAgg, FloatArray, Int64Array, SourceUnits
 
 logger = logging.getLogger(__name__)
@@ -306,6 +306,11 @@ def resolve_point_coords(
     if lat_var.shape != lon_var.shape:
         raise ValueError(f"Latitude and longitude must share the same shape, got {lat_var.shape} vs {lon_var.shape}.")
 
-    lat = _normalise_angle_units(np.asarray(lat_var.values, dtype=np.float64).ravel(), source_units)
-    lon = _canonical_lon(_normalise_angle_units(np.asarray(lon_var.values, dtype=np.float64).ravel(), source_units))
+    # Unit inference and binning both need the values. Load just this pair
+    # together so coordinates from the same swath chunk share one read.
+    coords = xr.Dataset({var.name: var.variable for var in (lat_var, lon_var)}).compute()
+    lat_var, lon_var = coords[lat_var.name], coords[lon_var.name]
+    units = _resolve_pair_units(lat_var, lon_var, source_units)
+    lat = _normalise_angle_units(np.asarray(lat_var.values, dtype=np.float64).ravel(), units)
+    lon = _canonical_lon(_normalise_angle_units(np.asarray(lon_var.values, dtype=np.float64).ravel(), units))
     return lat, lon, tuple(map(str, lat_var.dims))

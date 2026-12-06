@@ -17,7 +17,7 @@ import xarray as xr
 
 from ..metadata import LAT_UNITS, LON_UNITS
 from ..types import FloatArray, SourceUnits
-from .coords import _get_latlon_names, _get_vertex_names, _to_float64
+from .coords import _get_latlon_names, _get_vertex_names, _ordered_centres, _to_float64
 
 logger = logging.getLogger(__name__)
 
@@ -309,6 +309,8 @@ def normalise_dataset(ds: xr.Dataset, source_units: SourceUnits = "auto") -> xr.
     units: Literal["deg", "rad"] | None = None  # vertices follow their centres
     for (lat_name, lon_name), allow_nan in names:
         lat, lon = ds[lat_name], ds[lon_name]
+        if not allow_nan:
+            lat, lon = _ordered_centres(lat, lon)
         units = _resolve_pair_units(lat, lon, source_units, default=units)
         mapping[lat_name] = normalise_lat(normalise_degrees(lat, units), allow_nan=allow_nan)
         mapping[lon_name] = normalise_lon(normalise_degrees(lon, units), allow_nan=allow_nan)

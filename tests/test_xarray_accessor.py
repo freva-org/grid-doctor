@@ -149,6 +149,8 @@ def test_apply_weight_file_passes_arguments(monkeypatch: pytest.MonkeyPatch) -> 
         cell_chunks="auto",
         ellipsoid=None,
         nest=None,
+        target_level=None,
+        ignore_unmapped=True,
     )
 
 

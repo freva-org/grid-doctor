@@ -2,17 +2,23 @@
 
 from __future__ import annotations
 
+import gc
+import weakref
+from types import SimpleNamespace
 from typing import Any
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
 from scipy.sparse import csr_matrix
 
+from grid_doctor.remap import _sparse
 from grid_doctor.remap._sparse import (
     _apply_scipy_batched,
     apply_weights_nd,
     extract_sparse_weights,
 )
+from grid_doctor.types import ApplyBackend
 
 # ===================================================================
 # Fixtures
@@ -67,6 +73,11 @@ class TestExtractSparseWeights:
                 np.array([1, 2]), np.array([1]), np.array([1.0, 2.0])
             )
 
+    @pytest.mark.parametrize(("row", "col"), [(1.5, 1.0), (1.0, 1.5), (np.nan, 1.0), (1.0, np.inf)])
+    def test_nonintegral_addresses_raise(self, row: float, col: float) -> None:
+        with pytest.raises(ValueError, match="finite integers"):
+            extract_sparse_weights(np.array([row]), np.array([col]), np.ones(1), n_target=2, n_source=2)
+
     def test_empty_raises(self) -> None:
         with pytest.raises(ValueError, match="empty"):
             extract_sparse_weights(
@@ -74,6 +85,12 @@ class TestExtractSparseWeights:
                 np.array([], dtype=np.int32),
                 np.array([], dtype=np.float64),
             )
+
+    def test_empty_with_known_shape(self) -> None:
+        empty = np.array([], dtype=np.float64)
+        matrix, n_target, n_source = extract_sparse_weights(empty, empty, empty, n_target=12, n_source=4)
+        assert matrix.nnz == 0
+        assert matrix.shape == (n_target, n_source) == (12, 4)
 
     def test_scrip_style_multiple_entries_per_row(self) -> None:
         row = np.array([1, 1, 2], dtype=np.int32)
@@ -126,8 +143,7 @@ class TestApplyScipyBatched:
         np.testing.assert_allclose(result[1], [4.5, 6.0])
 
     def test_static_mask_optimisation(self, simple_matrix: csr_matrix) -> None:
-        """When first and last slices share the same NaN mask,
-        only one support vector should be needed (internal optimisation)."""
+        """A mask shared by every slice needs only one support vector."""
         values = np.array(
             [
                 [10.0, np.nan, 3.0],
@@ -156,7 +172,55 @@ class TestApplyScipyBatched:
 # ===================================================================
 
 
+def _require_backend(backend: ApplyBackend) -> None:
+    pytest.importorskip(backend)
+    if backend == "cupy" and not _sparse._cupy_available():
+        pytest.skip("CUDA device unavailable")
+
+
 class TestApplyWeightsNd:
+    @pytest.mark.parametrize("source_dims", [0, 3])
+    def test_invalid_source_dimension_count(self, simple_matrix: csr_matrix, source_dims: int) -> None:
+        with pytest.raises(ValueError, match="n_source_dims"):
+            apply_weights_nd(np.ones((2, 3)), matrix=simple_matrix, n_source_dims=source_dims)
+
+    def test_empty_batch_preserves_outer_shape(self, simple_matrix: csr_matrix) -> None:
+        result = apply_weights_nd(np.empty((4, 0, 3)), matrix=simple_matrix)
+        assert result.shape == (4, 0, 2)
+
+    @pytest.mark.parametrize("backend", ["scipy", "numba", "cupy"])
+    def test_mask_changes_only_in_middle_slice(
+        self, simple_matrix: csr_matrix, backend: ApplyBackend
+    ) -> None:
+        _require_backend(backend)
+        values = np.array([[10.0, 20.0, 3.0], [np.nan, 20.0, np.nan], [10.0, 20.0, 3.0]])
+        result = apply_weights_nd(values, matrix=simple_matrix, backend=backend, parallel=False)
+        np.testing.assert_allclose(result, [[15.0, 3.0], [20.0, np.nan], [15.0, 3.0]])
+
+    @pytest.mark.parametrize("backend", ["scipy", "numba", "cupy"])
+    def test_propagate_requires_nonzero_contributors(self, backend: ApplyBackend) -> None:
+        _require_backend(backend)
+        # Rows contain opposite-signed weights, an explicit zero and a
+        # contributor, no links, and only an explicit zero, respectively.
+        matrix = csr_matrix(
+            ([0.5, -0.5, 0.0, 0.5, 0.0], [0, 1, 1, 2, 0], [0, 2, 4, 4, 5]),
+            shape=(4, 3),
+        )
+        values = np.array([[np.nan, np.nan, 8.0], [4.0, 6.0, 8.0]])
+        result = apply_weights_nd(values, matrix=matrix, missing_policy="propagate", backend=backend, parallel=False)
+        np.testing.assert_allclose(result, [[np.nan, 4.0, np.nan, np.nan], [-1.0, 4.0, np.nan, np.nan]])
+
+    @pytest.mark.parametrize("backend", ["scipy", "numba", "cupy"])
+    def test_renormalize_signed_weights(self, backend: ApplyBackend) -> None:
+        _require_backend(backend)
+        matrix = csr_matrix([[1.25, -0.25, 0.0], [1.0, -1.0, 1.0]])
+        values = np.array([[np.nan, 20.0, np.nan], [np.nan, 30.0, np.nan], [10.0, 20.0, np.nan]])
+        expected = np.array([[20.0, 20.0], [30.0, 30.0], [7.5, np.nan]])
+        # Cover the static-mask optimisation and the varying-mask path.
+        for batch in (2, 3):
+            result = apply_weights_nd(values[:batch], matrix=matrix, backend=backend, parallel=False)
+            np.testing.assert_allclose(result, expected[:batch])
+
     def test_1d_single_slice(self, simple_matrix: csr_matrix) -> None:
         values = np.array([2.0, 4.0, 6.0], dtype=np.float64)
         result = apply_weights_nd(
@@ -303,7 +367,7 @@ class TestApplyWeightsNdCupy:
 
     @pytest.fixture(autouse=True)
     def _require_cupy(self) -> None:
-        pytest.importorskip("cupy")
+        _require_backend("cupy")
 
     def test_single_slice(self, simple_matrix: csr_matrix) -> None:
         values = np.array([2.0, 4.0, 6.0], dtype=np.float64)
@@ -385,3 +449,98 @@ def test_float32_sources_are_not_upcast_copied(
     as64 = apply_weights_nd(values.astype(np.float64), **kwargs)
     assert as32.dtype == np.float64
     np.testing.assert_array_equal(as32, as64)
+
+
+def test_gpu_cache_tracks_device_and_host_lifetime(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Exercise cache ownership without requiring CUDA in CI.
+    device = 0
+    runtime = SimpleNamespace(getDevice=lambda: device)
+    monkeypatch.setattr(_sparse, "cp", SimpleNamespace(cuda=SimpleNamespace(runtime=runtime)), raising=False)
+    monkeypatch.setattr(_sparse, "cp_csr_matrix", lambda host: host.copy(), raising=False)
+
+    cache = _sparse._GpuMatrixCache()
+    host = csr_matrix(np.eye(2))
+    first = weakref.ref(cache.get(host))
+    assert cache.get(host) is first()
+    device = 1
+    second = weakref.ref(cache.get(host))
+    assert first() is not second()
+    cache.clear()
+    assert first() is None and second() is None
+    second = weakref.ref(cache.get(host))
+    device = 0
+    first = weakref.ref(cache.get(host))
+    assert first() is not second()
+    del host
+    gc.collect()
+    assert first() is None and second() is None
+
+
+@pytest.mark.parametrize("error", [None, RuntimeError("CUDA driver unavailable")])
+def test_auto_uses_cpu_when_cupy_has_no_device(
+    monkeypatch: pytest.MonkeyPatch, simple_matrix: csr_matrix, error: Exception | None
+) -> None:
+    cp = SimpleNamespace(
+        is_available=Mock(return_value=False, side_effect=error),
+        cuda=SimpleNamespace(runtime=SimpleNamespace(CUDARuntimeError=RuntimeError)),
+    )
+    monkeypatch.setattr(_sparse, "cp", cp, raising=False)
+    monkeypatch.setattr(_sparse, "_HAS_CUPY", True)
+    values = np.array([[2.0, 4.0, 6.0], [1.0, 3.0, 5.0]])
+    result = apply_weights_nd(values, matrix=simple_matrix)
+    np.testing.assert_array_equal(result, [[3.0, 6.0], [2.0, 5.0]])
+
+
+def test_gpu_dispatch_and_missing_data_on_cpu(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Use CPU arrays at the device boundary to exercise GPU dispatch and weight reuse."""
+    cuda = SimpleNamespace(runtime=SimpleNamespace(getDevice=lambda: 0))
+    array_api = SimpleNamespace(
+        cuda=cuda,
+        is_available=lambda: True,
+        asarray=np.asarray,
+        asnumpy=np.asarray,
+        float64=np.float64,
+        isfinite=np.isfinite,
+        where=np.where,
+        nan=np.nan,
+        array_equal=np.array_equal,
+        newaxis=np.newaxis,
+    )
+    transfer = Mock(side_effect=lambda matrix: matrix.copy())
+    monkeypatch.setattr(_sparse, "cp", array_api, raising=False)
+    monkeypatch.setattr(_sparse, "cp_csr_matrix", transfer, raising=False)
+    monkeypatch.setattr(_sparse, "_HAS_CUPY", True)
+    monkeypatch.setattr(_sparse, "_gpu_cache", _sparse._GpuMatrixCache())
+
+    matrix = csr_matrix([[1.25, -0.25], [0.0, 0.0]])
+    values = np.array([[10.0, 20.0], [np.nan, 20.0], [10.0, 20.0]])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        varying = apply_weights_nd(values, matrix=matrix)
+        static = apply_weights_nd(values[[1, 1]], matrix=matrix)
+        strict = apply_weights_nd(values, matrix=matrix, missing_policy="propagate")
+    np.testing.assert_allclose(varying, [[7.5, np.nan], [20.0, np.nan], [7.5, np.nan]])
+    np.testing.assert_allclose(static, [[20.0, np.nan], [20.0, np.nan]])
+    np.testing.assert_allclose(strict, [[7.5, np.nan], [np.nan, np.nan], [7.5, np.nan]])
+    # The original matrix is transferred once; strict mode also needs its unsigned footprint.
+    assert transfer.call_count == 2
+
+
+def test_missing_cupy_falls_back_only_in_auto_mode(monkeypatch: pytest.MonkeyPatch, simple_matrix: csr_matrix) -> None:
+    monkeypatch.setattr(_sparse, "_HAS_CUPY", False)
+    values = np.array([[2.0, 4.0, 6.0], [1.0, 3.0, 5.0]])
+    np.testing.assert_array_equal(apply_weights_nd(values, matrix=simple_matrix), [[3.0, 6.0], [2.0, 5.0]])
+    with pytest.raises(RuntimeError, match="CuPy is required"):
+        apply_weights_nd(values, matrix=simple_matrix, backend="cupy")
+
+
+def test_numba_with_jit_disabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    numba = pytest.importorskip("numba")
+    monkeypatch.setattr(numba.config, "DISABLE_JIT", 1)
+    monkeypatch.setattr(_sparse, "_NUMBA_KERNELS", False)
+    # An explicit zero must ignore the missing source. An empty row stays unmapped.
+    matrix = csr_matrix(([0.0, -0.25, 1.0], [0, 1, 0], [0, 2, 3, 3]), shape=(3, 2))
+    values = np.array([np.nan, 20.0])
+    renormalized = apply_weights_nd(values, matrix=matrix, backend="numba", parallel=False)
+    strict = apply_weights_nd(values, matrix=matrix, backend="numba", missing_policy="propagate", parallel=False)
+    np.testing.assert_allclose(renormalized, [20.0, np.nan, np.nan])
+    np.testing.assert_allclose(strict, [-5.0, np.nan, np.nan])

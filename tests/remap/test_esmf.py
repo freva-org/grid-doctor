@@ -113,6 +113,7 @@ class TestBackendExternalWorkflows:
         with xr.open_dataset(path) as ds:
             assert ds.attrs["Conventions"] == "UGRID-1.0"
             assert ds["source_mesh"].attrs["cf_role"] == "mesh_topology"
+            assert ds["source_mesh"].attrs["face_coordinates"].split() == ["face_lon", "face_lat"]
             assert ds["source_mesh_face_nodes"].attrs["start_index"] == 0
 
         mesh = _corner_mesh_from_arrays(
@@ -152,6 +153,8 @@ class TestBackendExternalWorkflows:
         )
         assert result == tmp_path / "weights.nc"
         assert captured[:4] == ["mpirun", "-np", "2", "ESMF_RegridWeightGen"]
+        assert captured[captured.index("--src_loc") + 1] == "center"
+        assert captured[captured.index("--dst_loc") + 1] == "center"
         assert {"--weight_only", "--netcdf4", "--ignore_unmapped", "--src_regional", "--dst_regional"} <= set(captured)
 
     def test_offline_and_spectral_helpers(

@@ -237,6 +237,7 @@ def write_ugrid_mesh_file(
             "cf_role": "mesh_topology",
             "topology_dimension": 2,
             "node_coordinates": "node_lon node_lat",
+            "face_coordinates": "face_lon face_lat",
             "face_node_connectivity": f"{mesh_name}_face_nodes",
         },
     )
@@ -346,6 +347,8 @@ def run_esmf_regrid_weightgen(
             method_arg,
         ]
     )
+    if method == "nearest":
+        cmd.extend(["--src_loc", "center", "--dst_loc", "center"])
     if config.weight_only:
         cmd.append("--weight_only")
     if config.netcdf4:
@@ -521,7 +524,6 @@ def compute_healpix_weights_backend(
         raise ValueError("Only 'nearest' and 'conservative' are supported.")
 
     from ..weights import (
-        WEIGHTS_VERSION,
         WeightsDescription,
         describe_source,
         local_weights_dir,
@@ -556,7 +558,7 @@ def compute_healpix_weights_backend(
     # re-verified from the files alone.
     meta: dict[str, str | int | float | bool] = {
         **Provenance(method=method).to_attrs(),
-        keys.WEIGHTS_VERSION_ATTR: WEIGHTS_VERSION,
+        keys.WEIGHTS_VERSION_ATTR: desc.ref.version,
         keys.SOURCE_HASH_ATTR: source_desc.digest,
         keys.LEVEL_ATTR: level,
         keys.ORDER_ATTR: "ring" if ring else "nested",

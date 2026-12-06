@@ -157,7 +157,10 @@ def bin_to_healpix(
         Explicit coordinate variable names.  When omitted, the standard
         grid-doctor name lists are searched (``latitude``, ``lat``, …).
     source_units:
-        Angular unit convention of the coordinates.
+        Angular units of the coordinates. ``"auto"`` uses the latitude
+        and longitude ``units`` attributes when available. Without a
+        recognised unit, both coordinates must fall within ±2π for the
+        pair to be interpreted as radians.
     fill_values:
         Explicit per-variable fill values, e.g. ``{"cloud_type": 255}``.
         When omitted, declared ``_FillValue`` / ``missing_value``
