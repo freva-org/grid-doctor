@@ -324,6 +324,13 @@ def sparse_to_dense(ds: xr.Dataset) -> xr.Dataset:
     ------
     ValueError
         When *ds* does not look like a sparse binned dataset.
+
+    Examples
+    --------
+    ```python
+    part = gd.bin_to_healpix(granule, 14, dense=False)   # only cells with samples
+    full = gd.sparse_to_dense(part)                      # all 12 * 4**14 cells
+    ```
     """
     if not has_healpix_metadata(ds):
         raise ValueError("Dataset doesn't contain healpix metadata.")

@@ -133,6 +133,16 @@ def compute_healpix_weights(
     --------
     [`apply_weight_file`][grid_doctor.remap.apply_weight_file]:
         Apply a previously generated weight file.
+
+    Examples
+    --------
+    ```python
+    path = gd.compute_healpix_weights(ds, 9)                     # in Python, with ESMPy
+    path = gd.compute_healpix_weights(ds, 12, prefer_offline=True, nproc=128)   # MPI
+    path = gd.compute_healpix_weights("icon_grid_R02B09.nc", 11, method="nearest")
+
+    hpx = gd.apply_weight_file(ds, path)
+    ```
     """
     offline = OfflineWeightConfig(
         enabled=bool(prefer_offline) if prefer_offline is not None else False,
@@ -263,6 +273,21 @@ def regrid_to_healpix(
     -------
     xarray.Dataset
         Regridded dataset on the HEALPix grid.
+
+    Examples
+    --------
+    ```python
+    hpx = gd.regrid_to_healpix(ds)                 # level from the source resolution
+    hpx = gd.regrid_to_healpix(ds, 9)              # conservative, to level 9
+    hpx = gd.regrid_to_healpix(landuse, 9, method="nearest")      # categorical data
+    hpx = gd.regrid_to_healpix(ocean, 8, missing_policy="propagate")
+    ```
+
+    Reuse a weight file computed elsewhere:
+
+    ```python
+    hpx = gd.regrid_to_healpix(ds, 10, weights_path="weights/icon_l10.nc")
+    ```
     """
     options: WeightOptions = {
         "grid": grid,

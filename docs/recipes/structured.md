@@ -8,34 +8,67 @@ as ERA5 or CMIP6 output, to a HEALPix pyramid and writes it to S3.
 Open the data, get the weights for its grid and build the pyramid with
 *conservative* remapping, the default:
 
-```python
-import xarray as xr
+=== "xarray accessor"
 
-import grid_doctor as gd
+    ```python
+    import xarray as xr
 
-# 1. Open
-ds = xr.open_mfdataset("era5_2m_temperature_*.nc")
+    import grid_doctor as gd
 
-# 2. Weights: computed once, then taken from the weights store
-level = gd.resolution_to_healpix_level(gd.get_latlon_resolution(ds))
-weights_file = gd.cached_weights(
-    ds,
-    level=level,
-    store="/path/to/weights",
-    nproc=4,
-    prefer_offline=True,
-)
+    # 1. Open
+    ds = xr.open_mfdataset("era5_2m_temperature_*.nc")
 
-# 3. Convert
-pyramid = ds.gd.create_healpix_pyramid(max_level=level, weights_path=weights_file)
+    # 2. Weights: computed once, then taken from the weights store
+    level = ds.gd.get_healpix_level()
+    weights_file = gd.cached_weights(
+        ds,
+        level=level,
+        store="/path/to/weights",
+        nproc=4,
+        prefer_offline=True,
+    )
 
-# 4. Write
-gd.save_pyramid(
-    pyramid,
-    "s3://my-bucket/era5/2t",
-    s3_options=gd.get_s3_options("https://s3.example.org", "~/.s3-credentials.json"),
-)
-```
+    # 3. Convert
+    pyramid = ds.gd.create_healpix_pyramid(max_level=level, weights_path=weights_file)
+
+    # 4. Write
+    gd.save_pyramid(
+        pyramid,
+        "s3://my-bucket/era5/2t",
+        s3_options=gd.get_s3_options("https://s3.example.org", "~/.s3-credentials.json"),
+    )
+    ```
+
+=== "Functions"
+
+    ```python
+    import xarray as xr
+
+    import grid_doctor as gd
+
+    # 1. Open
+    ds = xr.open_mfdataset("era5_2m_temperature_*.nc")
+
+    # 2. Weights: computed once, then taken from the weights store
+    level = gd.resolution_to_healpix_level(gd.get_latlon_resolution(ds))
+    weights_file = gd.cached_weights(
+        ds,
+        level=level,
+        store="/path/to/weights",
+        nproc=4,
+        prefer_offline=True,
+    )
+
+    # 3. Convert
+    pyramid = gd.create_healpix_pyramid(ds, max_level=level, weights_path=weights_file)
+
+    # 4. Write
+    gd.save_pyramid(
+        pyramid,
+        "s3://my-bucket/era5/2t",
+        s3_options=gd.get_s3_options("https://s3.example.org", "~/.s3-credentials.json"),
+    )
+    ```
 
 - `level` is the HEALPix level whose cell spacing matches the grid; pass
   another value to `max_level` (and `level`) to choose it yourself.

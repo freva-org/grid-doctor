@@ -14,21 +14,41 @@ every cell without domain overlap unmapped, that is NaN.
 
 ## Creation
 
-```python
-import numpy as np
-import xarray as xr
+=== "xarray accessor"
 
-import grid_doctor as gd
+    ```python
+    import numpy as np
+    import xarray as xr
 
-ds = xr.open_mfdataset("CORDEX/EUR-11/.../tas_*.nc")
+    import grid_doctor as gd
 
-# EUR-11: 0.11 deg -> level 9 (~0.115 deg cell spacing)
-level = gd.resolution_to_healpix_level(gd.get_latlon_resolution(ds))
+    ds = xr.open_mfdataset("CORDEX/EUR-11/.../tas_*.nc")
 
-tas = ds[["tas"]]
-weights = gd.cached_weights(tas, level, method="conservative", grid=ds)
-hpx = gd.apply_weight_file(tas, weights, grid=ds)
-```
+    # EUR-11: 0.11 deg -> level 9 (~0.115 deg cell spacing)
+    level = ds.gd.get_healpix_level()
+
+    tas = ds[["tas"]]
+    weights = gd.cached_weights(tas, level, method="conservative", grid=ds)
+    hpx = tas.gd.apply_weight_file(weights, grid=ds)
+    ```
+
+=== "Functions"
+
+    ```python
+    import numpy as np
+    import xarray as xr
+
+    import grid_doctor as gd
+
+    ds = xr.open_mfdataset("CORDEX/EUR-11/.../tas_*.nc")
+
+    # EUR-11: 0.11 deg -> level 9 (~0.115 deg cell spacing)
+    level = gd.resolution_to_healpix_level(gd.get_latlon_resolution(ds))
+
+    tas = ds[["tas"]]
+    weights = gd.cached_weights(tas, level, method="conservative", grid=ds)
+    hpx = gd.apply_weight_file(tas, weights, grid=ds)
+    ```
 
 The full dataset supplies the grid geometry, including any CF bounds.
 Selecting `tas` keeps those bounds out of the remapped data variables.

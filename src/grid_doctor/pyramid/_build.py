@@ -94,6 +94,22 @@ def coarsen_healpix(
     ValueError
         When the ordering is not nested, or *target_level* is not
         lower than the current level.
+
+    Examples
+    --------
+    ```python
+    level8 = gd.coarsen_healpix(level9, 8)
+    classes5 = gd.coarsen_healpix(landuse9, 5, coarsen_mode="mode")
+    ```
+
+    A pyramid from binned point data:
+
+    ```python
+    binned = gd.bin_to_healpix(swath, 11)
+    pyramid = {11: binned}
+    for level in range(10, -1, -1):
+        pyramid[level] = gd.coarsen_healpix(pyramid[level + 1], level)
+    ```
     """
     grid = HealpixMetadata.from_dataset(ds).grid
     if not grid.nest:
@@ -191,6 +207,23 @@ def create_healpix_pyramid(
     -------
     dict[int, xarray.Dataset]
         Pyramid keyed by level.
+
+    Examples
+    --------
+    ```python
+    pyramid = gd.create_healpix_pyramid(ds)            # finest level from the resolution
+    pyramid = gd.create_healpix_pyramid(ds, 9, 3)      # levels 9 down to 3
+    sorted(pyramid)                                    # [3, 4, 5, 6, 7, 8, 9]
+    gd.save_pyramid(pyramid, "s3://bucket/t2m", s3_options)
+    ```
+
+    Categorical data, and a masked field with its valid fraction:
+
+    ```python
+    classes = gd.create_healpix_pyramid(landuse, 9, method="nearest")   # mode coarsening
+    sst = gd.create_healpix_pyramid(ocean, 8, valid_fraction=["sst"])
+    sst[3]["sst_valid_fraction"]
+    ```
     """
     is_nested = bool(kwargs.get("nest", True))
     if not is_nested and valid_fraction is not False:

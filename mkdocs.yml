@@ -9,18 +9,22 @@ docs_dir: docs
 
 nav:
   - Overview: index.md
-  - Getting started: getting-started.md
+  - Working with xarray: accessor.md
+  - Function API: functions.md
+  - Setup: setup.md
   - Recipes:
-      - Overview: recipes/index.md
+      - Choosing a recipe: recipes/index.md
       - Structured grids (ERA5, CMIP): recipes/structured.md
       - Unstructured grids (ICON): recipes/icon.md
       - Regional grids (CORDEX): recipes/regional.md
       - Point data: recipes/point-data.md
+      - Large archives: recipes/large-archives.md
       - Coarsening and averaging masked fields: recipes/averaging.md
       - Parallel writes: recipes/parallel-writes.md
       - Working with the data: high-level-access.md
   - API reference:
       - Overview: api/index.md
+      - xarray accessors: api/accessor.md
       - Remapping: api/remap.md
       - Weights store: api/weights.md
       - Pyramids: api/pyramid.md
@@ -114,6 +118,8 @@ markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.highlight:
       anchor_linenums: true
+  - pymdownx.tabbed:
+      alternate_style: true
   - pymdownx.tasklist:
       custom_checkbox: true  # clickable checkboxes in roadmap
   - pymdownx.emoji:

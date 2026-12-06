@@ -48,26 +48,51 @@ below shows.
 Everything in one process, to show the moving parts.  On an HPC system
 each loop iteration would be one array-job element.
 
-```python
-import xarray as xr
-import grid_doctor as gd
+=== "xarray accessor"
 
-source = xr.open_mfdataset("era5/tas_*.nc", chunks={"time": 24})
-pyramid = source.gd.create_healpix_pyramid(max_level=9)  # lazy
+    ```python
+    import xarray as xr
+    import grid_doctor as gd
 
-# 1. Empty stores + plan: tasks of 72 time steps each.
-manifest = gd.init_pyramid_store(pyramid, "/scratch/project/era5", split={"time": 72})
-print(len(manifest.tasks), "tasks")
+    source = xr.open_mfdataset("era5/tas_*.nc", chunks={"time": 24})
 
-# 2. One call per task (this is what the array job does).
-for task in manifest.tasks:
-    gd.write_pyramid_task(pyramid, task)
+    # 1. Empty stores + plan: tasks of 72 time steps each.
+    manifest = source.gd.init_pyramid_store("/scratch/project/era5", max_level=9, split={"time": 72})
+    print(len(manifest.tasks), "tasks")
 
-# 3. Did everything arrive?
-report = gd.check_pyramid_store(manifest)
-print(report.summary())
-report.raise_if_incomplete()
-```
+    # 2. One call per task (this is what the array job does).
+    #    Each call regrids only the task's 72 time steps.
+    for task in manifest.tasks:
+        source.gd.write_pyramid_task(task, max_level=9)
+
+    # 3. Did everything arrive?
+    report = gd.check_pyramid_store(manifest)
+    print(report.summary())
+    report.raise_if_incomplete()
+    ```
+
+=== "Functions"
+
+    ```python
+    import xarray as xr
+    import grid_doctor as gd
+
+    source = xr.open_mfdataset("era5/tas_*.nc", chunks={"time": 24})
+    pyramid = source.gd.create_healpix_pyramid(max_level=9)  # lazy
+
+    # 1. Empty stores + plan: tasks of 72 time steps each.
+    manifest = gd.init_pyramid_store(pyramid, "/scratch/project/era5", split={"time": 72})
+    print(len(manifest.tasks), "tasks")
+
+    # 2. One call per task (this is what the array job does).
+    for task in manifest.tasks:
+        gd.write_pyramid_task(pyramid, task)
+
+    # 3. Did everything arrive?
+    report = gd.check_pyramid_store(manifest)
+    print(report.summary())
+    report.raise_if_incomplete()
+    ```
 
 The result is identical, attribute for attribute and value for value,
 to what `save_pyramid(pyramid, path, mode="w")` would have written.
@@ -452,6 +477,10 @@ pyramid = source.isel(task.isel()).gd.create_healpix_pyramid(max_level=9)
 gd.write_pyramid_task(pyramid, task)
 ```
 
+[`ds.gd.write_pyramid_task`][grid_doctor.xarray_accessor.DatasetAccessor.write_pyramid_task]
+does exactly this: it selects the task's region of the source, builds the
+pyramid of that slice and writes it.
+
 For every split dimension, the length must be either the full length
 recorded in the manifest or exactly the region length; anything else is
 a `ManifestError`.  The pyramid may contain extra variables or levels;
@@ -590,7 +619,9 @@ for unknown ids.
 The three steps map onto three reflow jobs.  The init returns
 `list(manifest.tasks)`, which reflow fans out into one array element per
 task; the `write` array job hands its tasks to a final `check` job,
-which fails the workflow if anything is missing.
+which fails the workflow if anything is missing.  The jobs use the
+accessor methods, so every write element reads and regrids only its own
+time steps.
 
 ```python
 """convert_era5.py: ERA5 to HEALPix with one array element per task."""
@@ -605,14 +636,13 @@ import grid_doctor as gd
 wf = Workflow("era5-healpix")
 
 
-def build_pyramid(
-    source: str, max_level: int, region: dict[str, slice] | None = None
-) -> dict[int, xr.Dataset]:
-    """Same pyramid in every job; workers pass their task region."""
-    ds = xr.open_mfdataset(source, chunks={"time": 24}, parallel=True)
-    if region:
-        ds = ds.isel(region)
-    return ds.gd.create_healpix_pyramid(max_level=max_level, method="conservative")
+def open_source(source: str) -> xr.Dataset:
+    """The same lazy source in every job."""
+    return xr.open_mfdataset(source, chunks={"time": 24}, parallel=True)
+
+
+# Pyramid options: the same for the init and every write element.
+PYRAMID = {"method": "conservative"}
 
 
 # Not cached: see "Caching" below.
@@ -624,12 +654,13 @@ def init(
     time_per_task: Annotated[int, Param(help="Time steps per array element")] = 72,
     overwrite: Annotated[bool, Param(help="Discard an existing store")] = False,
 ) -> list[gd.WriteTask]:
-    manifest = gd.init_pyramid_store(
-        build_pyramid(source, max_level),
+    manifest = open_source(source).gd.init_pyramid_store(
         target,
+        max_level,
         split={"time": time_per_task},
         # A re-submit continues an existing store; changed parameters fail.
         if_exists="overwrite" if overwrite else "resume",
+        **PYRAMID,
     )
     return list(manifest.tasks)
 
@@ -647,8 +678,7 @@ def write(
     source: Annotated[str, Param(help="Glob of input files")],
     max_level: Annotated[int, Param(help="Finest HEALPix level")] = 9,
 ) -> gd.WriteTask:
-    pyramid = build_pyramid(source, max_level, task.isel())
-    return gd.write_pyramid_task(pyramid, task)
+    return open_source(source).gd.write_pyramid_task(task, max_level, **PYRAMID)
 
 
 @wf.job(cpus=1, mem="4G", time="00:10:00")
@@ -770,7 +800,7 @@ apply there.
 | `ManifestError: cannot split along 'cell'` | `split` contains a spatial dimension. | Split along a non-spatial dimension. |
 | `ManifestError: dimension 'time' has different lengths across variables/levels` | Levels or variables disagree on the split dimension. | All levels of a pyramid must share it; check the source. |
 | `ManifestError: … expected the full length N or the task region length M` | The worker built its pyramid from a different subset than the task region. | Subset with `source.isel(task.isel())`, nothing else. |
-| `ManifestError: … has dims … the store expects …` | Variable built differently in the worker than at init. | Use the same `build_pyramid` in both steps. |
+| `ManifestError: … has dims … the store expects …` | Variable built differently in the worker than at init. | Open the source the same way and pass the same pyramid options in both steps. |
 | Warning `Rechunking 'tas' to the store's write units` | Worker chunks differ from init chunks. | Open the source with the same chunks in both steps. |
 | `split[...]=N rounded up to M` in the log | `N` is not a multiple of the chunk size. | Expected; pick a multiple to avoid surprises. |
 | Store complete but values all NaN in a region | The source has no data there, or the pyramid was built from the wrong source. | Compare `report.absent_chunks` with your expectations. |

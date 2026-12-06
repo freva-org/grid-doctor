@@ -502,6 +502,22 @@ def save_pyramid(
     ------
     ValueError
         If a dataset is not HEALPix data of the level it is stored as.
+
+    Examples
+    --------
+    ```python
+    gd.save_pyramid(pyramid, "/work/ab1234/t2m")                 # level_<n>.zarr per level
+    gd.save_pyramid(pyramid, "/work/ab1234/t2m", mode="w")       # replace existing stores
+    gd.save_pyramid(pyramid, "/work/ab1234/t2m.zarr", structure="multiscales")
+    gd.save_pyramid({8: hpx}, "/work/ab1234/t2m")                # a single level
+    ```
+
+    To S3, in the Zarr v3 format:
+
+    ```python
+    s3 = gd.get_s3_options("https://s3.example.org", "/home/user/.s3-secrets.json")
+    gd.save_pyramid(pyramid, "s3://bucket/t2m", s3, zarr_format=3)
+    ```
     """
     # mode "r+" and explicit regions update existing stores, see check_pyramid_levels.
     check_pyramid_levels(pyramid, partial=mode == "r+" or region != "auto")

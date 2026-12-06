@@ -220,6 +220,14 @@ def load_manifest(path: str, s3_options: S3Options | None = None) -> PyramidMani
     ManifestError
         If no manifest exists, e.g. because the init step has not
         finished or the store was not initialised with a manifest.
+
+    Examples
+    --------
+    ```python
+    manifest = gd.load_manifest("/work/ab1234/icon")
+    len(manifest.tasks)
+    task = manifest.tasks[int(os.environ["SLURM_ARRAY_TASK_ID"])]
+    ```
     """
     target = _Target(path, s3_options)
     text = target.read_text(STATE_DIR, MANIFEST_FILE)
@@ -248,6 +256,13 @@ def is_current(item: PyramidManifest | WriteTask, s3_options: S3Options | None =
         A manifest or any of its tasks.
     s3_options:
         Options for :class:`s3fs.S3FileSystem` (S3 targets only).
+
+    Examples
+    --------
+    ```python
+    if not gd.is_current(task):
+        raise SystemExit("the store was re-initialised; this task is stale")
+    ```
     """
     text = _Target(item.path, s3_options).read_text(STATE_DIR, MANIFEST_FILE)
     if text is None:
@@ -272,6 +287,13 @@ def is_task_done(task: WriteTask, s3_options: S3Options | None = None) -> bool:
         The work unit.
     s3_options:
         Options for :class:`s3fs.S3FileSystem` (S3 targets only).
+
+    Examples
+    --------
+    ```python
+    todo = [task for task in manifest.tasks if not gd.is_task_done(task)]
+    print(f"{len(todo)} of {len(manifest.tasks)} tasks left")
+    ```
     """
     if not is_current(task, s3_options):
         return False
@@ -788,6 +810,16 @@ def write_pyramid_task(
         different dimension lengths, a region the data cannot cover), or
         its coordinate values in the task region differ from the ones the
         init stored (e.g. another time range of the same length).
+
+    Examples
+    --------
+    ```python
+    manifest = gd.load_manifest("/work/ab1234/icon")
+    task = manifest.tasks[int(os.environ["SLURM_ARRAY_TASK_ID"])]
+
+    part = ds.isel(task.isel())                          # this task's time steps only
+    gd.write_pyramid_task(gd.create_healpix_pyramid(part, 10), task)
+    ```
     """
     started = time.monotonic()
     target = _Target(task.path, s3_options)
@@ -1157,6 +1189,17 @@ def check_pyramid_store(
         Use ``report.complete`` (or ``bool(report)``),
         ``report.missing_tasks`` and ``report.summary()``; call
         ``report.raise_if_incomplete()`` to fail a workflow step.
+
+    Examples
+    --------
+    ```python
+    report = gd.check_pyramid_store("/work/ab1234/icon")
+    print(report.summary())
+    report.complete                     # True when every task is written
+    report.raise_if_incomplete()        # e.g. as the last step of a job chain
+
+    report = gd.check_pyramid_store(manifest, inspect_chunks=True)   # also look for absent chunks
+    ```
     """
     if isinstance(manifest, str):
         manifest = load_manifest(manifest, s3_options)

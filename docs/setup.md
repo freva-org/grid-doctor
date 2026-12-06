@@ -1,4 +1,8 @@
-# Getting started
+# Setup
+
+Installation and the settings that belong to your machine rather than
+to a single call. For what grid-doctor does, start with the
+[examples](index.md).
 
 ## Installation
 
@@ -31,26 +35,6 @@ On an HPC system, pick the MPI build that matches the system's MPI
 library. ESMF is only needed to *generate* weights. Applying existing
 weight files, binning point data, coarsening, selecting regions and
 writing stores work without it.
-
-## Your first pyramid
-
-```python
-import xarray as xr
-
-import grid_doctor as gd
-
-ds = xr.open_mfdataset("path/to/*.nc")
-pyramid = ds.gd.create_healpix_pyramid()
-gd.save_pyramid(pyramid, "/path/to/output", mode="w")
-```
-
-The finest level follows from the resolution of the source grid; pass
-`max_level=` to choose it yourself. `save_pyramid` writes one Zarr store
-per level, `level_0.zarr`, `level_1.zarr`, …, below `/path/to/output`. The weights are computed on
-the first run and reused from the [weights store](api/weights.md) on
-every later run with the same grid. To share them with others, point the
-`weights_store` setting at a common directory, see
-[Configuration](#configuration).
 
 ## Configuration
 
