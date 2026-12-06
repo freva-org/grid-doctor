@@ -266,10 +266,42 @@
   
   
     <li class="md-tabs__item">
-      <a href="../../getting-started/" class="md-tabs__link">
+      <a href="../../accessor/" class="md-tabs__link">
         
   
-  Getting started
+  Working with xarray
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../functions/" class="md-tabs__link">
+        
+  
+  Function API
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../setup/" class="md-tabs__link">
+        
+  
+  Setup
 
       </a>
     </li>
@@ -421,14 +453,66 @@
   
   
     <li class="md-nav__item">
-      <a href="../../getting-started/" class="md-nav__link">
+      <a href="../../accessor/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Getting started
+  Working with xarray
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Function API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Setup
 
     
   </span>
@@ -460,10 +544,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
             
   
   
@@ -481,8 +565,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_3">
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -505,7 +589,7 @@
   <span class="md-ellipsis">
     
   
-  Overview
+  Choosing a recipe
 
     
   </span>
@@ -633,6 +717,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../recipes/large-archives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Large archives
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../recipes/averaging/" class="md-nav__link">
         
   
@@ -740,10 +851,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -761,8 +872,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-            <label class="md-nav__title" for="__nav_4">
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_6">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -786,6 +897,33 @@
     
   
   Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accessor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  xarray accessors
 
     
   </span>
@@ -1541,18 +1679,18 @@ more tightly.</p>
     </table>
 
 
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="grid_doctor.select_bbox--__codelineno-0-1" name="grid_doctor.select_bbox--__codelineno-0-1" href="#grid_doctor.select_bbox--__codelineno-0-1"></a><span class="n">level</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_zarr</span><span class="p">(</span><span class="s2">"s3://bucket/t2m/level_9.zarr"</span><span class="p">,</span> <span class="n">chunks</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<a id="grid_doctor.select_bbox--__codelineno-0-2" name="grid_doctor.select_bbox--__codelineno-0-2" href="#grid_doctor.select_bbox--__codelineno-0-2"></a><span class="n">alps</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">select_bbox</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="n">lon</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">17</span><span class="p">),</span> <span class="n">lat</span><span class="o">=</span><span class="p">(</span><span class="mi">43</span><span class="p">,</span> <span class="mi">49</span><span class="p">))</span>
+<a id="grid_doctor.select_bbox--__codelineno-0-3" name="grid_doctor.select_bbox--__codelineno-0-3" href="#grid_doctor.select_bbox--__codelineno-0-3"></a><span class="n">alps</span><span class="p">[</span><span class="s2">"t2m"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="s2">"cell"</span><span class="p">)</span>                            <span class="c1"># equal-area cells: a plain mean</span>
+<a id="grid_doctor.select_bbox--__codelineno-0-4" name="grid_doctor.select_bbox--__codelineno-0-4" href="#grid_doctor.select_bbox--__codelineno-0-4"></a>
+<a id="grid_doctor.select_bbox--__codelineno-0-5" name="grid_doctor.select_bbox--__codelineno-0-5" href="#grid_doctor.select_bbox--__codelineno-0-5"></a><span class="n">lazy</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">select_bbox</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="n">lon</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="n">lat</span><span class="o">=</span><span class="p">(</span><span class="mi">35</span><span class="p">,</span> <span class="mi">70</span><span class="p">),</span> <span class="n">load</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+
             <details class="mkdocstrings-source">
               <summary>Source code in <code>grid_doctor/select.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-192">192</a></span>
-<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-193">193</a></span>
-<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-194">194</a></span>
-<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-195">195</a></span>
-<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-196">196</a></span>
-<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-197">197</a></span>
-<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-198">198</a></span>
-<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-199">199</a></span>
-<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-200">200</a></span>
-<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-201">201</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-201">201</a></span>
 <span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-202">202</a></span>
 <span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-203">203</a></span>
 <span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-204">204</a></span>
@@ -1605,69 +1743,98 @@ more tightly.</p>
 <span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-251">251</a></span>
 <span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-252">252</a></span>
 <span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-253">253</a></span>
-<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-254">254</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.select_bbox--source--__codelineno-0-192" name="grid_doctor.select_bbox--source--__codelineno-0-192"></a><span class="k">def</span><span class="w"> </span><span class="nf">select_bbox</span><span class="p">(</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-193" name="grid_doctor.select_bbox--source--__codelineno-0-193"></a>    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-194" name="grid_doctor.select_bbox--source--__codelineno-0-194"></a>    <span class="o">*</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-195" name="grid_doctor.select_bbox--source--__codelineno-0-195"></a>    <span class="n">lon</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-196" name="grid_doctor.select_bbox--source--__codelineno-0-196"></a>    <span class="n">lat</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-197" name="grid_doctor.select_bbox--source--__codelineno-0-197"></a>    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-198" name="grid_doctor.select_bbox--source--__codelineno-0-198"></a>    <span class="n">query_delta</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_DEFAULT_QUERY_DELTA</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-199" name="grid_doctor.select_bbox--source--__codelineno-0-199"></a>    <span class="n">load</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-200" name="grid_doctor.select_bbox--source--__codelineno-0-200"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-201" name="grid_doctor.select_bbox--source--__codelineno-0-201"></a><span class="w">    </span><span class="sd">"""Extract all cells covering a geographic bounding box.</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-202" name="grid_doctor.select_bbox--source--__codelineno-0-202"></a>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-203" name="grid_doctor.select_bbox--source--__codelineno-0-203"></a><span class="sd">    The box is rasterised at the coarse level ``level - query_delta``;</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-204" name="grid_doctor.select_bbox--source--__codelineno-0-204"></a><span class="sd">    every coarse parent expands to one contiguous fine-level range of</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-205" name="grid_doctor.select_bbox--source--__codelineno-0-205"></a><span class="sd">    ``4**query_delta`` cells.  The result therefore *covers* the box</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-206" name="grid_doctor.select_bbox--source--__codelineno-0-206"></a><span class="sd">    (cells straddling the edge are included) with read granularity set</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-207" name="grid_doctor.select_bbox--source--__codelineno-0-207"></a><span class="sd">    by *query_delta*; align it with the store's chunk exponent for</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-208" name="grid_doctor.select_bbox--source--__codelineno-0-208"></a><span class="sd">    reads with zero waste.</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-209" name="grid_doctor.select_bbox--source--__codelineno-0-209"></a>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-210" name="grid_doctor.select_bbox--source--__codelineno-0-210"></a><span class="sd">    Parameters</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-211" name="grid_doctor.select_bbox--source--__codelineno-0-211"></a><span class="sd">    ----------</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-212" name="grid_doctor.select_bbox--source--__codelineno-0-212"></a><span class="sd">    ds:</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-213" name="grid_doctor.select_bbox--source--__codelineno-0-213"></a><span class="sd">        HEALPix dataset (see [`select_cells`][grid_doctor.select_cells]).</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-214" name="grid_doctor.select_bbox--source--__codelineno-0-214"></a><span class="sd">    lon:</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-215" name="grid_doctor.select_bbox--source--__codelineno-0-215"></a><span class="sd">        ``(west, east)`` longitude bounds in degrees.</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-216" name="grid_doctor.select_bbox--source--__codelineno-0-216"></a><span class="sd">    lat:</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-217" name="grid_doctor.select_bbox--source--__codelineno-0-217"></a><span class="sd">        ``(south, north)`` latitude bounds in degrees.</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-218" name="grid_doctor.select_bbox--source--__codelineno-0-218"></a><span class="sd">    level:</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-219" name="grid_doctor.select_bbox--source--__codelineno-0-219"></a><span class="sd">        HEALPix level override.</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-220" name="grid_doctor.select_bbox--source--__codelineno-0-220"></a><span class="sd">    query_delta:</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-221" name="grid_doctor.select_bbox--source--__codelineno-0-221"></a><span class="sd">        Level offset for the coverage query.  Larger values mean fewer,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-222" name="grid_doctor.select_bbox--source--__codelineno-0-222"></a><span class="sd">        larger contiguous reads; smaller values follow the box outline</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-223" name="grid_doctor.select_bbox--source--__codelineno-0-223"></a><span class="sd">        more tightly.</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-224" name="grid_doctor.select_bbox--source--__codelineno-0-224"></a><span class="sd">    load:</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-225" name="grid_doctor.select_bbox--source--__codelineno-0-225"></a><span class="sd">        Load the selection into memory (default).</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-226" name="grid_doctor.select_bbox--source--__codelineno-0-226"></a>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-227" name="grid_doctor.select_bbox--source--__codelineno-0-227"></a><span class="sd">    Returns</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-228" name="grid_doctor.select_bbox--source--__codelineno-0-228"></a><span class="sd">    -------</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-229" name="grid_doctor.select_bbox--source--__codelineno-0-229"></a><span class="sd">    xarray.Dataset</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-230" name="grid_doctor.select_bbox--source--__codelineno-0-230"></a><span class="sd">        Compact subset covering the box.</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-231" name="grid_doctor.select_bbox--source--__codelineno-0-231"></a><span class="sd">    """</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-232" name="grid_doctor.select_bbox--source--__codelineno-0-232"></a>    <span class="n">resolved_level</span> <span class="o">=</span> <span class="n">_dataset_level</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-233" name="grid_doctor.select_bbox--source--__codelineno-0-233"></a>    <span class="n">query_level</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">resolved_level</span> <span class="o">-</span> <span class="n">query_delta</span><span class="p">)</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-234" name="grid_doctor.select_bbox--source--__codelineno-0-234"></a>    <span class="n">query_grid</span> <span class="o">=</span> <span class="n">HealpixGrid</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">query_level</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="n">_dataset_ellipsoid</span><span class="p">(</span><span class="n">ds</span><span class="p">))</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-235" name="grid_doctor.select_bbox--source--__codelineno-0-235"></a>    <span class="n">module</span><span class="p">,</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="n">_require_healpix_geo_module</span><span class="p">(</span><span class="n">query_grid</span><span class="p">)</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-236" name="grid_doctor.select_bbox--source--__codelineno-0-236"></a>    <span class="n">coverage</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-237" name="grid_doctor.select_bbox--source--__codelineno-0-237"></a>        <span class="n">module</span><span class="o">.</span><span class="n">zone_coverage</span><span class="p">(</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-238" name="grid_doctor.select_bbox--source--__codelineno-0-238"></a>            <span class="p">(</span><span class="n">lon</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lat</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lon</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">lat</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-239" name="grid_doctor.select_bbox--source--__codelineno-0-239"></a>            <span class="n">query_level</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-240" name="grid_doctor.select_bbox--source--__codelineno-0-240"></a>            <span class="n">flat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-241" name="grid_doctor.select_bbox--source--__codelineno-0-241"></a>            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-242" name="grid_doctor.select_bbox--source--__codelineno-0-242"></a>        <span class="p">)</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-243" name="grid_doctor.select_bbox--source--__codelineno-0-243"></a>    <span class="p">)</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-244" name="grid_doctor.select_bbox--source--__codelineno-0-244"></a>    <span class="n">parents</span> <span class="o">=</span> <span class="n">coverage</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-245" name="grid_doctor.select_bbox--source--__codelineno-0-245"></a>    <span class="n">ranges</span> <span class="o">=</span> <span class="n">_parents_to_ranges</span><span class="p">(</span><span class="n">parents</span><span class="p">,</span> <span class="n">resolved_level</span> <span class="o">-</span> <span class="n">query_level</span><span class="p">)</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-246" name="grid_doctor.select_bbox--source--__codelineno-0-246"></a>    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-247" name="grid_doctor.select_bbox--source--__codelineno-0-247"></a>        <span class="s2">"Bounding box resolves to </span><span class="si">%d</span><span class="s2"> parent cells at level </span><span class="si">%d</span><span class="s2"> (</span><span class="si">%d</span><span class="s2"> contiguous ranges at level </span><span class="si">%d</span><span class="s2">)."</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-248" name="grid_doctor.select_bbox--source--__codelineno-0-248"></a>        <span class="n">parents</span><span class="o">.</span><span class="n">size</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-249" name="grid_doctor.select_bbox--source--__codelineno-0-249"></a>        <span class="n">query_level</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-250" name="grid_doctor.select_bbox--source--__codelineno-0-250"></a>        <span class="nb">len</span><span class="p">(</span><span class="n">ranges</span><span class="p">),</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-251" name="grid_doctor.select_bbox--source--__codelineno-0-251"></a>        <span class="n">resolved_level</span><span class="p">,</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-252" name="grid_doctor.select_bbox--source--__codelineno-0-252"></a>    <span class="p">)</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-253" name="grid_doctor.select_bbox--source--__codelineno-0-253"></a>    <span class="n">cells</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">])</span>
-<a id="grid_doctor.select_bbox--source--__codelineno-0-254" name="grid_doctor.select_bbox--source--__codelineno-0-254"></a>    <span class="k">return</span> <span class="n">select_cells</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">resolved_level</span><span class="p">,</span> <span class="n">load</span><span class="o">=</span><span class="n">load</span><span class="p">)</span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-254">254</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-255">255</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-256">256</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-257">257</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-258">258</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-259">259</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-260">260</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-261">261</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-262">262</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-263">263</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-264">264</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-265">265</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-266">266</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-267">267</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-268">268</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-269">269</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-270">270</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-271">271</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-272">272</a></span>
+<span class="normal"><a href="#grid_doctor.select_bbox--source--__codelineno-0-273">273</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.select_bbox--source--__codelineno-0-201" name="grid_doctor.select_bbox--source--__codelineno-0-201"></a><span class="k">def</span><span class="w"> </span><span class="nf">select_bbox</span><span class="p">(</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-202" name="grid_doctor.select_bbox--source--__codelineno-0-202"></a>    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-203" name="grid_doctor.select_bbox--source--__codelineno-0-203"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-204" name="grid_doctor.select_bbox--source--__codelineno-0-204"></a>    <span class="n">lon</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-205" name="grid_doctor.select_bbox--source--__codelineno-0-205"></a>    <span class="n">lat</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-206" name="grid_doctor.select_bbox--source--__codelineno-0-206"></a>    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-207" name="grid_doctor.select_bbox--source--__codelineno-0-207"></a>    <span class="n">query_delta</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_DEFAULT_QUERY_DELTA</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-208" name="grid_doctor.select_bbox--source--__codelineno-0-208"></a>    <span class="n">load</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-209" name="grid_doctor.select_bbox--source--__codelineno-0-209"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-210" name="grid_doctor.select_bbox--source--__codelineno-0-210"></a><span class="w">    </span><span class="sd">"""Extract all cells covering a geographic bounding box.</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-211" name="grid_doctor.select_bbox--source--__codelineno-0-211"></a>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-212" name="grid_doctor.select_bbox--source--__codelineno-0-212"></a><span class="sd">    The box is rasterised at the coarse level ``level - query_delta``;</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-213" name="grid_doctor.select_bbox--source--__codelineno-0-213"></a><span class="sd">    every coarse parent expands to one contiguous fine-level range of</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-214" name="grid_doctor.select_bbox--source--__codelineno-0-214"></a><span class="sd">    ``4**query_delta`` cells.  The result therefore *covers* the box</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-215" name="grid_doctor.select_bbox--source--__codelineno-0-215"></a><span class="sd">    (cells straddling the edge are included) with read granularity set</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-216" name="grid_doctor.select_bbox--source--__codelineno-0-216"></a><span class="sd">    by *query_delta*; align it with the store's chunk exponent for</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-217" name="grid_doctor.select_bbox--source--__codelineno-0-217"></a><span class="sd">    reads with zero waste.</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-218" name="grid_doctor.select_bbox--source--__codelineno-0-218"></a>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-219" name="grid_doctor.select_bbox--source--__codelineno-0-219"></a><span class="sd">    Parameters</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-220" name="grid_doctor.select_bbox--source--__codelineno-0-220"></a><span class="sd">    ----------</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-221" name="grid_doctor.select_bbox--source--__codelineno-0-221"></a><span class="sd">    ds:</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-222" name="grid_doctor.select_bbox--source--__codelineno-0-222"></a><span class="sd">        HEALPix dataset (see [`select_cells`][grid_doctor.select_cells]).</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-223" name="grid_doctor.select_bbox--source--__codelineno-0-223"></a><span class="sd">    lon:</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-224" name="grid_doctor.select_bbox--source--__codelineno-0-224"></a><span class="sd">        ``(west, east)`` longitude bounds in degrees.</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-225" name="grid_doctor.select_bbox--source--__codelineno-0-225"></a><span class="sd">    lat:</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-226" name="grid_doctor.select_bbox--source--__codelineno-0-226"></a><span class="sd">        ``(south, north)`` latitude bounds in degrees.</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-227" name="grid_doctor.select_bbox--source--__codelineno-0-227"></a><span class="sd">    level:</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-228" name="grid_doctor.select_bbox--source--__codelineno-0-228"></a><span class="sd">        HEALPix level override.</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-229" name="grid_doctor.select_bbox--source--__codelineno-0-229"></a><span class="sd">    query_delta:</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-230" name="grid_doctor.select_bbox--source--__codelineno-0-230"></a><span class="sd">        Level offset for the coverage query.  Larger values mean fewer,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-231" name="grid_doctor.select_bbox--source--__codelineno-0-231"></a><span class="sd">        larger contiguous reads; smaller values follow the box outline</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-232" name="grid_doctor.select_bbox--source--__codelineno-0-232"></a><span class="sd">        more tightly.</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-233" name="grid_doctor.select_bbox--source--__codelineno-0-233"></a><span class="sd">    load:</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-234" name="grid_doctor.select_bbox--source--__codelineno-0-234"></a><span class="sd">        Load the selection into memory (default).</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-235" name="grid_doctor.select_bbox--source--__codelineno-0-235"></a>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-236" name="grid_doctor.select_bbox--source--__codelineno-0-236"></a><span class="sd">    Returns</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-237" name="grid_doctor.select_bbox--source--__codelineno-0-237"></a><span class="sd">    -------</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-238" name="grid_doctor.select_bbox--source--__codelineno-0-238"></a><span class="sd">    xarray.Dataset</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-239" name="grid_doctor.select_bbox--source--__codelineno-0-239"></a><span class="sd">        Compact subset covering the box.</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-240" name="grid_doctor.select_bbox--source--__codelineno-0-240"></a>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-241" name="grid_doctor.select_bbox--source--__codelineno-0-241"></a><span class="sd">    Examples</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-242" name="grid_doctor.select_bbox--source--__codelineno-0-242"></a><span class="sd">    --------</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-243" name="grid_doctor.select_bbox--source--__codelineno-0-243"></a><span class="sd">    ```python</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-244" name="grid_doctor.select_bbox--source--__codelineno-0-244"></a><span class="sd">    level = xr.open_zarr("s3://bucket/t2m/level_9.zarr", chunks=None)</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-245" name="grid_doctor.select_bbox--source--__codelineno-0-245"></a><span class="sd">    alps = gd.select_bbox(level, lon=(5, 17), lat=(43, 49))</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-246" name="grid_doctor.select_bbox--source--__codelineno-0-246"></a><span class="sd">    alps["t2m"].mean("cell")                            # equal-area cells: a plain mean</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-247" name="grid_doctor.select_bbox--source--__codelineno-0-247"></a>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-248" name="grid_doctor.select_bbox--source--__codelineno-0-248"></a><span class="sd">    lazy = gd.select_bbox(level, lon=(-10, 30), lat=(35, 70), load=False)</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-249" name="grid_doctor.select_bbox--source--__codelineno-0-249"></a><span class="sd">    ```</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-250" name="grid_doctor.select_bbox--source--__codelineno-0-250"></a><span class="sd">    """</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-251" name="grid_doctor.select_bbox--source--__codelineno-0-251"></a>    <span class="n">resolved_level</span> <span class="o">=</span> <span class="n">_dataset_level</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-252" name="grid_doctor.select_bbox--source--__codelineno-0-252"></a>    <span class="n">query_level</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">resolved_level</span> <span class="o">-</span> <span class="n">query_delta</span><span class="p">)</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-253" name="grid_doctor.select_bbox--source--__codelineno-0-253"></a>    <span class="n">query_grid</span> <span class="o">=</span> <span class="n">HealpixGrid</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">query_level</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="n">_dataset_ellipsoid</span><span class="p">(</span><span class="n">ds</span><span class="p">))</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-254" name="grid_doctor.select_bbox--source--__codelineno-0-254"></a>    <span class="n">module</span><span class="p">,</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="n">_require_healpix_geo_module</span><span class="p">(</span><span class="n">query_grid</span><span class="p">)</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-255" name="grid_doctor.select_bbox--source--__codelineno-0-255"></a>    <span class="n">coverage</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-256" name="grid_doctor.select_bbox--source--__codelineno-0-256"></a>        <span class="n">module</span><span class="o">.</span><span class="n">zone_coverage</span><span class="p">(</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-257" name="grid_doctor.select_bbox--source--__codelineno-0-257"></a>            <span class="p">(</span><span class="n">lon</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lat</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lon</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">lat</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-258" name="grid_doctor.select_bbox--source--__codelineno-0-258"></a>            <span class="n">query_level</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-259" name="grid_doctor.select_bbox--source--__codelineno-0-259"></a>            <span class="n">flat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-260" name="grid_doctor.select_bbox--source--__codelineno-0-260"></a>            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-261" name="grid_doctor.select_bbox--source--__codelineno-0-261"></a>        <span class="p">)</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-262" name="grid_doctor.select_bbox--source--__codelineno-0-262"></a>    <span class="p">)</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-263" name="grid_doctor.select_bbox--source--__codelineno-0-263"></a>    <span class="n">parents</span> <span class="o">=</span> <span class="n">coverage</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-264" name="grid_doctor.select_bbox--source--__codelineno-0-264"></a>    <span class="n">ranges</span> <span class="o">=</span> <span class="n">_parents_to_ranges</span><span class="p">(</span><span class="n">parents</span><span class="p">,</span> <span class="n">resolved_level</span> <span class="o">-</span> <span class="n">query_level</span><span class="p">)</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-265" name="grid_doctor.select_bbox--source--__codelineno-0-265"></a>    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-266" name="grid_doctor.select_bbox--source--__codelineno-0-266"></a>        <span class="s2">"Bounding box resolves to </span><span class="si">%d</span><span class="s2"> parent cells at level </span><span class="si">%d</span><span class="s2"> (</span><span class="si">%d</span><span class="s2"> contiguous ranges at level </span><span class="si">%d</span><span class="s2">)."</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-267" name="grid_doctor.select_bbox--source--__codelineno-0-267"></a>        <span class="n">parents</span><span class="o">.</span><span class="n">size</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-268" name="grid_doctor.select_bbox--source--__codelineno-0-268"></a>        <span class="n">query_level</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-269" name="grid_doctor.select_bbox--source--__codelineno-0-269"></a>        <span class="nb">len</span><span class="p">(</span><span class="n">ranges</span><span class="p">),</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-270" name="grid_doctor.select_bbox--source--__codelineno-0-270"></a>        <span class="n">resolved_level</span><span class="p">,</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-271" name="grid_doctor.select_bbox--source--__codelineno-0-271"></a>    <span class="p">)</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-272" name="grid_doctor.select_bbox--source--__codelineno-0-272"></a>    <span class="n">cells</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">])</span>
+<a id="grid_doctor.select_bbox--source--__codelineno-0-273" name="grid_doctor.select_bbox--source--__codelineno-0-273"></a>    <span class="k">return</span> <span class="n">select_cells</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">resolved_level</span><span class="p">,</span> <span class="n">load</span><span class="o">=</span><span class="n">load</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1838,28 +2005,15 @@ more tightly.</p>
     </table>
 
 
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="grid_doctor.select_cone--__codelineno-0-1" name="grid_doctor.select_cone--__codelineno-0-1" href="#grid_doctor.select_cone--__codelineno-0-1"></a><span class="n">berlin</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">select_cone</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="n">lon</span><span class="o">=</span><span class="mf">13.41</span><span class="p">,</span> <span class="n">lat</span><span class="o">=</span><span class="mf">52.52</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>   <span class="c1"># degrees</span>
+<a id="grid_doctor.select_cone--__codelineno-0-2" name="grid_doctor.select_cone--__codelineno-0-2" href="#grid_doctor.select_cone--__codelineno-0-2"></a><span class="n">station</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">select_cone</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="n">lon</span><span class="o">=</span><span class="mf">13.41</span><span class="p">,</span> <span class="n">lat</span><span class="o">=</span><span class="mf">52.52</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+</code></pre></div>
+
+
             <details class="mkdocstrings-source">
               <summary>Source code in <code>grid_doctor/select.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-257">257</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-258">258</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-259">259</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-260">260</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-261">261</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-262">262</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-263">263</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-264">264</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-265">265</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-266">266</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-267">267</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-268">268</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-269">269</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-270">270</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-271">271</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-272">272</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-273">273</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-274">274</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-275">275</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-276">276</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-276">276</a></span>
 <span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-277">277</a></span>
 <span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-278">278</a></span>
 <span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-279">279</a></span>
@@ -1880,47 +2034,80 @@ more tightly.</p>
 <span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-294">294</a></span>
 <span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-295">295</a></span>
 <span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-296">296</a></span>
-<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-297">297</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.select_cone--source--__codelineno-0-257" name="grid_doctor.select_cone--source--__codelineno-0-257"></a><span class="k">def</span><span class="w"> </span><span class="nf">select_cone</span><span class="p">(</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-258" name="grid_doctor.select_cone--source--__codelineno-0-258"></a>    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-259" name="grid_doctor.select_cone--source--__codelineno-0-259"></a>    <span class="o">*</span><span class="p">,</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-260" name="grid_doctor.select_cone--source--__codelineno-0-260"></a>    <span class="n">lon</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-261" name="grid_doctor.select_cone--source--__codelineno-0-261"></a>    <span class="n">lat</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-262" name="grid_doctor.select_cone--source--__codelineno-0-262"></a>    <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-263" name="grid_doctor.select_cone--source--__codelineno-0-263"></a>    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-264" name="grid_doctor.select_cone--source--__codelineno-0-264"></a>    <span class="n">query_delta</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_DEFAULT_QUERY_DELTA</span><span class="p">,</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-265" name="grid_doctor.select_cone--source--__codelineno-0-265"></a>    <span class="n">load</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-266" name="grid_doctor.select_cone--source--__codelineno-0-266"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-267" name="grid_doctor.select_cone--source--__codelineno-0-267"></a><span class="w">    </span><span class="sd">"""Extract all cells within *radius* degrees of a centre point.</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-268" name="grid_doctor.select_cone--source--__codelineno-0-268"></a>
-<a id="grid_doctor.select_cone--source--__codelineno-0-269" name="grid_doctor.select_cone--source--__codelineno-0-269"></a><span class="sd">    Parameters</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-270" name="grid_doctor.select_cone--source--__codelineno-0-270"></a><span class="sd">    ----------</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-271" name="grid_doctor.select_cone--source--__codelineno-0-271"></a><span class="sd">    ds:</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-272" name="grid_doctor.select_cone--source--__codelineno-0-272"></a><span class="sd">        HEALPix dataset (see [`select_cells`][grid_doctor.select_cells]).</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-273" name="grid_doctor.select_cone--source--__codelineno-0-273"></a><span class="sd">    lon, lat:</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-274" name="grid_doctor.select_cone--source--__codelineno-0-274"></a><span class="sd">        Centre coordinates in degrees.</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-275" name="grid_doctor.select_cone--source--__codelineno-0-275"></a><span class="sd">    radius:</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-276" name="grid_doctor.select_cone--source--__codelineno-0-276"></a><span class="sd">        Angular radius in degrees.</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-277" name="grid_doctor.select_cone--source--__codelineno-0-277"></a><span class="sd">    level:</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-278" name="grid_doctor.select_cone--source--__codelineno-0-278"></a><span class="sd">        HEALPix level override.</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-279" name="grid_doctor.select_cone--source--__codelineno-0-279"></a><span class="sd">    query_delta:</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-280" name="grid_doctor.select_cone--source--__codelineno-0-280"></a><span class="sd">        Level offset for the coverage query.</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-281" name="grid_doctor.select_cone--source--__codelineno-0-281"></a><span class="sd">    load:</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-282" name="grid_doctor.select_cone--source--__codelineno-0-282"></a><span class="sd">        Load the selection into memory (default).</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-283" name="grid_doctor.select_cone--source--__codelineno-0-283"></a>
-<a id="grid_doctor.select_cone--source--__codelineno-0-284" name="grid_doctor.select_cone--source--__codelineno-0-284"></a><span class="sd">    Returns</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-285" name="grid_doctor.select_cone--source--__codelineno-0-285"></a><span class="sd">    -------</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-286" name="grid_doctor.select_cone--source--__codelineno-0-286"></a><span class="sd">    xarray.Dataset</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-287" name="grid_doctor.select_cone--source--__codelineno-0-287"></a><span class="sd">        Compact subset covering the cone.</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-288" name="grid_doctor.select_cone--source--__codelineno-0-288"></a><span class="sd">    """</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-289" name="grid_doctor.select_cone--source--__codelineno-0-289"></a>    <span class="n">resolved_level</span> <span class="o">=</span> <span class="n">_dataset_level</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-290" name="grid_doctor.select_cone--source--__codelineno-0-290"></a>    <span class="n">query_level</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">resolved_level</span> <span class="o">-</span> <span class="n">query_delta</span><span class="p">)</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-291" name="grid_doctor.select_cone--source--__codelineno-0-291"></a>    <span class="n">query_grid</span> <span class="o">=</span> <span class="n">HealpixGrid</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">query_level</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="n">_dataset_ellipsoid</span><span class="p">(</span><span class="n">ds</span><span class="p">))</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-292" name="grid_doctor.select_cone--source--__codelineno-0-292"></a>    <span class="n">module</span><span class="p">,</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="n">_require_healpix_geo_module</span><span class="p">(</span><span class="n">query_grid</span><span class="p">)</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-293" name="grid_doctor.select_cone--source--__codelineno-0-293"></a>    <span class="n">coverage</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">module</span><span class="o">.</span><span class="n">cone_coverage</span><span class="p">((</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">),</span> <span class="n">radius</span><span class="p">,</span> <span class="n">query_level</span><span class="p">,</span> <span class="n">flat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-294" name="grid_doctor.select_cone--source--__codelineno-0-294"></a>    <span class="n">parents</span> <span class="o">=</span> <span class="n">coverage</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-295" name="grid_doctor.select_cone--source--__codelineno-0-295"></a>    <span class="n">ranges</span> <span class="o">=</span> <span class="n">_parents_to_ranges</span><span class="p">(</span><span class="n">parents</span><span class="p">,</span> <span class="n">resolved_level</span> <span class="o">-</span> <span class="n">query_level</span><span class="p">)</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-296" name="grid_doctor.select_cone--source--__codelineno-0-296"></a>    <span class="n">cells</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">])</span>
-<a id="grid_doctor.select_cone--source--__codelineno-0-297" name="grid_doctor.select_cone--source--__codelineno-0-297"></a>    <span class="k">return</span> <span class="n">select_cells</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">resolved_level</span><span class="p">,</span> <span class="n">load</span><span class="o">=</span><span class="n">load</span><span class="p">)</span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-297">297</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-298">298</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-299">299</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-300">300</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-301">301</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-302">302</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-303">303</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-304">304</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-305">305</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-306">306</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-307">307</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-308">308</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-309">309</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-310">310</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-311">311</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-312">312</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-313">313</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-314">314</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-315">315</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-316">316</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-317">317</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-318">318</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-319">319</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-320">320</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-321">321</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-322">322</a></span>
+<span class="normal"><a href="#grid_doctor.select_cone--source--__codelineno-0-323">323</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.select_cone--source--__codelineno-0-276" name="grid_doctor.select_cone--source--__codelineno-0-276"></a><span class="k">def</span><span class="w"> </span><span class="nf">select_cone</span><span class="p">(</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-277" name="grid_doctor.select_cone--source--__codelineno-0-277"></a>    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-278" name="grid_doctor.select_cone--source--__codelineno-0-278"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-279" name="grid_doctor.select_cone--source--__codelineno-0-279"></a>    <span class="n">lon</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-280" name="grid_doctor.select_cone--source--__codelineno-0-280"></a>    <span class="n">lat</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-281" name="grid_doctor.select_cone--source--__codelineno-0-281"></a>    <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-282" name="grid_doctor.select_cone--source--__codelineno-0-282"></a>    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-283" name="grid_doctor.select_cone--source--__codelineno-0-283"></a>    <span class="n">query_delta</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_DEFAULT_QUERY_DELTA</span><span class="p">,</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-284" name="grid_doctor.select_cone--source--__codelineno-0-284"></a>    <span class="n">load</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-285" name="grid_doctor.select_cone--source--__codelineno-0-285"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-286" name="grid_doctor.select_cone--source--__codelineno-0-286"></a><span class="w">    </span><span class="sd">"""Extract all cells within *radius* degrees of a centre point.</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-287" name="grid_doctor.select_cone--source--__codelineno-0-287"></a>
+<a id="grid_doctor.select_cone--source--__codelineno-0-288" name="grid_doctor.select_cone--source--__codelineno-0-288"></a><span class="sd">    Parameters</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-289" name="grid_doctor.select_cone--source--__codelineno-0-289"></a><span class="sd">    ----------</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-290" name="grid_doctor.select_cone--source--__codelineno-0-290"></a><span class="sd">    ds:</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-291" name="grid_doctor.select_cone--source--__codelineno-0-291"></a><span class="sd">        HEALPix dataset (see [`select_cells`][grid_doctor.select_cells]).</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-292" name="grid_doctor.select_cone--source--__codelineno-0-292"></a><span class="sd">    lon, lat:</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-293" name="grid_doctor.select_cone--source--__codelineno-0-293"></a><span class="sd">        Centre coordinates in degrees.</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-294" name="grid_doctor.select_cone--source--__codelineno-0-294"></a><span class="sd">    radius:</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-295" name="grid_doctor.select_cone--source--__codelineno-0-295"></a><span class="sd">        Angular radius in degrees.</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-296" name="grid_doctor.select_cone--source--__codelineno-0-296"></a><span class="sd">    level:</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-297" name="grid_doctor.select_cone--source--__codelineno-0-297"></a><span class="sd">        HEALPix level override.</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-298" name="grid_doctor.select_cone--source--__codelineno-0-298"></a><span class="sd">    query_delta:</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-299" name="grid_doctor.select_cone--source--__codelineno-0-299"></a><span class="sd">        Level offset for the coverage query.</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-300" name="grid_doctor.select_cone--source--__codelineno-0-300"></a><span class="sd">    load:</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-301" name="grid_doctor.select_cone--source--__codelineno-0-301"></a><span class="sd">        Load the selection into memory (default).</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-302" name="grid_doctor.select_cone--source--__codelineno-0-302"></a>
+<a id="grid_doctor.select_cone--source--__codelineno-0-303" name="grid_doctor.select_cone--source--__codelineno-0-303"></a><span class="sd">    Returns</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-304" name="grid_doctor.select_cone--source--__codelineno-0-304"></a><span class="sd">    -------</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-305" name="grid_doctor.select_cone--source--__codelineno-0-305"></a><span class="sd">    xarray.Dataset</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-306" name="grid_doctor.select_cone--source--__codelineno-0-306"></a><span class="sd">        Compact subset covering the cone.</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-307" name="grid_doctor.select_cone--source--__codelineno-0-307"></a>
+<a id="grid_doctor.select_cone--source--__codelineno-0-308" name="grid_doctor.select_cone--source--__codelineno-0-308"></a><span class="sd">    Examples</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-309" name="grid_doctor.select_cone--source--__codelineno-0-309"></a><span class="sd">    --------</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-310" name="grid_doctor.select_cone--source--__codelineno-0-310"></a><span class="sd">    ```python</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-311" name="grid_doctor.select_cone--source--__codelineno-0-311"></a><span class="sd">    berlin = gd.select_cone(level, lon=13.41, lat=52.52, radius=0.5)   # degrees</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-312" name="grid_doctor.select_cone--source--__codelineno-0-312"></a><span class="sd">    station = gd.select_cone(level, lon=13.41, lat=52.52, radius=0.05)</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-313" name="grid_doctor.select_cone--source--__codelineno-0-313"></a><span class="sd">    ```</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-314" name="grid_doctor.select_cone--source--__codelineno-0-314"></a><span class="sd">    """</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-315" name="grid_doctor.select_cone--source--__codelineno-0-315"></a>    <span class="n">resolved_level</span> <span class="o">=</span> <span class="n">_dataset_level</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-316" name="grid_doctor.select_cone--source--__codelineno-0-316"></a>    <span class="n">query_level</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">resolved_level</span> <span class="o">-</span> <span class="n">query_delta</span><span class="p">)</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-317" name="grid_doctor.select_cone--source--__codelineno-0-317"></a>    <span class="n">query_grid</span> <span class="o">=</span> <span class="n">HealpixGrid</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">query_level</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="n">_dataset_ellipsoid</span><span class="p">(</span><span class="n">ds</span><span class="p">))</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-318" name="grid_doctor.select_cone--source--__codelineno-0-318"></a>    <span class="n">module</span><span class="p">,</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="n">_require_healpix_geo_module</span><span class="p">(</span><span class="n">query_grid</span><span class="p">)</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-319" name="grid_doctor.select_cone--source--__codelineno-0-319"></a>    <span class="n">coverage</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">module</span><span class="o">.</span><span class="n">cone_coverage</span><span class="p">((</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">),</span> <span class="n">radius</span><span class="p">,</span> <span class="n">query_level</span><span class="p">,</span> <span class="n">flat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-320" name="grid_doctor.select_cone--source--__codelineno-0-320"></a>    <span class="n">parents</span> <span class="o">=</span> <span class="n">coverage</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-321" name="grid_doctor.select_cone--source--__codelineno-0-321"></a>    <span class="n">ranges</span> <span class="o">=</span> <span class="n">_parents_to_ranges</span><span class="p">(</span><span class="n">parents</span><span class="p">,</span> <span class="n">resolved_level</span> <span class="o">-</span> <span class="n">query_level</span><span class="p">)</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-322" name="grid_doctor.select_cone--source--__codelineno-0-322"></a>    <span class="n">cells</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">])</span>
+<a id="grid_doctor.select_cone--source--__codelineno-0-323" name="grid_doctor.select_cone--source--__codelineno-0-323"></a>    <span class="k">return</span> <span class="n">select_cells</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">resolved_level</span><span class="p">,</span> <span class="n">load</span><span class="o">=</span><span class="n">load</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2058,6 +2245,14 @@ subset is marked sparse.</p>
     </table>
 
 
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="grid_doctor.select_cells--__codelineno-0-1" name="grid_doctor.select_cells--__codelineno-0-1" href="#grid_doctor.select_cells--__codelineno-0-1"></a><span class="n">three</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">select_cells</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="p">[</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">1001</span><span class="p">,</span> <span class="mi">1002</span><span class="p">])</span>
+<a id="grid_doctor.select_cells--__codelineno-0-2" name="grid_doctor.select_cells--__codelineno-0-2" href="#grid_doctor.select_cells--__codelineno-0-2"></a>
+<a id="grid_doctor.select_cells--__codelineno-0-3" name="grid_doctor.select_cells--__codelineno-0-3" href="#grid_doctor.select_cells--__codelineno-0-3"></a><span class="n">alps</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">select_bbox</span><span class="p">(</span><span class="n">t2m</span><span class="p">,</span> <span class="n">lon</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">17</span><span class="p">),</span> <span class="n">lat</span><span class="o">=</span><span class="p">(</span><span class="mi">43</span><span class="p">,</span> <span class="mi">49</span><span class="p">))</span>
+<a id="grid_doctor.select_cells--__codelineno-0-4" name="grid_doctor.select_cells--__codelineno-0-4" href="#grid_doctor.select_cells--__codelineno-0-4"></a><span class="n">alps_precip</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">select_cells</span><span class="p">(</span><span class="n">precip</span><span class="p">,</span> <span class="n">alps</span><span class="o">.</span><span class="n">cell</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>   <span class="c1"># the same cells</span>
+</code></pre></div>
+
+
             <details class="mkdocstrings-source">
               <summary>Source code in <code>grid_doctor/select.py</code></summary>
               <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-122">122</a></span>
@@ -2127,7 +2322,16 @@ subset is marked sparse.</p>
 <span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-186">186</a></span>
 <span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-187">187</a></span>
 <span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-188">188</a></span>
-<span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-189">189</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.select_cells--source--__codelineno-0-122" name="grid_doctor.select_cells--source--__codelineno-0-122"></a><span class="k">def</span><span class="w"> </span><span class="nf">select_cells</span><span class="p">(</span>
+<span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-189">189</a></span>
+<span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-190">190</a></span>
+<span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-191">191</a></span>
+<span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-192">192</a></span>
+<span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-193">193</a></span>
+<span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-194">194</a></span>
+<span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-195">195</a></span>
+<span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-196">196</a></span>
+<span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-197">197</a></span>
+<span class="normal"><a href="#grid_doctor.select_cells--source--__codelineno-0-198">198</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.select_cells--source--__codelineno-0-122" name="grid_doctor.select_cells--source--__codelineno-0-122"></a><span class="k">def</span><span class="w"> </span><span class="nf">select_cells</span><span class="p">(</span>
 <a id="grid_doctor.select_cells--source--__codelineno-0-123" name="grid_doctor.select_cells--source--__codelineno-0-123"></a>    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
 <a id="grid_doctor.select_cells--source--__codelineno-0-124" name="grid_doctor.select_cells--source--__codelineno-0-124"></a>    <span class="n">cells</span><span class="p">:</span> <span class="n">Int64Array</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
 <a id="grid_doctor.select_cells--source--__codelineno-0-125" name="grid_doctor.select_cells--source--__codelineno-0-125"></a>    <span class="o">*</span><span class="p">,</span>
@@ -2163,38 +2367,47 @@ subset is marked sparse.</p>
 <a id="grid_doctor.select_cells--source--__codelineno-0-155" name="grid_doctor.select_cells--source--__codelineno-0-155"></a><span class="sd">        Compact subset: ``cell`` coordinate holds the requested IDs,</span>
 <a id="grid_doctor.select_cells--source--__codelineno-0-156" name="grid_doctor.select_cells--source--__codelineno-0-156"></a><span class="sd">        cell-centre ``latitude``/``longitude`` are attached, and the</span>
 <a id="grid_doctor.select_cells--source--__codelineno-0-157" name="grid_doctor.select_cells--source--__codelineno-0-157"></a><span class="sd">        subset is marked sparse.</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-158" name="grid_doctor.select_cells--source--__codelineno-0-158"></a><span class="sd">    """</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-159" name="grid_doctor.select_cells--source--__codelineno-0-159"></a>    <span class="n">_require_nested</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-160" name="grid_doctor.select_cells--source--__codelineno-0-160"></a>    <span class="n">resolved_level</span> <span class="o">=</span> <span class="n">_dataset_level</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-161" name="grid_doctor.select_cells--source--__codelineno-0-161"></a>    <span class="n">wanted</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">))</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-162" name="grid_doctor.select_cells--source--__codelineno-0-162"></a>    <span class="k">if</span> <span class="n">wanted</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-163" name="grid_doctor.select_cells--source--__codelineno-0-163"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No cells requested."</span><span class="p">)</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-164" name="grid_doctor.select_cells--source--__codelineno-0-164"></a>    <span class="n">npix</span> <span class="o">=</span> <span class="mi">12</span> <span class="o">*</span> <span class="mi">4</span><span class="o">**</span><span class="n">resolved_level</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-165" name="grid_doctor.select_cells--source--__codelineno-0-165"></a>    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">wanted</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">int</span><span class="p">(</span><span class="n">wanted</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">&gt;=</span> <span class="n">npix</span><span class="p">:</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-166" name="grid_doctor.select_cells--source--__codelineno-0-166"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cell IDs must be within [0, </span><span class="si">{</span><span class="n">npix</span><span class="si">}</span><span class="s2">) for level </span><span class="si">{</span><span class="n">resolved_level</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-167" name="grid_doctor.select_cells--source--__codelineno-0-167"></a>
-<a id="grid_doctor.select_cells--source--__codelineno-0-168" name="grid_doctor.select_cells--source--__codelineno-0-168"></a>    <span class="k">if</span> <span class="s2">"cell"</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">:</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-169" name="grid_doctor.select_cells--source--__codelineno-0-169"></a>        <span class="c1"># Compact dataset (or legacy dense store with coordinates):</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-170" name="grid_doctor.select_cells--source--__codelineno-0-170"></a>        <span class="c1"># positions are found through the coordinate values.</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-171" name="grid_doctor.select_cells--source--__codelineno-0-171"></a>        <span class="n">coord</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"cell"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-172" name="grid_doctor.select_cells--source--__codelineno-0-172"></a>        <span class="n">pos</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">coord</span><span class="p">,</span> <span class="n">wanted</span><span class="p">)</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-173" name="grid_doctor.select_cells--source--__codelineno-0-173"></a>        <span class="n">pos</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">pos</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">coord</span><span class="o">.</span><span class="n">size</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-174" name="grid_doctor.select_cells--source--__codelineno-0-174"></a>        <span class="n">present</span> <span class="o">=</span> <span class="n">coord</span><span class="p">[</span><span class="n">pos</span><span class="p">]</span> <span class="o">==</span> <span class="n">wanted</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-175" name="grid_doctor.select_cells--source--__codelineno-0-175"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">present</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-176" name="grid_doctor.select_cells--source--__codelineno-0-176"></a>            <span class="n">missing</span> <span class="o">=</span> <span class="n">wanted</span><span class="p">[</span><span class="o">~</span><span class="n">present</span><span class="p">]</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-177" name="grid_doctor.select_cells--source--__codelineno-0-177"></a>            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-178" name="grid_doctor.select_cells--source--__codelineno-0-178"></a>                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">missing</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> requested cells are not present in the dataset (first missing: </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">missing</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2">)."</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-179" name="grid_doctor.select_cells--source--__codelineno-0-179"></a>            <span class="p">)</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-180" name="grid_doctor.select_cells--source--__codelineno-0-180"></a>        <span class="n">pieces</span> <span class="o">=</span> <span class="p">[</span><span class="n">ds</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">cell</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">_contiguous_runs</span><span class="p">(</span><span class="n">pos</span><span class="p">)]</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-181" name="grid_doctor.select_cells--source--__codelineno-0-181"></a>    <span class="k">else</span><span class="p">:</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-182" name="grid_doctor.select_cells--source--__codelineno-0-182"></a>        <span class="c1"># Dense store without materialised coordinates: positional</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-183" name="grid_doctor.select_cells--source--__codelineno-0-183"></a>        <span class="c1"># index *is* the cell ID.</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-184" name="grid_doctor.select_cells--source--__codelineno-0-184"></a>        <span class="n">pieces</span> <span class="o">=</span> <span class="p">[</span><span class="n">ds</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">cell</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">_contiguous_runs</span><span class="p">(</span><span class="n">wanted</span><span class="p">)]</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-185" name="grid_doctor.select_cells--source--__codelineno-0-185"></a>
-<a id="grid_doctor.select_cells--source--__codelineno-0-186" name="grid_doctor.select_cells--source--__codelineno-0-186"></a>    <span class="n">subset</span> <span class="o">=</span> <span class="n">pieces</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">pieces</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">xr</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">pieces</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">,</span> <span class="n">data_vars</span><span class="o">=</span><span class="s2">"minimal"</span><span class="p">,</span> <span class="n">coords</span><span class="o">=</span><span class="s2">"minimal"</span><span class="p">)</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-187" name="grid_doctor.select_cells--source--__codelineno-0-187"></a>    <span class="k">if</span> <span class="n">load</span><span class="p">:</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-188" name="grid_doctor.select_cells--source--__codelineno-0-188"></a>        <span class="n">subset</span> <span class="o">=</span> <span class="n">subset</span><span class="o">.</span><span class="n">load</span><span class="p">()</span>
-<a id="grid_doctor.select_cells--source--__codelineno-0-189" name="grid_doctor.select_cells--source--__codelineno-0-189"></a>    <span class="k">return</span> <span class="n">attach_cell_coords</span><span class="p">(</span><span class="n">subset</span><span class="p">,</span> <span class="n">wanted</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">resolved_level</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">)</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-158" name="grid_doctor.select_cells--source--__codelineno-0-158"></a>
+<a id="grid_doctor.select_cells--source--__codelineno-0-159" name="grid_doctor.select_cells--source--__codelineno-0-159"></a><span class="sd">    Examples</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-160" name="grid_doctor.select_cells--source--__codelineno-0-160"></a><span class="sd">    --------</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-161" name="grid_doctor.select_cells--source--__codelineno-0-161"></a><span class="sd">    ```python</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-162" name="grid_doctor.select_cells--source--__codelineno-0-162"></a><span class="sd">    three = gd.select_cells(level, [1000, 1001, 1002])</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-163" name="grid_doctor.select_cells--source--__codelineno-0-163"></a>
+<a id="grid_doctor.select_cells--source--__codelineno-0-164" name="grid_doctor.select_cells--source--__codelineno-0-164"></a><span class="sd">    alps = gd.select_bbox(t2m, lon=(5, 17), lat=(43, 49))</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-165" name="grid_doctor.select_cells--source--__codelineno-0-165"></a><span class="sd">    alps_precip = gd.select_cells(precip, alps.cell.values)   # the same cells</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-166" name="grid_doctor.select_cells--source--__codelineno-0-166"></a><span class="sd">    ```</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-167" name="grid_doctor.select_cells--source--__codelineno-0-167"></a><span class="sd">    """</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-168" name="grid_doctor.select_cells--source--__codelineno-0-168"></a>    <span class="n">_require_nested</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-169" name="grid_doctor.select_cells--source--__codelineno-0-169"></a>    <span class="n">resolved_level</span> <span class="o">=</span> <span class="n">_dataset_level</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-170" name="grid_doctor.select_cells--source--__codelineno-0-170"></a>    <span class="n">wanted</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">))</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-171" name="grid_doctor.select_cells--source--__codelineno-0-171"></a>    <span class="k">if</span> <span class="n">wanted</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-172" name="grid_doctor.select_cells--source--__codelineno-0-172"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No cells requested."</span><span class="p">)</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-173" name="grid_doctor.select_cells--source--__codelineno-0-173"></a>    <span class="n">npix</span> <span class="o">=</span> <span class="mi">12</span> <span class="o">*</span> <span class="mi">4</span><span class="o">**</span><span class="n">resolved_level</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-174" name="grid_doctor.select_cells--source--__codelineno-0-174"></a>    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">wanted</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">int</span><span class="p">(</span><span class="n">wanted</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">&gt;=</span> <span class="n">npix</span><span class="p">:</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-175" name="grid_doctor.select_cells--source--__codelineno-0-175"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cell IDs must be within [0, </span><span class="si">{</span><span class="n">npix</span><span class="si">}</span><span class="s2">) for level </span><span class="si">{</span><span class="n">resolved_level</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-176" name="grid_doctor.select_cells--source--__codelineno-0-176"></a>
+<a id="grid_doctor.select_cells--source--__codelineno-0-177" name="grid_doctor.select_cells--source--__codelineno-0-177"></a>    <span class="k">if</span> <span class="s2">"cell"</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">:</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-178" name="grid_doctor.select_cells--source--__codelineno-0-178"></a>        <span class="c1"># Compact dataset (or legacy dense store with coordinates):</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-179" name="grid_doctor.select_cells--source--__codelineno-0-179"></a>        <span class="c1"># positions are found through the coordinate values.</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-180" name="grid_doctor.select_cells--source--__codelineno-0-180"></a>        <span class="n">coord</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"cell"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-181" name="grid_doctor.select_cells--source--__codelineno-0-181"></a>        <span class="n">pos</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">coord</span><span class="p">,</span> <span class="n">wanted</span><span class="p">)</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-182" name="grid_doctor.select_cells--source--__codelineno-0-182"></a>        <span class="n">pos</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">pos</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">coord</span><span class="o">.</span><span class="n">size</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-183" name="grid_doctor.select_cells--source--__codelineno-0-183"></a>        <span class="n">present</span> <span class="o">=</span> <span class="n">coord</span><span class="p">[</span><span class="n">pos</span><span class="p">]</span> <span class="o">==</span> <span class="n">wanted</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-184" name="grid_doctor.select_cells--source--__codelineno-0-184"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">present</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-185" name="grid_doctor.select_cells--source--__codelineno-0-185"></a>            <span class="n">missing</span> <span class="o">=</span> <span class="n">wanted</span><span class="p">[</span><span class="o">~</span><span class="n">present</span><span class="p">]</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-186" name="grid_doctor.select_cells--source--__codelineno-0-186"></a>            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-187" name="grid_doctor.select_cells--source--__codelineno-0-187"></a>                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">missing</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> requested cells are not present in the dataset (first missing: </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">missing</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2">)."</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-188" name="grid_doctor.select_cells--source--__codelineno-0-188"></a>            <span class="p">)</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-189" name="grid_doctor.select_cells--source--__codelineno-0-189"></a>        <span class="n">pieces</span> <span class="o">=</span> <span class="p">[</span><span class="n">ds</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">cell</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">_contiguous_runs</span><span class="p">(</span><span class="n">pos</span><span class="p">)]</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-190" name="grid_doctor.select_cells--source--__codelineno-0-190"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-191" name="grid_doctor.select_cells--source--__codelineno-0-191"></a>        <span class="c1"># Dense store without materialised coordinates: positional</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-192" name="grid_doctor.select_cells--source--__codelineno-0-192"></a>        <span class="c1"># index *is* the cell ID.</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-193" name="grid_doctor.select_cells--source--__codelineno-0-193"></a>        <span class="n">pieces</span> <span class="o">=</span> <span class="p">[</span><span class="n">ds</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">cell</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">_contiguous_runs</span><span class="p">(</span><span class="n">wanted</span><span class="p">)]</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-194" name="grid_doctor.select_cells--source--__codelineno-0-194"></a>
+<a id="grid_doctor.select_cells--source--__codelineno-0-195" name="grid_doctor.select_cells--source--__codelineno-0-195"></a>    <span class="n">subset</span> <span class="o">=</span> <span class="n">pieces</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">pieces</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">xr</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">pieces</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">,</span> <span class="n">data_vars</span><span class="o">=</span><span class="s2">"minimal"</span><span class="p">,</span> <span class="n">coords</span><span class="o">=</span><span class="s2">"minimal"</span><span class="p">)</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-196" name="grid_doctor.select_cells--source--__codelineno-0-196"></a>    <span class="k">if</span> <span class="n">load</span><span class="p">:</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-197" name="grid_doctor.select_cells--source--__codelineno-0-197"></a>        <span class="n">subset</span> <span class="o">=</span> <span class="n">subset</span><span class="o">.</span><span class="n">load</span><span class="p">()</span>
+<a id="grid_doctor.select_cells--source--__codelineno-0-198" name="grid_doctor.select_cells--source--__codelineno-0-198"></a>    <span class="k">return</span> <span class="n">attach_cell_coords</span><span class="p">(</span><span class="n">subset</span><span class="p">,</span> <span class="n">wanted</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">resolved_level</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2328,35 +2541,17 @@ coordinates and grid-doctor metadata, marked sparse.</p>
     </table>
 
 
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="grid_doctor.attach_cell_coords--__codelineno-0-1" name="grid_doctor.attach_cell_coords--__codelineno-0-1" href="#grid_doctor.attach_cell_coords--__codelineno-0-1"></a><span class="n">cells</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">,</span> <span class="mi">2_000_000</span><span class="p">)</span>
+<a id="grid_doctor.attach_cell_coords--__codelineno-0-2" name="grid_doctor.attach_cell_coords--__codelineno-0-2" href="#grid_doctor.attach_cell_coords--__codelineno-0-2"></a><span class="n">part</span> <span class="o">=</span> <span class="n">level16</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">cell</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">,</span> <span class="mi">2_000_000</span><span class="p">))</span>
+<a id="grid_doctor.attach_cell_coords--__codelineno-0-3" name="grid_doctor.attach_cell_coords--__codelineno-0-3" href="#grid_doctor.attach_cell_coords--__codelineno-0-3"></a><span class="n">part</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">attach_cell_coords</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<a id="grid_doctor.attach_cell_coords--__codelineno-0-4" name="grid_doctor.attach_cell_coords--__codelineno-0-4" href="#grid_doctor.attach_cell_coords--__codelineno-0-4"></a><span class="n">part</span><span class="o">.</span><span class="n">latitude</span><span class="p">,</span> <span class="n">part</span><span class="o">.</span><span class="n">longitude</span>
+</code></pre></div>
+
+
             <details class="mkdocstrings-source">
               <summary>Source code in <code>grid_doctor/select.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-305">305</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-306">306</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-307">307</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-308">308</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-309">309</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-310">310</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-311">311</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-312">312</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-313">313</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-314">314</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-315">315</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-316">316</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-317">317</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-318">318</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-319">319</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-320">320</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-321">321</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-322">322</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-323">323</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-324">324</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-325">325</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-326">326</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-327">327</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-328">328</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-329">329</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-330">330</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-331">331</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-331">331</a></span>
 <span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-332">332</a></span>
 <span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-333">333</a></span>
 <span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-334">334</a></span>
@@ -2392,69 +2587,113 @@ coordinates and grid-doctor metadata, marked sparse.</p>
 <span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-364">364</a></span>
 <span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-365">365</a></span>
 <span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-366">366</a></span>
-<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-367">367</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.attach_cell_coords--source--__codelineno-0-305" name="grid_doctor.attach_cell_coords--source--__codelineno-0-305"></a><span class="k">def</span><span class="w"> </span><span class="nf">attach_cell_coords</span><span class="p">(</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-306" name="grid_doctor.attach_cell_coords--source--__codelineno-0-306"></a>    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-307" name="grid_doctor.attach_cell_coords--source--__codelineno-0-307"></a>    <span class="n">cells</span><span class="p">:</span> <span class="n">Int64Array</span><span class="p">,</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-308" name="grid_doctor.attach_cell_coords--source--__codelineno-0-308"></a>    <span class="o">*</span><span class="p">,</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-309" name="grid_doctor.attach_cell_coords--source--__codelineno-0-309"></a>    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-310" name="grid_doctor.attach_cell_coords--source--__codelineno-0-310"></a>    <span class="n">attrs</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-311" name="grid_doctor.attach_cell_coords--source--__codelineno-0-311"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-312" name="grid_doctor.attach_cell_coords--source--__codelineno-0-312"></a><span class="w">    </span><span class="sd">"""Attach computed cell coordinates to a compact subset.</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-313" name="grid_doctor.attach_cell_coords--source--__codelineno-0-313"></a>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-314" name="grid_doctor.attach_cell_coords--source--__codelineno-0-314"></a><span class="sd">    HEALPix coordinates are a pure function of the cell index; stores</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-315" name="grid_doctor.attach_cell_coords--source--__codelineno-0-315"></a><span class="sd">    written with ``write_coords=False`` carry none, and this function</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-316" name="grid_doctor.attach_cell_coords--source--__codelineno-0-316"></a><span class="sd">    reconstructs them for exactly the cells at hand, using the ordering</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-317" name="grid_doctor.attach_cell_coords--source--__codelineno-0-317"></a><span class="sd">    and earth geometry recorded in *ds*. Without HEALPix metadata it uses</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-318" name="grid_doctor.attach_cell_coords--source--__codelineno-0-318"></a><span class="sd">    nested ordering and the configured ellipsoid.</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-319" name="grid_doctor.attach_cell_coords--source--__codelineno-0-319"></a>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-320" name="grid_doctor.attach_cell_coords--source--__codelineno-0-320"></a><span class="sd">    Parameters</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-321" name="grid_doctor.attach_cell_coords--source--__codelineno-0-321"></a><span class="sd">    ----------</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-322" name="grid_doctor.attach_cell_coords--source--__codelineno-0-322"></a><span class="sd">    ds:</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-323" name="grid_doctor.attach_cell_coords--source--__codelineno-0-323"></a><span class="sd">        Subset whose ``cell`` dimension corresponds to *cells*.</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-324" name="grid_doctor.attach_cell_coords--source--__codelineno-0-324"></a><span class="sd">    cells:</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-325" name="grid_doctor.attach_cell_coords--source--__codelineno-0-325"></a><span class="sd">        Global HEALPix cell IDs, one per position along ``cell``.</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-326" name="grid_doctor.attach_cell_coords--source--__codelineno-0-326"></a><span class="sd">    level:</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-327" name="grid_doctor.attach_cell_coords--source--__codelineno-0-327"></a><span class="sd">        HEALPix level of the IDs.</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-328" name="grid_doctor.attach_cell_coords--source--__codelineno-0-328"></a><span class="sd">    attrs:</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-329" name="grid_doctor.attach_cell_coords--source--__codelineno-0-329"></a><span class="sd">        Optional attribute mapping to merge (e.g. the source store's</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-330" name="grid_doctor.attach_cell_coords--source--__codelineno-0-330"></a><span class="sd">        attributes).</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-331" name="grid_doctor.attach_cell_coords--source--__codelineno-0-331"></a>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-332" name="grid_doctor.attach_cell_coords--source--__codelineno-0-332"></a><span class="sd">    Returns</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-333" name="grid_doctor.attach_cell_coords--source--__codelineno-0-333"></a><span class="sd">    -------</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-334" name="grid_doctor.attach_cell_coords--source--__codelineno-0-334"></a><span class="sd">    xarray.Dataset</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-335" name="grid_doctor.attach_cell_coords--source--__codelineno-0-335"></a><span class="sd">        Subset with ``cell``, ``latitude``, ``longitude``, and ``crs``</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-336" name="grid_doctor.attach_cell_coords--source--__codelineno-0-336"></a><span class="sd">        coordinates and grid-doctor metadata, marked sparse.</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-337" name="grid_doctor.attach_cell_coords--source--__codelineno-0-337"></a><span class="sd">    """</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-338" name="grid_doctor.attach_cell_coords--source--__codelineno-0-338"></a>    <span class="n">cells</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-339" name="grid_doctor.attach_cell_coords--source--__codelineno-0-339"></a>    <span class="k">if</span> <span class="n">ds</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cell"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">cells</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-340" name="grid_doctor.attach_cell_coords--source--__codelineno-0-340"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Dataset has </span><span class="si">{</span><span class="n">ds</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'cell'</span><span class="p">)</span><span class="si">}</span><span class="s2"> cells but </span><span class="si">{</span><span class="n">cells</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> IDs were provided."</span><span class="p">)</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-341" name="grid_doctor.attach_cell_coords--source--__codelineno-0-341"></a>    <span class="k">if</span> <span class="n">has_healpix_metadata</span><span class="p">(</span><span class="n">ds</span><span class="p">):</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-342" name="grid_doctor.attach_cell_coords--source--__codelineno-0-342"></a>        <span class="n">grid</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">HealpixMetadata</span><span class="o">.</span><span class="n">from_dataset</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span><span class="o">.</span><span class="n">grid</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">)</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-343" name="grid_doctor.attach_cell_coords--source--__codelineno-0-343"></a>    <span class="k">else</span><span class="p">:</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-344" name="grid_doctor.attach_cell_coords--source--__codelineno-0-344"></a>        <span class="n">grid</span> <span class="o">=</span> <span class="n">HealpixGrid</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="n">_ellipsoid_or_config</span><span class="p">(</span><span class="kc">None</span><span class="p">))</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-345" name="grid_doctor.attach_cell_coords--source--__codelineno-0-345"></a>    <span class="n">module</span><span class="p">,</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="n">_require_healpix_geo_module</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-346" name="grid_doctor.attach_cell_coords--source--__codelineno-0-346"></a>    <span class="n">lon_deg</span><span class="p">,</span> <span class="n">lat_deg</span> <span class="o">=</span> <span class="n">module</span><span class="o">.</span><span class="n">healpix_to_lonlat</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-347" name="grid_doctor.attach_cell_coords--source--__codelineno-0-347"></a>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-348" name="grid_doctor.attach_cell_coords--source--__codelineno-0-348"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-349" name="grid_doctor.attach_cell_coords--source--__codelineno-0-349"></a>        <span class="p">{</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-350" name="grid_doctor.attach_cell_coords--source--__codelineno-0-350"></a>            <span class="n">CELL_DIM</span><span class="p">:</span> <span class="n">cells</span><span class="p">,</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-351" name="grid_doctor.attach_cell_coords--source--__codelineno-0-351"></a>            <span class="n">LAT_VAR</span><span class="p">:</span> <span class="p">(</span><span class="n">CELL_DIM</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lat_deg</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)),</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-352" name="grid_doctor.attach_cell_coords--source--__codelineno-0-352"></a>            <span class="n">LON_VAR</span><span class="p">:</span> <span class="p">(</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-353" name="grid_doctor.attach_cell_coords--source--__codelineno-0-353"></a>                <span class="n">CELL_DIM</span><span class="p">,</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-354" name="grid_doctor.attach_cell_coords--source--__codelineno-0-354"></a>                <span class="n">_canonical_lon</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lon_deg</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)),</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-355" name="grid_doctor.attach_cell_coords--source--__codelineno-0-355"></a>            <span class="p">),</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-356" name="grid_doctor.attach_cell_coords--source--__codelineno-0-356"></a>        <span class="p">}</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-357" name="grid_doctor.attach_cell_coords--source--__codelineno-0-357"></a>    <span class="p">)</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-358" name="grid_doctor.attach_cell_coords--source--__codelineno-0-358"></a>    <span class="k">if</span> <span class="n">attrs</span><span class="p">:</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-359" name="grid_doctor.attach_cell_coords--source--__codelineno-0-359"></a>        <span class="n">merged</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-360" name="grid_doctor.attach_cell_coords--source--__codelineno-0-360"></a>        <span class="n">merged</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="p">)</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-361" name="grid_doctor.attach_cell_coords--source--__codelineno-0-361"></a>        <span class="n">result</span><span class="o">.</span><span class="n">attrs</span> <span class="o">=</span> <span class="n">merged</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-362" name="grid_doctor.attach_cell_coords--source--__codelineno-0-362"></a>    <span class="n">metadata</span> <span class="o">=</span> <span class="n">HealpixMetadata</span><span class="p">(</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-363" name="grid_doctor.attach_cell_coords--source--__codelineno-0-363"></a>        <span class="n">grid</span><span class="p">,</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-364" name="grid_doctor.attach_cell_coords--source--__codelineno-0-364"></a>        <span class="n">Provenance</span><span class="o">.</span><span class="n">from_attrs</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="p">),</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-365" name="grid_doctor.attach_cell_coords--source--__codelineno-0-365"></a>        <span class="n">sparse</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-366" name="grid_doctor.attach_cell_coords--source--__codelineno-0-366"></a>    <span class="p">)</span>
-<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-367" name="grid_doctor.attach_cell_coords--source--__codelineno-0-367"></a>    <span class="k">return</span> <span class="n">metadata</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-367">367</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-368">368</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-369">369</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-370">370</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-371">371</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-372">372</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-373">373</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-374">374</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-375">375</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-376">376</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-377">377</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-378">378</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-379">379</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-380">380</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-381">381</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-382">382</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-383">383</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-384">384</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-385">385</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-386">386</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-387">387</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-388">388</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-389">389</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-390">390</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-391">391</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-392">392</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-393">393</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-394">394</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-395">395</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-396">396</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-397">397</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-398">398</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-399">399</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-400">400</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-401">401</a></span>
+<span class="normal"><a href="#grid_doctor.attach_cell_coords--source--__codelineno-0-402">402</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.attach_cell_coords--source--__codelineno-0-331" name="grid_doctor.attach_cell_coords--source--__codelineno-0-331"></a><span class="k">def</span><span class="w"> </span><span class="nf">attach_cell_coords</span><span class="p">(</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-332" name="grid_doctor.attach_cell_coords--source--__codelineno-0-332"></a>    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-333" name="grid_doctor.attach_cell_coords--source--__codelineno-0-333"></a>    <span class="n">cells</span><span class="p">:</span> <span class="n">Int64Array</span><span class="p">,</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-334" name="grid_doctor.attach_cell_coords--source--__codelineno-0-334"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-335" name="grid_doctor.attach_cell_coords--source--__codelineno-0-335"></a>    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-336" name="grid_doctor.attach_cell_coords--source--__codelineno-0-336"></a>    <span class="n">attrs</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-337" name="grid_doctor.attach_cell_coords--source--__codelineno-0-337"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-338" name="grid_doctor.attach_cell_coords--source--__codelineno-0-338"></a><span class="w">    </span><span class="sd">"""Attach computed cell coordinates to a compact subset.</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-339" name="grid_doctor.attach_cell_coords--source--__codelineno-0-339"></a>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-340" name="grid_doctor.attach_cell_coords--source--__codelineno-0-340"></a><span class="sd">    HEALPix coordinates are a pure function of the cell index; stores</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-341" name="grid_doctor.attach_cell_coords--source--__codelineno-0-341"></a><span class="sd">    written with ``write_coords=False`` carry none, and this function</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-342" name="grid_doctor.attach_cell_coords--source--__codelineno-0-342"></a><span class="sd">    reconstructs them for exactly the cells at hand, using the ordering</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-343" name="grid_doctor.attach_cell_coords--source--__codelineno-0-343"></a><span class="sd">    and earth geometry recorded in *ds*. Without HEALPix metadata it uses</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-344" name="grid_doctor.attach_cell_coords--source--__codelineno-0-344"></a><span class="sd">    nested ordering and the configured ellipsoid.</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-345" name="grid_doctor.attach_cell_coords--source--__codelineno-0-345"></a>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-346" name="grid_doctor.attach_cell_coords--source--__codelineno-0-346"></a><span class="sd">    Parameters</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-347" name="grid_doctor.attach_cell_coords--source--__codelineno-0-347"></a><span class="sd">    ----------</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-348" name="grid_doctor.attach_cell_coords--source--__codelineno-0-348"></a><span class="sd">    ds:</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-349" name="grid_doctor.attach_cell_coords--source--__codelineno-0-349"></a><span class="sd">        Subset whose ``cell`` dimension corresponds to *cells*.</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-350" name="grid_doctor.attach_cell_coords--source--__codelineno-0-350"></a><span class="sd">    cells:</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-351" name="grid_doctor.attach_cell_coords--source--__codelineno-0-351"></a><span class="sd">        Global HEALPix cell IDs, one per position along ``cell``.</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-352" name="grid_doctor.attach_cell_coords--source--__codelineno-0-352"></a><span class="sd">    level:</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-353" name="grid_doctor.attach_cell_coords--source--__codelineno-0-353"></a><span class="sd">        HEALPix level of the IDs.</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-354" name="grid_doctor.attach_cell_coords--source--__codelineno-0-354"></a><span class="sd">    attrs:</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-355" name="grid_doctor.attach_cell_coords--source--__codelineno-0-355"></a><span class="sd">        Optional attribute mapping to merge (e.g. the source store's</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-356" name="grid_doctor.attach_cell_coords--source--__codelineno-0-356"></a><span class="sd">        attributes).</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-357" name="grid_doctor.attach_cell_coords--source--__codelineno-0-357"></a>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-358" name="grid_doctor.attach_cell_coords--source--__codelineno-0-358"></a><span class="sd">    Returns</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-359" name="grid_doctor.attach_cell_coords--source--__codelineno-0-359"></a><span class="sd">    -------</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-360" name="grid_doctor.attach_cell_coords--source--__codelineno-0-360"></a><span class="sd">    xarray.Dataset</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-361" name="grid_doctor.attach_cell_coords--source--__codelineno-0-361"></a><span class="sd">        Subset with ``cell``, ``latitude``, ``longitude``, and ``crs``</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-362" name="grid_doctor.attach_cell_coords--source--__codelineno-0-362"></a><span class="sd">        coordinates and grid-doctor metadata, marked sparse.</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-363" name="grid_doctor.attach_cell_coords--source--__codelineno-0-363"></a>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-364" name="grid_doctor.attach_cell_coords--source--__codelineno-0-364"></a><span class="sd">    Examples</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-365" name="grid_doctor.attach_cell_coords--source--__codelineno-0-365"></a><span class="sd">    --------</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-366" name="grid_doctor.attach_cell_coords--source--__codelineno-0-366"></a><span class="sd">    ```python</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-367" name="grid_doctor.attach_cell_coords--source--__codelineno-0-367"></a><span class="sd">    cells = np.arange(1_000_000, 2_000_000)</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-368" name="grid_doctor.attach_cell_coords--source--__codelineno-0-368"></a><span class="sd">    part = level16.isel(cell=slice(1_000_000, 2_000_000))</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-369" name="grid_doctor.attach_cell_coords--source--__codelineno-0-369"></a><span class="sd">    part = gd.attach_cell_coords(part, cells, level=16)</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-370" name="grid_doctor.attach_cell_coords--source--__codelineno-0-370"></a><span class="sd">    part.latitude, part.longitude</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-371" name="grid_doctor.attach_cell_coords--source--__codelineno-0-371"></a><span class="sd">    ```</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-372" name="grid_doctor.attach_cell_coords--source--__codelineno-0-372"></a><span class="sd">    """</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-373" name="grid_doctor.attach_cell_coords--source--__codelineno-0-373"></a>    <span class="n">cells</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-374" name="grid_doctor.attach_cell_coords--source--__codelineno-0-374"></a>    <span class="k">if</span> <span class="n">ds</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cell"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">cells</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-375" name="grid_doctor.attach_cell_coords--source--__codelineno-0-375"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Dataset has </span><span class="si">{</span><span class="n">ds</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'cell'</span><span class="p">)</span><span class="si">}</span><span class="s2"> cells but </span><span class="si">{</span><span class="n">cells</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> IDs were provided."</span><span class="p">)</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-376" name="grid_doctor.attach_cell_coords--source--__codelineno-0-376"></a>    <span class="k">if</span> <span class="n">has_healpix_metadata</span><span class="p">(</span><span class="n">ds</span><span class="p">):</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-377" name="grid_doctor.attach_cell_coords--source--__codelineno-0-377"></a>        <span class="n">grid</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">HealpixMetadata</span><span class="o">.</span><span class="n">from_dataset</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span><span class="o">.</span><span class="n">grid</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">)</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-378" name="grid_doctor.attach_cell_coords--source--__codelineno-0-378"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-379" name="grid_doctor.attach_cell_coords--source--__codelineno-0-379"></a>        <span class="n">grid</span> <span class="o">=</span> <span class="n">HealpixGrid</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="n">_ellipsoid_or_config</span><span class="p">(</span><span class="kc">None</span><span class="p">))</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-380" name="grid_doctor.attach_cell_coords--source--__codelineno-0-380"></a>    <span class="n">module</span><span class="p">,</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="n">_require_healpix_geo_module</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-381" name="grid_doctor.attach_cell_coords--source--__codelineno-0-381"></a>    <span class="n">lon_deg</span><span class="p">,</span> <span class="n">lat_deg</span> <span class="o">=</span> <span class="n">module</span><span class="o">.</span><span class="n">healpix_to_lonlat</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-382" name="grid_doctor.attach_cell_coords--source--__codelineno-0-382"></a>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-383" name="grid_doctor.attach_cell_coords--source--__codelineno-0-383"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-384" name="grid_doctor.attach_cell_coords--source--__codelineno-0-384"></a>        <span class="p">{</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-385" name="grid_doctor.attach_cell_coords--source--__codelineno-0-385"></a>            <span class="n">CELL_DIM</span><span class="p">:</span> <span class="n">cells</span><span class="p">,</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-386" name="grid_doctor.attach_cell_coords--source--__codelineno-0-386"></a>            <span class="n">LAT_VAR</span><span class="p">:</span> <span class="p">(</span><span class="n">CELL_DIM</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lat_deg</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)),</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-387" name="grid_doctor.attach_cell_coords--source--__codelineno-0-387"></a>            <span class="n">LON_VAR</span><span class="p">:</span> <span class="p">(</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-388" name="grid_doctor.attach_cell_coords--source--__codelineno-0-388"></a>                <span class="n">CELL_DIM</span><span class="p">,</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-389" name="grid_doctor.attach_cell_coords--source--__codelineno-0-389"></a>                <span class="n">_canonical_lon</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lon_deg</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)),</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-390" name="grid_doctor.attach_cell_coords--source--__codelineno-0-390"></a>            <span class="p">),</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-391" name="grid_doctor.attach_cell_coords--source--__codelineno-0-391"></a>        <span class="p">}</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-392" name="grid_doctor.attach_cell_coords--source--__codelineno-0-392"></a>    <span class="p">)</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-393" name="grid_doctor.attach_cell_coords--source--__codelineno-0-393"></a>    <span class="k">if</span> <span class="n">attrs</span><span class="p">:</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-394" name="grid_doctor.attach_cell_coords--source--__codelineno-0-394"></a>        <span class="n">merged</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-395" name="grid_doctor.attach_cell_coords--source--__codelineno-0-395"></a>        <span class="n">merged</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="p">)</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-396" name="grid_doctor.attach_cell_coords--source--__codelineno-0-396"></a>        <span class="n">result</span><span class="o">.</span><span class="n">attrs</span> <span class="o">=</span> <span class="n">merged</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-397" name="grid_doctor.attach_cell_coords--source--__codelineno-0-397"></a>    <span class="n">metadata</span> <span class="o">=</span> <span class="n">HealpixMetadata</span><span class="p">(</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-398" name="grid_doctor.attach_cell_coords--source--__codelineno-0-398"></a>        <span class="n">grid</span><span class="p">,</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-399" name="grid_doctor.attach_cell_coords--source--__codelineno-0-399"></a>        <span class="n">Provenance</span><span class="o">.</span><span class="n">from_attrs</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="p">),</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-400" name="grid_doctor.attach_cell_coords--source--__codelineno-0-400"></a>        <span class="n">sparse</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-401" name="grid_doctor.attach_cell_coords--source--__codelineno-0-401"></a>    <span class="p">)</span>
+<a id="grid_doctor.attach_cell_coords--source--__codelineno-0-402" name="grid_doctor.attach_cell_coords--source--__codelineno-0-402"></a>    <span class="k">return</span> <span class="n">metadata</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

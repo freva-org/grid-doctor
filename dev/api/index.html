@@ -20,7 +20,7 @@
         <link rel="prev" href="../high-level-access/">
       
       
-        <link rel="next" href="./remap/">
+        <link rel="next" href="./accessor/">
       
       
         
@@ -266,10 +266,42 @@
   
   
     <li class="md-tabs__item">
-      <a href="../getting-started/" class="md-tabs__link">
+      <a href="../accessor/" class="md-tabs__link">
         
   
-  Getting started
+  Working with xarray
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../functions/" class="md-tabs__link">
+        
+  
+  Function API
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../setup/" class="md-tabs__link">
+        
+  
+  Setup
 
       </a>
     </li>
@@ -421,14 +453,66 @@
   
   
     <li class="md-nav__item">
-      <a href="../getting-started/" class="md-nav__link">
+      <a href="../accessor/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Getting started
+  Working with xarray
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Function API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Setup
 
     
   </span>
@@ -460,10 +544,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
             
   
   
@@ -481,8 +565,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_3">
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -505,7 +589,7 @@
   <span class="md-ellipsis">
     
   
-  Overview
+  Choosing a recipe
 
     
   </span>
@@ -633,6 +717,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../recipes/large-archives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Large archives
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../recipes/averaging/" class="md-nav__link">
         
   
@@ -740,10 +851,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -761,8 +872,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-            <label class="md-nav__title" for="__nav_4">
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_6">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -803,6 +914,33 @@
 
       </a>
       
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./accessor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  xarray accessors
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1251,6 +1389,10 @@ as gd</code>), unless the page names a submodule.</p>
 </thead>
 <tbody>
 <tr>
+<td><a href="accessor/">xarray accessors</a></td>
+<td><code>ds.gd</code> and <code>dt.gd</code>: the functions as methods of datasets and DataTrees</td>
+</tr>
+<tr>
 <td><a href="remap/">Remapping</a></td>
 <td><code>regrid_to_healpix</code>, <code>compute_healpix_weights</code>, <code>apply_weight_file</code></td>
 </tr>
@@ -1284,7 +1426,7 @@ as gd</code>), unless the page names a submodule.</p>
 </tr>
 <tr>
 <td><a href="config/">Configuration</a></td>
-<td><code>grid_doctor.config</code>: ellipsoid and weights store settings</td>
+<td><code>grid_doctor.config</code>: settings and config files</td>
 </tr>
 <tr>
 <td><a href="types/">Types</a></td>
@@ -1344,13 +1486,13 @@ as gd</code>), unless the page names a submodule.</p>
         
         
           
-          <a href="./remap/" class="md-footer__link md-footer__link--next" aria-label="Next: Remapping">
+          <a href="./accessor/" class="md-footer__link md-footer__link--next" aria-label="Next: xarray accessors">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Remapping
+                xarray accessors
               </div>
             </div>
             <div class="md-footer__button md-icon">

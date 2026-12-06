@@ -17,7 +17,7 @@
       
       
       
-        <link rel="prev" href="../">
+        <link rel="prev" href="../accessor/">
       
       
         <link rel="next" href="../weights/">
@@ -266,10 +266,42 @@
   
   
     <li class="md-tabs__item">
-      <a href="../../getting-started/" class="md-tabs__link">
+      <a href="../../accessor/" class="md-tabs__link">
         
   
-  Getting started
+  Working with xarray
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../functions/" class="md-tabs__link">
+        
+  
+  Function API
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../setup/" class="md-tabs__link">
+        
+  
+  Setup
 
       </a>
     </li>
@@ -421,14 +453,66 @@
   
   
     <li class="md-nav__item">
-      <a href="../../getting-started/" class="md-nav__link">
+      <a href="../../accessor/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Getting started
+  Working with xarray
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Function API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Setup
 
     
   </span>
@@ -460,10 +544,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
             
   
   
@@ -481,8 +565,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_3">
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -505,7 +589,7 @@
   <span class="md-ellipsis">
     
   
-  Overview
+  Choosing a recipe
 
     
   </span>
@@ -633,6 +717,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../recipes/large-archives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Large archives
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../recipes/averaging/" class="md-nav__link">
         
   
@@ -740,10 +851,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -761,8 +872,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-            <label class="md-nav__title" for="__nav_4">
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_6">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -786,6 +897,33 @@
     
   
   Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accessor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  xarray accessors
 
     
   </span>
@@ -1853,19 +1991,20 @@ different explicit value raises <code>ValueError</code>.</p>
     </table>
 
 
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="grid_doctor.regrid_to_healpix--__codelineno-0-1" name="grid_doctor.regrid_to_healpix--__codelineno-0-1" href="#grid_doctor.regrid_to_healpix--__codelineno-0-1"></a><span class="n">hpx</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">regrid_to_healpix</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>                 <span class="c1"># level from the source resolution</span>
+<a id="grid_doctor.regrid_to_healpix--__codelineno-0-2" name="grid_doctor.regrid_to_healpix--__codelineno-0-2" href="#grid_doctor.regrid_to_healpix--__codelineno-0-2"></a><span class="n">hpx</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">regrid_to_healpix</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>              <span class="c1"># conservative, to level 9</span>
+<a id="grid_doctor.regrid_to_healpix--__codelineno-0-3" name="grid_doctor.regrid_to_healpix--__codelineno-0-3" href="#grid_doctor.regrid_to_healpix--__codelineno-0-3"></a><span class="n">hpx</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">regrid_to_healpix</span><span class="p">(</span><span class="n">landuse</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>      <span class="c1"># categorical data</span>
+<a id="grid_doctor.regrid_to_healpix--__codelineno-0-4" name="grid_doctor.regrid_to_healpix--__codelineno-0-4" href="#grid_doctor.regrid_to_healpix--__codelineno-0-4"></a><span class="n">hpx</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">regrid_to_healpix</span><span class="p">(</span><span class="n">ocean</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">missing_policy</span><span class="o">=</span><span class="s2">"propagate"</span><span class="p">)</span>
+</code></pre></div>
+<p>Reuse a weight file computed elsewhere:</p>
+<div class="highlight"><pre><span></span><code><a id="grid_doctor.regrid_to_healpix--__codelineno-1-1" name="grid_doctor.regrid_to_healpix--__codelineno-1-1" href="#grid_doctor.regrid_to_healpix--__codelineno-1-1"></a><span class="n">hpx</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">regrid_to_healpix</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">weights_path</span><span class="o">=</span><span class="s2">"weights/icon_l10.nc"</span><span class="p">)</span>
+</code></pre></div>
+
+
             <details class="mkdocstrings-source">
               <summary>Source code in <code>grid_doctor/remap/_regrid.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-167">167</a></span>
-<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-168">168</a></span>
-<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-169">169</a></span>
-<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-170">170</a></span>
-<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-171">171</a></span>
-<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-172">172</a></span>
-<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-173">173</a></span>
-<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-174">174</a></span>
-<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-175">175</a></span>
-<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-176">176</a></span>
-<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-177">177</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-177">177</a></span>
 <span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-178">178</a></span>
 <span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-179">179</a></span>
 <span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-180">180</a></span>
@@ -2008,160 +2147,200 @@ different explicit value raises <code>ValueError</code>.</p>
 <span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-317">317</a></span>
 <span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-318">318</a></span>
 <span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-319">319</a></span>
-<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-320">320</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-167" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-167"></a><span class="k">def</span><span class="w"> </span><span class="nf">regrid_to_healpix</span><span class="p">(</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-168" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-168"></a>    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-169" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-169"></a>    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-170" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-170"></a>    <span class="o">*</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-171" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-171"></a>    <span class="n">nest</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-172" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-172"></a>    <span class="n">method</span><span class="p">:</span> <span class="n">RemapMethod</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-173" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-173"></a>    <span class="n">source_units</span><span class="p">:</span> <span class="n">SourceUnits</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-174" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-174"></a>    <span class="n">weights_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-175" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-175"></a>    <span class="n">missing_policy</span><span class="p">:</span> <span class="n">MissingPolicy</span> <span class="o">=</span> <span class="s2">"renormalize"</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-176" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-176"></a>    <span class="n">backend</span><span class="p">:</span> <span class="n">ApplyBackend</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-177" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-177"></a>    <span class="n">grid</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-178" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-178"></a>    <span class="n">source_kind</span><span class="p">:</span> <span class="n">SourceKind</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-179" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-179"></a>    <span class="n">ignore_unmapped</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-180" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-180"></a>    <span class="n">large_file</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-181" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-181"></a>    <span class="n">prefer_offline</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-182" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-182"></a>    <span class="n">nproc</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-183" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-183"></a>    <span class="n">esmf_regrid_weightgen</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-184" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-184"></a>    <span class="n">keep_intermediates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-185" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-185"></a>    <span class="n">workdir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-186" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-186"></a>    <span class="n">spectral_transform_command</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-187" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-187"></a>    <span class="n">cell_chunks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-188" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-188"></a>    <span class="n">ellipsoid</span><span class="p">:</span> <span class="n">Ellipsoid</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-189" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-189"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-190" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-190"></a><span class="w">    </span><span class="sd">"""Regrid *ds* to a HEALPix target grid.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-191" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-191"></a>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-192" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-192"></a><span class="sd">    Parameters</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-193" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-193"></a><span class="sd">    ----------</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-194" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-194"></a><span class="sd">    ds:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-195" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-195"></a><span class="sd">        Source dataset on a regular, curvilinear, or unstructured grid.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-196" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-196"></a><span class="sd">    level:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-197" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-197"></a><span class="sd">        HEALPix refinement level. With existing weights the file's level</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-198" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-198"></a><span class="sd">        or declared target grid size determines it. Supply the level for</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-199" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-199"></a><span class="sd">        a raw weight file that records neither. New weights default to the</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-200" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-200"></a><span class="sd">        level derived from the source resolution.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-201" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-201"></a><span class="sd">    nest:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-202" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-202"></a><span class="sd">        Use nested HEALPix ordering when ``True``.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-203" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-203"></a><span class="sd">    method:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-204" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-204"></a><span class="sd">        ``"nearest"`` or ``"conservative"``.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-205" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-205"></a><span class="sd">    source_units:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-206" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-206"></a><span class="sd">        Coordinate units for the source grid.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-207" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-207"></a><span class="sd">    weights_path:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-208" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-208"></a><span class="sd">        Optional existing or target weight file. When omitted, the</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-209" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-209"></a><span class="sd">        weights come from the default</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-210" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-210"></a><span class="sd">        [`WeightsStore`][grid_doctor.weights.WeightsStore] (see</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-211" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-211"></a><span class="sd">        [`cached_weights`][grid_doctor.weights.cached_weights]): computed</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-212" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-212"></a><span class="sd">        once, then reused.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-213" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-213"></a><span class="sd">    missing_policy:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-214" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-214"></a><span class="sd">        How NaN values in the source grid are treated.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-215" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-215"></a><span class="sd">        ``"renormalize"`` (default) excludes NaN source cells and</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-216" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-216"></a><span class="sd">        rescales the remaining weights so that a target cell is valid</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-217" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-217"></a><span class="sd">        whenever at least one source cell contributes, which suits</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-218" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-218"></a><span class="sd">        most continuous fields.  ``"propagate"`` sets a target</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-219" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-219"></a><span class="sd">        cell to NaN if any contributing source cell is NaN, which is</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-220" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-220"></a><span class="sd">        useful for strict budget-closure checks but very aggressive along</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-221" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-221"></a><span class="sd">        coastlines and data edges.  See</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-222" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-222"></a><span class="sd">        [`apply_weight_file`][grid_doctor.remap.apply_weight_file]</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-223" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-223"></a><span class="sd">        for a detailed description.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-224" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-224"></a><span class="sd">    backend:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-225" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-225"></a><span class="sd">        Application backend (``"auto"``, ``"scipy"``, ``"numba"``).</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-226" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-226"></a><span class="sd">    grid:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-227" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-227"></a><span class="sd">        Optional external geometry dataset.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-228" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-228"></a><span class="sd">    source_kind:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-229" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-229"></a><span class="sd">        Explicit source representation or ``"auto"``.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-230" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-230"></a><span class="sd">    ignore_unmapped:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-231" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-231"></a><span class="sd">        Ignore unmapped destination cells.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-232" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-232"></a><span class="sd">    large_file:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-233" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-233"></a><span class="sd">        Forwarded to the in-memory ESMPy workflow.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-234" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-234"></a><span class="sd">    prefer_offline:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-235" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-235"></a><span class="sd">        Force or disable the offline ESMF path.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-236" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-236"></a><span class="sd">    nproc:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-237" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-237"></a><span class="sd">        Number of MPI ranks for the offline path.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-238" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-238"></a><span class="sd">    esmf_regrid_weightgen:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-239" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-239"></a><span class="sd">        Name or path of the offline ESMF executable.  Defaults to</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-240" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-240"></a><span class="sd">        ``grid_doctor.config.esmf_regrid_weightgen``, or</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-241" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-241"></a><span class="sd">        ``ESMF_RegridWeightGen`` from ``PATH``.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-242" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-242"></a><span class="sd">    keep_intermediates:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-243" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-243"></a><span class="sd">        Keep intermediate mesh files.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-244" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-244"></a><span class="sd">    workdir:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-245" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-245"></a><span class="sd">        Working directory for offline intermediate files, kept after the</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-246" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-246"></a><span class="sd">        run.  Defaults to a temporary directory, removed after the run, in</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-247" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-247"></a><span class="sd">        ``grid_doctor.config.scratch_dir`` or the system's temporary</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-248" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-248"></a><span class="sd">        directory.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-249" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-249"></a><span class="sd">    spectral_transform_command:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-250" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-250"></a><span class="sd">        External command for ``source_kind="spectral"``.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-251" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-251"></a><span class="sd">    cell_chunks:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-252" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-252"></a><span class="sd">        Output chunk size along ``cell`` for dask-backed input, see</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-253" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-253"></a><span class="sd">        [`apply_weight_file`][grid_doctor.remap.apply_weight_file].</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-254" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-254"></a><span class="sd">        Coarser pyramid levels keep the same chunk size.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-255" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-255"></a><span class="sd">    ellipsoid:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-256" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-256"></a><span class="sd">        Ellipsoid of the HEALPix geometry, ``"sphere"`` or ``"WGS84"``.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-257" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-257"></a><span class="sd">        New weights are generated on it, by default on</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-258" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-258"></a><span class="sd">        ``grid_doctor.config.ellipsoid``.  An existing</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-259" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-259"></a><span class="sd">        *weights_path* keeps the ellipsoid it was generated on; a</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-260" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-260"></a><span class="sd">        different explicit value raises ``ValueError``.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-261" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-261"></a>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-262" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-262"></a><span class="sd">    Returns</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-263" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-263"></a><span class="sd">    -------</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-264" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-264"></a><span class="sd">    xarray.Dataset</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-265" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-265"></a><span class="sd">        Regridded dataset on the HEALPix grid.</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-266" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-266"></a><span class="sd">    """</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-267" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-267"></a>    <span class="n">options</span><span class="p">:</span> <span class="n">WeightOptions</span> <span class="o">=</span> <span class="p">{</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-268" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-268"></a>        <span class="s2">"grid"</span><span class="p">:</span> <span class="n">grid</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-269" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-269"></a>        <span class="s2">"source_kind"</span><span class="p">:</span> <span class="n">source_kind</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-270" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-270"></a>        <span class="s2">"prefer_offline"</span><span class="p">:</span> <span class="n">prefer_offline</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-271" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-271"></a>        <span class="s2">"nproc"</span><span class="p">:</span> <span class="n">nproc</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-272" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-272"></a>        <span class="s2">"esmf_regrid_weightgen"</span><span class="p">:</span> <span class="n">esmf_regrid_weightgen</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-273" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-273"></a>        <span class="s2">"keep_intermediates"</span><span class="p">:</span> <span class="n">keep_intermediates</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-274" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-274"></a>        <span class="s2">"workdir"</span><span class="p">:</span> <span class="n">workdir</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-275" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-275"></a>        <span class="s2">"spectral_transform_command"</span><span class="p">:</span> <span class="n">spectral_transform_command</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-276" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-276"></a>        <span class="s2">"ignore_unmapped"</span><span class="p">:</span> <span class="n">ignore_unmapped</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-277" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-277"></a>        <span class="s2">"large_file"</span><span class="p">:</span> <span class="n">large_file</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-278" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-278"></a>    <span class="p">}</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-279" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-279"></a>    <span class="k">if</span> <span class="n">weights_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-280" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-280"></a>        <span class="n">weight_file</span> <span class="o">=</span> <span class="n">cached_weights</span><span class="p">(</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-281" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-281"></a>            <span class="n">ds</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">source_units</span><span class="o">=</span><span class="n">source_units</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="n">ellipsoid</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-282" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-282"></a>        <span class="p">)</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-283" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-283"></a>    <span class="k">else</span><span class="p">:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-284" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-284"></a>        <span class="n">weight_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">weights_path</span><span class="p">)</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-285" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-285"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">weight_file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-286" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-286"></a>            <span class="n">description</span> <span class="o">=</span> <span class="kc">None</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-287" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-287"></a>            <span class="k">if</span> <span class="n">level</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-288" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-288"></a>                <span class="n">description</span> <span class="o">=</span> <span class="n">describe_source</span><span class="p">(</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-289" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-289"></a>                    <span class="n">ds</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-290" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-290"></a>                    <span class="n">grid</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-291" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-291"></a>                    <span class="n">source_units</span><span class="o">=</span><span class="n">source_units</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-292" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-292"></a>                    <span class="n">source_kind</span><span class="o">=</span><span class="n">source_kind</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-293" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-293"></a>                    <span class="n">spectral_transform_command</span><span class="o">=</span><span class="n">spectral_transform_command</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-294" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-294"></a>                    <span class="n">workdir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">workdir</span><span class="p">)</span> <span class="k">if</span> <span class="n">workdir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-295" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-295"></a>                <span class="p">)</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-296" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-296"></a>                <span class="n">level</span> <span class="o">=</span> <span class="n">resolution_to_healpix_level</span><span class="p">(</span><span class="n">get_latlon_resolution</span><span class="p">(</span><span class="n">description</span><span class="o">.</span><span class="n">geometry</span><span class="p">))</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-297" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-297"></a>            <span class="n">weight_file</span> <span class="o">=</span> <span class="n">compute_healpix_weights</span><span class="p">(</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-298" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-298"></a>                <span class="n">ds</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-299" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-299"></a>                <span class="n">level</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-300" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-300"></a>                <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-301" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-301"></a>                <span class="n">nest</span><span class="o">=</span><span class="n">nest</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-302" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-302"></a>                <span class="n">source_units</span><span class="o">=</span><span class="n">source_units</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-303" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-303"></a>                <span class="n">weights_path</span><span class="o">=</span><span class="n">weight_file</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-304" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-304"></a>                <span class="n">ellipsoid</span><span class="o">=</span><span class="n">ellipsoid</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-305" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-305"></a>                <span class="n">source_description</span><span class="o">=</span><span class="n">description</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-306" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-306"></a>                <span class="o">**</span><span class="n">options</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-307" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-307"></a>            <span class="p">)</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-308" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-308"></a>    <span class="k">return</span> <span class="n">apply_weight_file</span><span class="p">(</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-309" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-309"></a>        <span class="n">ds</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-310" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-310"></a>        <span class="n">weight_file</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-311" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-311"></a>        <span class="n">missing_policy</span><span class="o">=</span><span class="n">missing_policy</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-312" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-312"></a>        <span class="n">grid</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-313" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-313"></a>        <span class="n">source_units</span><span class="o">=</span><span class="n">source_units</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-314" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-314"></a>        <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-315" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-315"></a>        <span class="n">cell_chunks</span><span class="o">=</span><span class="n">cell_chunks</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-316" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-316"></a>        <span class="n">ellipsoid</span><span class="o">=</span><span class="n">ellipsoid</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-317" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-317"></a>        <span class="n">nest</span><span class="o">=</span><span class="n">nest</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-318" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-318"></a>        <span class="n">target_level</span><span class="o">=</span><span class="n">level</span> <span class="k">if</span> <span class="n">level</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"auto"</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-319" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-319"></a>        <span class="n">ignore_unmapped</span><span class="o">=</span><span class="n">ignore_unmapped</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">False</span><span class="p">,</span>
-<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-320" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-320"></a>    <span class="p">)</span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-320">320</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-321">321</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-322">322</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-323">323</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-324">324</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-325">325</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-326">326</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-327">327</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-328">328</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-329">329</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-330">330</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-331">331</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-332">332</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-333">333</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-334">334</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-335">335</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-336">336</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-337">337</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-338">338</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-339">339</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-340">340</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-341">341</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-342">342</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-343">343</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-344">344</a></span>
+<span class="normal"><a href="#grid_doctor.regrid_to_healpix--source--__codelineno-0-345">345</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-177" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-177"></a><span class="k">def</span><span class="w"> </span><span class="nf">regrid_to_healpix</span><span class="p">(</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-178" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-178"></a>    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-179" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-179"></a>    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-180" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-180"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-181" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-181"></a>    <span class="n">nest</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-182" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-182"></a>    <span class="n">method</span><span class="p">:</span> <span class="n">RemapMethod</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-183" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-183"></a>    <span class="n">source_units</span><span class="p">:</span> <span class="n">SourceUnits</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-184" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-184"></a>    <span class="n">weights_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-185" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-185"></a>    <span class="n">missing_policy</span><span class="p">:</span> <span class="n">MissingPolicy</span> <span class="o">=</span> <span class="s2">"renormalize"</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-186" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-186"></a>    <span class="n">backend</span><span class="p">:</span> <span class="n">ApplyBackend</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-187" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-187"></a>    <span class="n">grid</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-188" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-188"></a>    <span class="n">source_kind</span><span class="p">:</span> <span class="n">SourceKind</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-189" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-189"></a>    <span class="n">ignore_unmapped</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-190" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-190"></a>    <span class="n">large_file</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-191" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-191"></a>    <span class="n">prefer_offline</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-192" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-192"></a>    <span class="n">nproc</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-193" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-193"></a>    <span class="n">esmf_regrid_weightgen</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-194" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-194"></a>    <span class="n">keep_intermediates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-195" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-195"></a>    <span class="n">workdir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-196" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-196"></a>    <span class="n">spectral_transform_command</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-197" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-197"></a>    <span class="n">cell_chunks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-198" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-198"></a>    <span class="n">ellipsoid</span><span class="p">:</span> <span class="n">Ellipsoid</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-199" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-199"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-200" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-200"></a><span class="w">    </span><span class="sd">"""Regrid *ds* to a HEALPix target grid.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-201" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-201"></a>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-202" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-202"></a><span class="sd">    Parameters</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-203" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-203"></a><span class="sd">    ----------</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-204" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-204"></a><span class="sd">    ds:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-205" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-205"></a><span class="sd">        Source dataset on a regular, curvilinear, or unstructured grid.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-206" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-206"></a><span class="sd">    level:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-207" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-207"></a><span class="sd">        HEALPix refinement level. With existing weights the file's level</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-208" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-208"></a><span class="sd">        or declared target grid size determines it. Supply the level for</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-209" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-209"></a><span class="sd">        a raw weight file that records neither. New weights default to the</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-210" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-210"></a><span class="sd">        level derived from the source resolution.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-211" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-211"></a><span class="sd">    nest:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-212" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-212"></a><span class="sd">        Use nested HEALPix ordering when ``True``.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-213" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-213"></a><span class="sd">    method:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-214" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-214"></a><span class="sd">        ``"nearest"`` or ``"conservative"``.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-215" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-215"></a><span class="sd">    source_units:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-216" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-216"></a><span class="sd">        Coordinate units for the source grid.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-217" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-217"></a><span class="sd">    weights_path:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-218" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-218"></a><span class="sd">        Optional existing or target weight file. When omitted, the</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-219" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-219"></a><span class="sd">        weights come from the default</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-220" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-220"></a><span class="sd">        [`WeightsStore`][grid_doctor.weights.WeightsStore] (see</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-221" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-221"></a><span class="sd">        [`cached_weights`][grid_doctor.weights.cached_weights]): computed</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-222" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-222"></a><span class="sd">        once, then reused.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-223" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-223"></a><span class="sd">    missing_policy:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-224" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-224"></a><span class="sd">        How NaN values in the source grid are treated.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-225" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-225"></a><span class="sd">        ``"renormalize"`` (default) excludes NaN source cells and</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-226" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-226"></a><span class="sd">        rescales the remaining weights so that a target cell is valid</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-227" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-227"></a><span class="sd">        whenever at least one source cell contributes, which suits</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-228" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-228"></a><span class="sd">        most continuous fields.  ``"propagate"`` sets a target</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-229" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-229"></a><span class="sd">        cell to NaN if any contributing source cell is NaN, which is</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-230" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-230"></a><span class="sd">        useful for strict budget-closure checks but very aggressive along</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-231" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-231"></a><span class="sd">        coastlines and data edges.  See</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-232" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-232"></a><span class="sd">        [`apply_weight_file`][grid_doctor.remap.apply_weight_file]</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-233" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-233"></a><span class="sd">        for a detailed description.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-234" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-234"></a><span class="sd">    backend:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-235" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-235"></a><span class="sd">        Application backend (``"auto"``, ``"scipy"``, ``"numba"``).</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-236" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-236"></a><span class="sd">    grid:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-237" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-237"></a><span class="sd">        Optional external geometry dataset.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-238" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-238"></a><span class="sd">    source_kind:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-239" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-239"></a><span class="sd">        Explicit source representation or ``"auto"``.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-240" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-240"></a><span class="sd">    ignore_unmapped:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-241" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-241"></a><span class="sd">        Ignore unmapped destination cells.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-242" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-242"></a><span class="sd">    large_file:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-243" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-243"></a><span class="sd">        Forwarded to the in-memory ESMPy workflow.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-244" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-244"></a><span class="sd">    prefer_offline:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-245" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-245"></a><span class="sd">        Force or disable the offline ESMF path.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-246" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-246"></a><span class="sd">    nproc:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-247" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-247"></a><span class="sd">        Number of MPI ranks for the offline path.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-248" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-248"></a><span class="sd">    esmf_regrid_weightgen:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-249" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-249"></a><span class="sd">        Name or path of the offline ESMF executable.  Defaults to</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-250" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-250"></a><span class="sd">        ``grid_doctor.config.esmf_regrid_weightgen``, or</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-251" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-251"></a><span class="sd">        ``ESMF_RegridWeightGen`` from ``PATH``.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-252" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-252"></a><span class="sd">    keep_intermediates:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-253" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-253"></a><span class="sd">        Keep intermediate mesh files.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-254" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-254"></a><span class="sd">    workdir:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-255" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-255"></a><span class="sd">        Working directory for offline intermediate files, kept after the</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-256" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-256"></a><span class="sd">        run.  Defaults to a temporary directory, removed after the run, in</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-257" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-257"></a><span class="sd">        ``grid_doctor.config.scratch_dir`` or the system's temporary</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-258" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-258"></a><span class="sd">        directory.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-259" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-259"></a><span class="sd">    spectral_transform_command:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-260" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-260"></a><span class="sd">        External command for ``source_kind="spectral"``.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-261" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-261"></a><span class="sd">    cell_chunks:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-262" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-262"></a><span class="sd">        Output chunk size along ``cell`` for dask-backed input, see</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-263" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-263"></a><span class="sd">        [`apply_weight_file`][grid_doctor.remap.apply_weight_file].</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-264" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-264"></a><span class="sd">        Coarser pyramid levels keep the same chunk size.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-265" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-265"></a><span class="sd">    ellipsoid:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-266" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-266"></a><span class="sd">        Ellipsoid of the HEALPix geometry, ``"sphere"`` or ``"WGS84"``.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-267" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-267"></a><span class="sd">        New weights are generated on it, by default on</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-268" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-268"></a><span class="sd">        ``grid_doctor.config.ellipsoid``.  An existing</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-269" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-269"></a><span class="sd">        *weights_path* keeps the ellipsoid it was generated on; a</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-270" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-270"></a><span class="sd">        different explicit value raises ``ValueError``.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-271" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-271"></a>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-272" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-272"></a><span class="sd">    Returns</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-273" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-273"></a><span class="sd">    -------</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-274" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-274"></a><span class="sd">    xarray.Dataset</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-275" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-275"></a><span class="sd">        Regridded dataset on the HEALPix grid.</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-276" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-276"></a>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-277" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-277"></a><span class="sd">    Examples</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-278" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-278"></a><span class="sd">    --------</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-279" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-279"></a><span class="sd">    ```python</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-280" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-280"></a><span class="sd">    hpx = gd.regrid_to_healpix(ds)                 # level from the source resolution</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-281" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-281"></a><span class="sd">    hpx = gd.regrid_to_healpix(ds, 9)              # conservative, to level 9</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-282" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-282"></a><span class="sd">    hpx = gd.regrid_to_healpix(landuse, 9, method="nearest")      # categorical data</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-283" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-283"></a><span class="sd">    hpx = gd.regrid_to_healpix(ocean, 8, missing_policy="propagate")</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-284" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-284"></a><span class="sd">    ```</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-285" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-285"></a>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-286" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-286"></a><span class="sd">    Reuse a weight file computed elsewhere:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-287" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-287"></a>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-288" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-288"></a><span class="sd">    ```python</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-289" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-289"></a><span class="sd">    hpx = gd.regrid_to_healpix(ds, 10, weights_path="weights/icon_l10.nc")</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-290" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-290"></a><span class="sd">    ```</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-291" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-291"></a><span class="sd">    """</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-292" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-292"></a>    <span class="n">options</span><span class="p">:</span> <span class="n">WeightOptions</span> <span class="o">=</span> <span class="p">{</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-293" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-293"></a>        <span class="s2">"grid"</span><span class="p">:</span> <span class="n">grid</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-294" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-294"></a>        <span class="s2">"source_kind"</span><span class="p">:</span> <span class="n">source_kind</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-295" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-295"></a>        <span class="s2">"prefer_offline"</span><span class="p">:</span> <span class="n">prefer_offline</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-296" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-296"></a>        <span class="s2">"nproc"</span><span class="p">:</span> <span class="n">nproc</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-297" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-297"></a>        <span class="s2">"esmf_regrid_weightgen"</span><span class="p">:</span> <span class="n">esmf_regrid_weightgen</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-298" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-298"></a>        <span class="s2">"keep_intermediates"</span><span class="p">:</span> <span class="n">keep_intermediates</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-299" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-299"></a>        <span class="s2">"workdir"</span><span class="p">:</span> <span class="n">workdir</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-300" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-300"></a>        <span class="s2">"spectral_transform_command"</span><span class="p">:</span> <span class="n">spectral_transform_command</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-301" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-301"></a>        <span class="s2">"ignore_unmapped"</span><span class="p">:</span> <span class="n">ignore_unmapped</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-302" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-302"></a>        <span class="s2">"large_file"</span><span class="p">:</span> <span class="n">large_file</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-303" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-303"></a>    <span class="p">}</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-304" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-304"></a>    <span class="k">if</span> <span class="n">weights_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-305" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-305"></a>        <span class="n">weight_file</span> <span class="o">=</span> <span class="n">cached_weights</span><span class="p">(</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-306" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-306"></a>            <span class="n">ds</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">source_units</span><span class="o">=</span><span class="n">source_units</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="n">ellipsoid</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-307" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-307"></a>        <span class="p">)</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-308" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-308"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-309" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-309"></a>        <span class="n">weight_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">weights_path</span><span class="p">)</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-310" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-310"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">weight_file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-311" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-311"></a>            <span class="n">description</span> <span class="o">=</span> <span class="kc">None</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-312" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-312"></a>            <span class="k">if</span> <span class="n">level</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-313" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-313"></a>                <span class="n">description</span> <span class="o">=</span> <span class="n">describe_source</span><span class="p">(</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-314" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-314"></a>                    <span class="n">ds</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-315" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-315"></a>                    <span class="n">grid</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-316" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-316"></a>                    <span class="n">source_units</span><span class="o">=</span><span class="n">source_units</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-317" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-317"></a>                    <span class="n">source_kind</span><span class="o">=</span><span class="n">source_kind</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-318" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-318"></a>                    <span class="n">spectral_transform_command</span><span class="o">=</span><span class="n">spectral_transform_command</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-319" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-319"></a>                    <span class="n">workdir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">workdir</span><span class="p">)</span> <span class="k">if</span> <span class="n">workdir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-320" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-320"></a>                <span class="p">)</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-321" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-321"></a>                <span class="n">level</span> <span class="o">=</span> <span class="n">resolution_to_healpix_level</span><span class="p">(</span><span class="n">get_latlon_resolution</span><span class="p">(</span><span class="n">description</span><span class="o">.</span><span class="n">geometry</span><span class="p">))</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-322" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-322"></a>            <span class="n">weight_file</span> <span class="o">=</span> <span class="n">compute_healpix_weights</span><span class="p">(</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-323" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-323"></a>                <span class="n">ds</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-324" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-324"></a>                <span class="n">level</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-325" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-325"></a>                <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-326" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-326"></a>                <span class="n">nest</span><span class="o">=</span><span class="n">nest</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-327" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-327"></a>                <span class="n">source_units</span><span class="o">=</span><span class="n">source_units</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-328" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-328"></a>                <span class="n">weights_path</span><span class="o">=</span><span class="n">weight_file</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-329" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-329"></a>                <span class="n">ellipsoid</span><span class="o">=</span><span class="n">ellipsoid</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-330" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-330"></a>                <span class="n">source_description</span><span class="o">=</span><span class="n">description</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-331" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-331"></a>                <span class="o">**</span><span class="n">options</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-332" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-332"></a>            <span class="p">)</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-333" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-333"></a>    <span class="k">return</span> <span class="n">apply_weight_file</span><span class="p">(</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-334" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-334"></a>        <span class="n">ds</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-335" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-335"></a>        <span class="n">weight_file</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-336" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-336"></a>        <span class="n">missing_policy</span><span class="o">=</span><span class="n">missing_policy</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-337" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-337"></a>        <span class="n">grid</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-338" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-338"></a>        <span class="n">source_units</span><span class="o">=</span><span class="n">source_units</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-339" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-339"></a>        <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-340" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-340"></a>        <span class="n">cell_chunks</span><span class="o">=</span><span class="n">cell_chunks</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-341" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-341"></a>        <span class="n">ellipsoid</span><span class="o">=</span><span class="n">ellipsoid</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-342" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-342"></a>        <span class="n">nest</span><span class="o">=</span><span class="n">nest</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-343" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-343"></a>        <span class="n">target_level</span><span class="o">=</span><span class="n">level</span> <span class="k">if</span> <span class="n">level</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"auto"</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-344" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-344"></a>        <span class="n">ignore_unmapped</span><span class="o">=</span><span class="n">ignore_unmapped</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">False</span><span class="p">,</span>
+<a id="grid_doctor.regrid_to_healpix--source--__codelineno-0-345" name="grid_doctor.regrid_to_healpix--source--__codelineno-0-345"></a>    <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2555,6 +2734,15 @@ skips describing the source again.</p>
     Apply a previously generated weight file.</p>
 </details>
 
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="grid_doctor.compute_healpix_weights--__codelineno-0-1" name="grid_doctor.compute_healpix_weights--__codelineno-0-1" href="#grid_doctor.compute_healpix_weights--__codelineno-0-1"></a><span class="n">path</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">compute_healpix_weights</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>                     <span class="c1"># in Python, with ESMPy</span>
+<a id="grid_doctor.compute_healpix_weights--__codelineno-0-2" name="grid_doctor.compute_healpix_weights--__codelineno-0-2" href="#grid_doctor.compute_healpix_weights--__codelineno-0-2"></a><span class="n">path</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">compute_healpix_weights</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">prefer_offline</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">nproc</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>   <span class="c1"># MPI</span>
+<a id="grid_doctor.compute_healpix_weights--__codelineno-0-3" name="grid_doctor.compute_healpix_weights--__codelineno-0-3" href="#grid_doctor.compute_healpix_weights--__codelineno-0-3"></a><span class="n">path</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">compute_healpix_weights</span><span class="p">(</span><span class="s2">"icon_grid_R02B09.nc"</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
+<a id="grid_doctor.compute_healpix_weights--__codelineno-0-4" name="grid_doctor.compute_healpix_weights--__codelineno-0-4" href="#grid_doctor.compute_healpix_weights--__codelineno-0-4"></a>
+<a id="grid_doctor.compute_healpix_weights--__codelineno-0-5" name="grid_doctor.compute_healpix_weights--__codelineno-0-5" href="#grid_doctor.compute_healpix_weights--__codelineno-0-5"></a><span class="n">hpx</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">apply_weight_file</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+</code></pre></div>
+
+
             <details class="mkdocstrings-source">
               <summary>Source code in <code>grid_doctor/remap/_regrid.py</code></summary>
               <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-53"> 53</a></span>
@@ -2663,7 +2851,17 @@ skips describing the source again.</p>
 <span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-156">156</a></span>
 <span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-157">157</a></span>
 <span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-158">158</a></span>
-<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-159">159</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-53" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-53"></a><span class="k">def</span><span class="w"> </span><span class="nf">compute_healpix_weights</span><span class="p">(</span>
+<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-159">159</a></span>
+<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-160">160</a></span>
+<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-161">161</a></span>
+<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-162">162</a></span>
+<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-163">163</a></span>
+<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-164">164</a></span>
+<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-165">165</a></span>
+<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-166">166</a></span>
+<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-167">167</a></span>
+<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-168">168</a></span>
+<span class="normal"><a href="#grid_doctor.compute_healpix_weights--source--__codelineno-0-169">169</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-53" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-53"></a><span class="k">def</span><span class="w"> </span><span class="nf">compute_healpix_weights</span><span class="p">(</span>
 <a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-54" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-54"></a>    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
 <a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-55" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-55"></a>    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
 <a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-56" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-56"></a>    <span class="o">*</span><span class="p">,</span>
@@ -2746,30 +2944,40 @@ skips describing the source again.</p>
 <a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-133" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-133"></a><span class="sd">    --------</span>
 <a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-134" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-134"></a><span class="sd">    [`apply_weight_file`][grid_doctor.remap.apply_weight_file]:</span>
 <a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-135" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-135"></a><span class="sd">        Apply a previously generated weight file.</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-136" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-136"></a><span class="sd">    """</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-137" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-137"></a>    <span class="n">offline</span> <span class="o">=</span> <span class="n">OfflineWeightConfig</span><span class="p">(</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-138" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-138"></a>        <span class="n">enabled</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">prefer_offline</span><span class="p">)</span> <span class="k">if</span> <span class="n">prefer_offline</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">False</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-139" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-139"></a>        <span class="n">nproc</span><span class="o">=</span><span class="n">nproc</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-140" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-140"></a>        <span class="n">esmf_regrid_weightgen</span><span class="o">=</span><span class="n">resolve_esmf_regrid_weightgen</span><span class="p">(</span><span class="n">esmf_regrid_weightgen</span><span class="p">),</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-141" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-141"></a>        <span class="n">keep_intermediates</span><span class="o">=</span><span class="n">keep_intermediates</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-142" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-142"></a>        <span class="n">workdir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">workdir</span><span class="p">)</span> <span class="k">if</span> <span class="n">workdir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-143" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-143"></a>    <span class="p">)</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-144" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-144"></a>    <span class="k">return</span> <span class="n">compute_healpix_weights_backend</span><span class="p">(</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-145" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-145"></a>        <span class="n">ds</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-146" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-146"></a>        <span class="n">level</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-147" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-147"></a>        <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-148" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-148"></a>        <span class="n">nest</span><span class="o">=</span><span class="n">nest</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-149" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-149"></a>        <span class="n">source_units</span><span class="o">=</span><span class="n">source_units</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-150" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-150"></a>        <span class="n">weights_path</span><span class="o">=</span><span class="n">weights_path</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-151" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-151"></a>        <span class="n">grid</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-152" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-152"></a>        <span class="n">source_kind</span><span class="o">=</span><span class="n">source_kind</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-153" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-153"></a>        <span class="n">ignore_unmapped</span><span class="o">=</span><span class="n">ignore_unmapped</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-154" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-154"></a>        <span class="n">large_file</span><span class="o">=</span><span class="n">large_file</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-155" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-155"></a>        <span class="n">offline</span><span class="o">=</span><span class="n">offline</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-156" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-156"></a>        <span class="n">spectral_transform_command</span><span class="o">=</span><span class="n">spectral_transform_command</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-157" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-157"></a>        <span class="n">ellipsoid</span><span class="o">=</span><span class="n">_ellipsoid_or_config</span><span class="p">(</span><span class="n">ellipsoid</span><span class="p">),</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-158" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-158"></a>        <span class="n">source_description</span><span class="o">=</span><span class="n">source_description</span><span class="p">,</span>
-<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-159" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-159"></a>    <span class="p">)</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-136" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-136"></a>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-137" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-137"></a><span class="sd">    Examples</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-138" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-138"></a><span class="sd">    --------</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-139" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-139"></a><span class="sd">    ```python</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-140" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-140"></a><span class="sd">    path = gd.compute_healpix_weights(ds, 9)                     # in Python, with ESMPy</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-141" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-141"></a><span class="sd">    path = gd.compute_healpix_weights(ds, 12, prefer_offline=True, nproc=128)   # MPI</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-142" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-142"></a><span class="sd">    path = gd.compute_healpix_weights("icon_grid_R02B09.nc", 11, method="nearest")</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-143" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-143"></a>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-144" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-144"></a><span class="sd">    hpx = gd.apply_weight_file(ds, path)</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-145" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-145"></a><span class="sd">    ```</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-146" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-146"></a><span class="sd">    """</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-147" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-147"></a>    <span class="n">offline</span> <span class="o">=</span> <span class="n">OfflineWeightConfig</span><span class="p">(</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-148" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-148"></a>        <span class="n">enabled</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">prefer_offline</span><span class="p">)</span> <span class="k">if</span> <span class="n">prefer_offline</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">False</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-149" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-149"></a>        <span class="n">nproc</span><span class="o">=</span><span class="n">nproc</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-150" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-150"></a>        <span class="n">esmf_regrid_weightgen</span><span class="o">=</span><span class="n">resolve_esmf_regrid_weightgen</span><span class="p">(</span><span class="n">esmf_regrid_weightgen</span><span class="p">),</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-151" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-151"></a>        <span class="n">keep_intermediates</span><span class="o">=</span><span class="n">keep_intermediates</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-152" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-152"></a>        <span class="n">workdir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">workdir</span><span class="p">)</span> <span class="k">if</span> <span class="n">workdir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-153" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-153"></a>    <span class="p">)</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-154" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-154"></a>    <span class="k">return</span> <span class="n">compute_healpix_weights_backend</span><span class="p">(</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-155" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-155"></a>        <span class="n">ds</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-156" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-156"></a>        <span class="n">level</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-157" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-157"></a>        <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-158" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-158"></a>        <span class="n">nest</span><span class="o">=</span><span class="n">nest</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-159" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-159"></a>        <span class="n">source_units</span><span class="o">=</span><span class="n">source_units</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-160" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-160"></a>        <span class="n">weights_path</span><span class="o">=</span><span class="n">weights_path</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-161" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-161"></a>        <span class="n">grid</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-162" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-162"></a>        <span class="n">source_kind</span><span class="o">=</span><span class="n">source_kind</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-163" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-163"></a>        <span class="n">ignore_unmapped</span><span class="o">=</span><span class="n">ignore_unmapped</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-164" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-164"></a>        <span class="n">large_file</span><span class="o">=</span><span class="n">large_file</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-165" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-165"></a>        <span class="n">offline</span><span class="o">=</span><span class="n">offline</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-166" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-166"></a>        <span class="n">spectral_transform_command</span><span class="o">=</span><span class="n">spectral_transform_command</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-167" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-167"></a>        <span class="n">ellipsoid</span><span class="o">=</span><span class="n">_ellipsoid_or_config</span><span class="p">(</span><span class="n">ellipsoid</span><span class="p">),</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-168" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-168"></a>        <span class="n">source_description</span><span class="o">=</span><span class="n">source_description</span><span class="p">,</span>
+<a id="grid_doctor.compute_healpix_weights--source--__codelineno-0-169" name="grid_doctor.compute_healpix_weights--source--__codelineno-0-169"></a>    <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3502,7 +3710,7 @@ when checking the coverage of a HEALPix grid.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Overview">
+          <a href="../accessor/" class="md-footer__link md-footer__link--prev" aria-label="Previous: xarray accessors">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256l137.3-137.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg>
@@ -3512,7 +3720,7 @@ when checking the coverage of a HEALPix grid.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Overview
+                xarray accessors
               </div>
             </div>
           </a>

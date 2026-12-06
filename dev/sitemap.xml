@@ -4,7 +4,13 @@
         <loc>https://grid-doctor.org/dev/</loc>
       </url>
       <url>
+        <loc>https://grid-doctor.org/dev/accessor/</loc>
+      </url>
+      <url>
         <loc>https://grid-doctor.org/dev/api/</loc>
+      </url>
+      <url>
+        <loc>https://grid-doctor.org/dev/api/accessor/</loc>
       </url>
       <url>
         <loc>https://grid-doctor.org/dev/api/cli/</loc>
@@ -40,7 +46,7 @@
         <loc>https://grid-doctor.org/dev/api/weights/</loc>
       </url>
       <url>
-        <loc>https://grid-doctor.org/dev/getting-started/</loc>
+        <loc>https://grid-doctor.org/dev/functions/</loc>
       </url>
       <url>
         <loc>https://grid-doctor.org/dev/high-level-access/</loc>
@@ -55,6 +61,9 @@
         <loc>https://grid-doctor.org/dev/recipes/icon/</loc>
       </url>
       <url>
+        <loc>https://grid-doctor.org/dev/recipes/large-archives/</loc>
+      </url>
+      <url>
         <loc>https://grid-doctor.org/dev/recipes/parallel-writes/</loc>
       </url>
       <url>
@@ -65,6 +74,9 @@
       </url>
       <url>
         <loc>https://grid-doctor.org/dev/recipes/structured/</loc>
+      </url>
+      <url>
+        <loc>https://grid-doctor.org/dev/setup/</loc>
       </url>
       <url>
         <loc>https://grid-doctor.org/dev/technical-decisions/</loc>
