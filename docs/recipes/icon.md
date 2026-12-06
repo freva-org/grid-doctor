@@ -18,7 +18,7 @@ import grid_doctor as gd
 # The grid file has the cell centres and vertices, but no data variables.
 grid_ds = xr.open_dataset("icon_grid_R02B07.nc")
 
-level = gd.resolution_to_healpix_level(gd.get_latlon_resolution(grid_ds))
+level = grid_ds.gd.get_healpix_level()
 weights_file = gd.cached_weights(grid_ds, level=level, store="/path/to/weights")
 ```
 
@@ -30,17 +30,33 @@ it from there instead of computing it again.
 
 With the weights, the data files are converted like structured grids:
 
-```python
-ds = xr.open_mfdataset("icon_output_*.nc")
+=== "xarray accessor"
 
-pyramid = ds.gd.create_healpix_pyramid(max_level=level, weights_path=weights_file)
+    ```python
+    ds = xr.open_mfdataset("icon_output_*.nc")
 
-gd.save_pyramid(
-    pyramid,
-    "s3://my-bucket/icon/hourly",
-    s3_options=gd.get_s3_options("https://s3.example.org", "~/.s3-credentials.json"),
-)
-```
+    pyramid = ds.gd.create_healpix_pyramid(max_level=level, weights_path=weights_file)
+
+    gd.save_pyramid(
+        pyramid,
+        "s3://my-bucket/icon/hourly",
+        s3_options=gd.get_s3_options("https://s3.example.org", "~/.s3-credentials.json"),
+    )
+    ```
+
+=== "Functions"
+
+    ```python
+    ds = xr.open_mfdataset("icon_output_*.nc")
+
+    pyramid = gd.create_healpix_pyramid(ds, max_level=level, weights_path=weights_file)
+
+    gd.save_pyramid(
+        pyramid,
+        "s3://my-bucket/icon/hourly",
+        s3_options=gd.get_s3_options("https://s3.example.org", "~/.s3-credentials.json"),
+    )
+    ```
 
 The cells of the data must be in the order of the grid file. ICON GRIB
 files read with cfgrib name the cell dimension `values`; rename it so the

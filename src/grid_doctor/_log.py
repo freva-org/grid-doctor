@@ -144,6 +144,14 @@ def setup_logging(
         :mod:`logging` format string.
     datefmt : str, optional
         Date format string.
+
+    Examples
+    --------
+    ```python
+    gd.setup_logging()                  # warnings and errors
+    gd.setup_logging(verbosity=1)       # INFO, like one -v
+    gd.setup_logging(level="DEBUG")
+    ```
     """
     if not logging.root.handlers:
         handler = logging.StreamHandler()

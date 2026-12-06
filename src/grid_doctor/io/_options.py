@@ -55,6 +55,17 @@ def chunk_for_target_store_size(
     -------
     dict[str, int]
         Chunk sizes, e.g. {"time": 5, "cell": 786432}.
+
+    Examples
+    --------
+    ```python
+    gd.chunk_for_target_store_size(level=10)
+    # {'time': 1, 'cell': 12582912}: whole maps per chunk
+    gd.chunk_for_target_store_size(level=10, access="time_series", ntime=8760)
+    # {'time': 8760, 'cell': 957}: long time series of few cells
+
+    pyramid[10] = pyramid[10].chunk(gd.chunk_for_target_store_size(level=10))
+    ```
     """
     nside = 2**level
     ncell = 12 * nside * nside
@@ -110,6 +121,15 @@ def get_s3_options(
     -------
     dict[str, str]
         Options for `s3fs.S3FileSystem`.
+
+    Examples
+    --------
+    ```python
+    s3 = gd.get_s3_options("https://s3.example.org", "/home/user/.s3-secrets.json")
+    gd.save_pyramid(pyramid, "s3://bucket/t2m", s3)
+    ```
+
+    The secrets file is JSON: ``{"accessKey": "...", "secretKey": "..."}``.
     """
     secrets: dict[str, str] = json.loads(Path(secrets_file).read_text())
     return {

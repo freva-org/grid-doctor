@@ -14,8 +14,8 @@ hpx = ds.gd.regrid_to_healpix(level)       # one level
 hpx.gd.save_store("s3://bucket/tas")       # writes level_<n>.zarr
 alps = hpx.gd.select_bbox(lon=(5, 17), lat=(43, 49))
 
-dt = xr.open_datatree("s3://bucket/tas.zarr", engine="zarr")
-dt.gd.save_store("/work/tas")              # a pyramid held as a DataTree
+dt = xr.DataTree.from_dict({f"level_{n}": lvl for n, lvl in pyramid.items()})
+dt.gd.save_store("s3://bucket/tas.zarr", structure="multiscales")
 ```
 
 For large conversions on an HPC system,
@@ -167,6 +167,15 @@ class DatasetAccessor:
         -------
         pathlib.Path
             Path to the generated NetCDF weight file.
+
+        Examples
+        --------
+        ```python
+        hpx = ds.gd.regrid_to_healpix()               # level from the source resolution
+        hpx = ds.gd.regrid_to_healpix(9)
+        hpx = landuse.gd.regrid_to_healpix(9, method="nearest")
+        hpx = ocean.gd.regrid_to_healpix(8, missing_policy="propagate")
+        ```
         """
         return regrid_to_healpix(
             self._ds,
@@ -257,6 +266,17 @@ class DatasetAccessor:
             -------
             dict[int, xarray.Dataset]
             Pyramid keyed by level.
+
+        Examples
+        --------
+        ```python
+        pyramid = ds.gd.create_healpix_pyramid()          # finest level from the resolution
+        pyramid = ds.gd.create_healpix_pyramid(9, 3)      # levels 9 down to 3
+        gd.save_pyramid(pyramid, "/work/ab1234/t2m")
+
+        classes = landuse.gd.create_healpix_pyramid(9, method="nearest")
+        sst = ocean.gd.create_healpix_pyramid(8, valid_fraction=["sst"])
+        ```
         """
         return create_healpix_pyramid(
             self._ds,
@@ -344,6 +364,14 @@ class DatasetAccessor:
         --------
         [`apply_weight_file`][grid_doctor.remap.apply_weight_file]:
             Apply a previously generated weight file.
+
+        Examples
+        --------
+        ```python
+        path = ds.gd.compute_healpix_weights(9)
+        path = ds.gd.compute_healpix_weights(12, prefer_offline=True, nproc=128)
+        hpx = other.gd.apply_weight_file(path)
+        ```
         """
         return compute_healpix_weights(
             self._ds,
@@ -564,6 +592,15 @@ class DatasetAccessor:
         -------
         WriteTask
             *task* itself, after its data has been written.
+
+        Examples
+        --------
+        ```python
+        options = {"max_level": 10, "method": "conservative"}
+        manifest = gd.load_manifest("/work/ab1234/icon")
+        task = manifest.tasks[int(os.environ["SLURM_ARRAY_TASK_ID"])]
+        ds.gd.write_pyramid_task(task, **options)       # same options as for the init
+        ```
         """
         build = cast(PyramidOptions, {key: value for key, value in kwargs.items() if key != "s3_options"})
         region = {dim: index for dim, index in task.isel().items() if dim in self._ds.dims}
@@ -576,6 +613,13 @@ class DatasetAccessor:
         For HEALPix data, the level recorded in its metadata.  For other
         grids, the level matching their estimated horizontal resolution
         (resolution_to_healpix_level(get_latlon_resolution(ds))).
+
+        Examples
+        --------
+        ```python
+        xr.open_dataset("era5_t2m.nc").gd.get_healpix_level()     # 8 for 0.25 degrees
+        ds.gd.regrid_to_healpix(6).gd.get_healpix_level()          # 6, from the metadata
+        ```
         """
         if has_healpix_metadata(self._ds):
             return HealpixMetadata.from_dataset(self._ds).grid.level
@@ -614,6 +658,13 @@ class DatasetAccessor:
             Compact subset: ``cell`` coordinate holds the requested IDs,
             cell-centre ``latitude``/``longitude`` are attached, and the
             subset is marked sparse.
+
+        Examples
+        --------
+        ```python
+        three = level.gd.select_cells([1000, 1001, 1002])
+        same = precip.gd.select_cells(alps.cell.values)
+        ```
         """
         return select_cells(
             self._ds,
@@ -659,6 +710,13 @@ class DatasetAccessor:
         -------
         xarray.Dataset
             Compact subset covering the box.
+
+        Examples
+        --------
+        ```python
+        alps = level.gd.select_bbox(lon=(5, 17), lat=(43, 49))
+        europe = level.gd.select_bbox(lon=(-10, 30), lat=(35, 70), load=False)
+        ```
         """
         return select_bbox(
             self._ds,
@@ -698,6 +756,12 @@ class DatasetAccessor:
         -------
         xarray.Dataset
             Compact subset covering the cone.
+
+        Examples
+        --------
+        ```python
+        berlin = level.gd.select_cone(lon=13.41, lat=52.52, radius=0.5)   # degrees
+        ```
         """
         return select_cone(
             self._ds,
@@ -739,6 +803,13 @@ class DatasetAccessor:
         xarray.Dataset
             Subset with ``cell``, ``latitude``, ``longitude``, and ``crs``
             coordinates and grid-doctor metadata, marked sparse.
+
+        Examples
+        --------
+        ```python
+        part = level16.isel(cell=slice(0, 1_000_000))
+        part = part.gd.attach_cell_coords(np.arange(0, 1_000_000), level=16)
+        ```
         """
         return attach_cell_coords(self._ds, cells, level=level, attrs=attrs)
 
@@ -847,6 +918,15 @@ class DataTreeAccessor:
             other value is treated as a local directory path.
         kwargs:
             Other arguments to be passed to [`save_pyramid`][grid_doctor.save_pyramid].
+
+        Examples
+        --------
+        ```python
+        pyramid = ds.gd.create_healpix_pyramid()
+        dt = xr.DataTree.from_dict({f"level_{n}": level for n, level in pyramid.items()})
+        dt.gd.save_store("s3://bucket/t2m.zarr", structure="multiscales")
+        dt.gd.save_store("/work/ab1234/t2m")                    # one store per level
+        ```
         """
         save_pyramid(self._tree_to_pyramid(), path, **kwargs)
 
@@ -902,6 +982,14 @@ class DataTreeAccessor:
         -------
         WriteTask
             *task* itself, after its data has been written.
+
+        Examples
+        --------
+        ```python
+        manifest = dt.gd.init_store("/work/ab1234/t2m", split={"time": 240})
+        for task in manifest.tasks:
+            dt.gd.write_store_task(task)
+        ```
         """
         return write_pyramid_task(self._tree_to_pyramid(), task, s3_options)
 
