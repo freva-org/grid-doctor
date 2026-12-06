@@ -357,7 +357,7 @@ class TestSavePyramidMultiscales:
         They test the coordinate dropping at fine levels (7 keeps them, 11
         drops them), and a full level-11 grid is too big for a unit test.
         """
-        monkeypatch.setattr("grid_doctor.io._save.check_pyramid_levels", lambda pyramid: None)
+        monkeypatch.setattr("grid_doctor.io._save.check_pyramid_levels", lambda pyramid, **_: None)
 
     def _make_pyramid_chunked_coord(self) -> dict[int, xr.Dataset]:
         def _create_dataset(level: int) -> xr.Dataset:
@@ -854,6 +854,15 @@ class TestCheckPyramidLevels:
             xr.Dataset({"t": ("cell", np.zeros(3))}, coords={"cell": [5, 6, 7]}), 9, sparse=True
         )
         check_pyramid_levels({9: subset})
+
+    def test_partial_updates_may_skip_the_cell_dimension(self) -> None:
+        forecast_hours = with_healpix_metadata(xr.Dataset({"forecast_hours": ("time", [0.0, 1.0])}), 2)
+        with pytest.raises(ValueError, match="no 'cell' dimension"):
+            check_pyramid_levels({2: forecast_hours})
+        check_pyramid_levels({2: forecast_hours}, partial=True)
+        check_pyramid_levels({2: xr.Dataset({"forecast_hours": ("time", [0.0])})}, partial=True)
+        with pytest.raises(ValueError, match="level 3 holds HEALPix data of level 2"):
+            check_pyramid_levels({3: forecast_hours}, partial=True)
 
     def test_rejects_mixed_earth_models(self) -> None:
         grid = HealpixGrid(level=0, ellipsoid="WGS84")

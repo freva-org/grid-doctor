@@ -16,6 +16,7 @@ from ._fanout import (
     IfExists,
     StoreExistsError,
     begin_init,
+    describe_grid,
     describe_level,
     finish_init,
     inspect_target,
@@ -54,16 +55,26 @@ already implied by the cell index."""
 # ===================================================================
 
 
-def check_pyramid_levels(pyramid: Mapping[int, xr.Dataset]) -> None:
+def check_pyramid_levels(pyramid: Mapping[int, xr.Dataset], *, partial: bool = False) -> None:
     """Raise unless every dataset of *pyramid* is HEALPix data of its level.
 
-    Every level needs a ``cell`` dimension.  A dataset with HEALPix
+    Every level needs a ``cell`` dimension, unless *partial* is set: then
+    the levels update stores that already exist, and a level without
+    ``cell`` only writes variables such as ``forecast_hours(time)``.  Its
+    HEALPix metadata, if any, is still checked.  A dataset with HEALPix
     metadata must record the level it is stored as, and all levels with
     metadata must share one grid (indexing scheme and earth model):
     otherwise a coarse cell and its children cover different areas.  A
     dataset without metadata must be a full grid of its level
     (``12 * 4**level`` cells).  This stops e.g. un-regridded lat/lon data
     from being written as ``level_<n>.zarr``.
+
+    Parameters
+    ----------
+    pyramid:
+        Mapping of HEALPix level to dataset.
+    partial:
+        Whether the levels are region updates of existing stores.
 
     Raises
     ------
@@ -73,7 +84,7 @@ def check_pyramid_levels(pyramid: Mapping[int, xr.Dataset]) -> None:
     first: tuple[int, HealpixGrid] | None = None
     for level, dataset in pyramid.items():
         cells = dataset.sizes.get(CELL_DIM)
-        if cells is None:
+        if cells is None and not partial:
             raise ValueError(
                 f"Pyramid level {level} is not HEALPix data: it has no {CELL_DIM!r} dimension "
                 f"(dimensions: {dict(dataset.sizes)}).  Regrid it first, e.g. with regrid_to_healpix."
@@ -87,22 +98,16 @@ def check_pyramid_levels(pyramid: Mapping[int, xr.Dataset]) -> None:
             elif replace(grid, level=first[1].level) != first[1]:
                 raise ValueError(
                     f"Pyramid levels {first[0]} and {level} use different HEALPix grids: "
-                    f"{_describe(first[1])} and {_describe(grid)}.  All levels must share one "
+                    f"{describe_grid(first[1])} and {describe_grid(grid)}.  All levels must share one "
                     "indexing scheme and earth model."
                 )
             continue
-        if cells != 12 * 4**level:
+        if cells is not None and cells != 12 * 4**level:
             raise ValueError(
                 f"Pyramid level {level} has {cells} cells but no HEALPix metadata; a full level-{level} "
                 f"grid has {12 * 4**level}.  Subsets need their HEALPix metadata (as written by "
                 "regrid_to_healpix and the select functions)."
             )
-
-
-def _describe(grid: HealpixGrid) -> str:
-    """Return the level-independent part of *grid* for error messages."""
-    radius = "" if grid.earth_radius is None else f", earth_radius={grid.earth_radius}"
-    return f"({grid.indexing_scheme}, ellipsoid={grid.ellipsoid}{radius})"
 
 
 @overload
@@ -498,7 +503,8 @@ def save_pyramid(
     ValueError
         If a dataset is not HEALPix data of the level it is stored as.
     """
-    check_pyramid_levels(pyramid)
+    # mode "r+" and explicit regions update existing stores, see check_pyramid_levels.
+    check_pyramid_levels(pyramid, partial=mode == "r+" or region != "auto")
     fs = get_filesystem(path, s3_options)
 
     if structure == "multiscales":

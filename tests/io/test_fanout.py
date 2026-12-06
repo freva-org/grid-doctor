@@ -13,6 +13,7 @@ import pandas as pd
 import pytest
 import s3fs
 import xarray as xr
+import zarr
 from fsspec.implementations.memory import MemoryFileSystem
 
 import grid_doctor as gd
@@ -23,7 +24,7 @@ from grid_doctor.io import (
     StoreReport,
 )
 from grid_doctor.io import _fanout as fanout
-from grid_doctor.io._fanout import IncompleteStoreError, provenance_differences
+from grid_doctor.io._fanout import IncompleteStoreError, build_differences, provenance_differences
 from grid_doctor.io._save import save_pyramid
 from grid_doctor.pyramid import create_healpix_pyramid
 
@@ -538,6 +539,14 @@ def _hourly(start: str, ntime: int = 6) -> dict[int, xr.Dataset]:
 
 
 class TestCoordinateValues:
+    def test_resume_refuses_different_sparse_cell_ids(self, tmp_path: Path, healpix_ds: xr.Dataset) -> None:
+        planned = gd.select_cells(healpix_ds, np.array([2, 3]))
+        other = gd.select_cells(healpix_ds, np.array([40, 41]))
+        manifest = gd.init_pyramid_store({3: planned}, str(tmp_path))
+        assert gd.init_pyramid_store({3: planned}, str(tmp_path), if_exists="resume") == manifest
+        with pytest.raises(StoreExistsError, match="coordinate 'cell'"):
+            gd.init_pyramid_store({3: other}, str(tmp_path), if_exists="resume")
+
     def test_worker_refuses_different_sparse_cell_ids(
         self, tmp_path: Path, healpix_ds: xr.Dataset
     ) -> None:
@@ -692,6 +701,24 @@ class TestBuildSettings:
         with xr.open_zarr(tmp_path / "level_4.zarr", chunks=None) as stored:
             np.testing.assert_array_equal(stored.temperature.values, planned.temperature.values)
 
+    def test_resume_refuses_other_earth_model(self, tmp_path: Path) -> None:
+        observation = xr.Dataset(
+            {"temperature": ("sample", [20.0])},
+            coords={"lat": ("sample", [45.0]), "lon": ("sample", [24.0])},
+        )
+        planned = gd.bin_to_healpix(observation, 4, ellipsoid="WGS84", source_units="deg")
+        other = gd.bin_to_healpix(observation, 4, ellipsoid="sphere", source_units="deg")
+        gd.init_pyramid_store({4: planned}, str(tmp_path))
+        with pytest.raises(StoreExistsError, match=r"grid: \(nested, ellipsoid=sphere\) != \(nested, ellipsoid=WGS84\)"):
+            gd.init_pyramid_store({4: other}, str(tmp_path), if_exists="resume")
+
+    def test_grid_is_not_compared_without_metadata(self, tmp_path: Path) -> None:
+        pyramid = _pyramid()
+        manifest = gd.init_pyramid_store(pyramid, str(tmp_path), split={"time": 2})
+        bare = {level: ds.drop_vars("crs").drop_attrs(deep=False) for level, ds in pyramid.items()}
+        _run_all(bare, manifest.tasks)
+        assert gd.check_pyramid_store(manifest).complete
+
     def test_worker_with_other_coarsen_mode_writes_nothing(self, tmp_path: Path) -> None:
         source = _source()
         pyramid = _pyramid(source)
@@ -725,4 +752,13 @@ class TestBuildSettings:
         ) == [
             "method: 'nearest' != 'conservative' at init",
             "min_valid_fraction: 0.5 != 1.0 at init",
+        ]
+
+    def test_store_without_healpix_crs_compares_provenance_only(self, healpix_ds: xr.Dataset) -> None:
+        group = zarr.open_group(zarr.storage.MemoryStore(), mode="w")
+        group.attrs["grid_doctor_method"] = "conservative"
+        assert build_differences(healpix_ds, group) == []
+        group.create_array("crs", shape=(), dtype="i4").attrs["grid_mapping_name"] = "latitude_longitude"
+        assert build_differences(healpix_ds.assign_attrs(grid_doctor_method="nearest"), group) == [
+            "method: 'nearest' != 'conservative' at init"
         ]
