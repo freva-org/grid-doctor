@@ -1634,84 +1634,32 @@ coordinates for exactly the cells they return.</p>
     </table>
 
 
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a dataset is not HEALPix data of the level it is stored as.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
             <details class="mkdocstrings-source">
               <summary>Source code in <code>grid_doctor/io/_save.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-372">372</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-373">373</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-374">374</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-375">375</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-376">376</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-377">377</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-378">378</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-379">379</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-380">380</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-381">381</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-382">382</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-383">383</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-384">384</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-385">385</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-386">386</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-387">387</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-388">388</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-389">389</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-390">390</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-391">391</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-392">392</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-393">393</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-394">394</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-395">395</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-396">396</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-397">397</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-398">398</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-399">399</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-400">400</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-401">401</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-402">402</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-403">403</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-404">404</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-405">405</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-406">406</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-407">407</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-408">408</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-409">409</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-410">410</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-411">411</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-412">412</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-413">413</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-414">414</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-415">415</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-416">416</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-417">417</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-418">418</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-419">419</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-420">420</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-421">421</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-422">422</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-423">423</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-424">424</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-425">425</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-426">426</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-427">427</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-428">428</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-429">429</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-430">430</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-431">431</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-432">432</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-433">433</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-434">434</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-435">435</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-436">436</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-437">437</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-438">438</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-439">439</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-440">440</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-441">441</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-442">442</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-443">443</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-444">444</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-445">445</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-446">446</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-447">447</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-447">447</a></span>
 <span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-448">448</a></span>
 <span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-449">449</a></span>
 <span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-450">450</a></span>
@@ -1737,108 +1685,197 @@ coordinates for exactly the cells they return.</p>
 <span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-470">470</a></span>
 <span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-471">471</a></span>
 <span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-472">472</a></span>
-<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-473">473</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.save_pyramid--source--__codelineno-0-372" name="grid_doctor.save_pyramid--source--__codelineno-0-372"></a><span class="k">def</span><span class="w"> </span><span class="nf">save_pyramid</span><span class="p">(</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-373" name="grid_doctor.save_pyramid--source--__codelineno-0-373"></a>    <span class="n">pyramid</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">],</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-374" name="grid_doctor.save_pyramid--source--__codelineno-0-374"></a>    <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-375" name="grid_doctor.save_pyramid--source--__codelineno-0-375"></a>    <span class="n">s3_options</span><span class="p">:</span> <span class="n">S3Options</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-376" name="grid_doctor.save_pyramid--source--__codelineno-0-376"></a>    <span class="o">*</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-377" name="grid_doctor.save_pyramid--source--__codelineno-0-377"></a>    <span class="n">mode</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="s2">"r+"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"a"</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-378" name="grid_doctor.save_pyramid--source--__codelineno-0-378"></a>    <span class="n">region</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">]</span> <span class="o">|</span> <span class="n">Region</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-379" name="grid_doctor.save_pyramid--source--__codelineno-0-379"></a>    <span class="n">zarr_format</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-380" name="grid_doctor.save_pyramid--source--__codelineno-0-380"></a>    <span class="n">encoding</span><span class="p">:</span> <span class="n">PyramidEncoding</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-381" name="grid_doctor.save_pyramid--source--__codelineno-0-381"></a>    <span class="n">write_coords</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-382" name="grid_doctor.save_pyramid--source--__codelineno-0-382"></a>    <span class="n">structure</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"flat"</span><span class="p">,</span> <span class="s2">"multiscales"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"flat"</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-383" name="grid_doctor.save_pyramid--source--__codelineno-0-383"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-384" name="grid_doctor.save_pyramid--source--__codelineno-0-384"></a><span class="w">    </span><span class="sd">"""Write a HEALPix pyramid to Zarr stores on S3 or local disk.</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-385" name="grid_doctor.save_pyramid--source--__codelineno-0-385"></a>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-386" name="grid_doctor.save_pyramid--source--__codelineno-0-386"></a><span class="sd">    Each level is stored below ``"&lt;path&gt;/level_&lt;level&gt;.zarr"``.</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-387" name="grid_doctor.save_pyramid--source--__codelineno-0-387"></a>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-388" name="grid_doctor.save_pyramid--source--__codelineno-0-388"></a><span class="sd">    Parameters</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-389" name="grid_doctor.save_pyramid--source--__codelineno-0-389"></a><span class="sd">    ----------</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-390" name="grid_doctor.save_pyramid--source--__codelineno-0-390"></a><span class="sd">    pyramid:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-391" name="grid_doctor.save_pyramid--source--__codelineno-0-391"></a><span class="sd">        Mapping of HEALPix level to dataset.</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-392" name="grid_doctor.save_pyramid--source--__codelineno-0-392"></a><span class="sd">    path:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-393" name="grid_doctor.save_pyramid--source--__codelineno-0-393"></a><span class="sd">        Target prefix.  An ``"s3://bucket/pyramid"`` URL writes to S3; any</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-394" name="grid_doctor.save_pyramid--source--__codelineno-0-394"></a><span class="sd">        other value is treated as a local directory path.</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-395" name="grid_doctor.save_pyramid--source--__codelineno-0-395"></a><span class="sd">    s3_options:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-396" name="grid_doctor.save_pyramid--source--__codelineno-0-396"></a><span class="sd">        Options forwarded to :class:`s3fs.S3FileSystem`.  Only used for S3</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-397" name="grid_doctor.save_pyramid--source--__codelineno-0-397"></a><span class="sd">        targets; ignored (and optional) for local paths.</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-398" name="grid_doctor.save_pyramid--source--__codelineno-0-398"></a><span class="sd">    mode:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-399" name="grid_doctor.save_pyramid--source--__codelineno-0-399"></a><span class="sd">        Zarr write mode.</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-400" name="grid_doctor.save_pyramid--source--__codelineno-0-400"></a><span class="sd">    region:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-401" name="grid_doctor.save_pyramid--source--__codelineno-0-401"></a><span class="sd">        Region writes for partial updates.</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-402" name="grid_doctor.save_pyramid--source--__codelineno-0-402"></a><span class="sd">    zarr_format:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-403" name="grid_doctor.save_pyramid--source--__codelineno-0-403"></a><span class="sd">        Zarr format version.</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-404" name="grid_doctor.save_pyramid--source--__codelineno-0-404"></a><span class="sd">    encoding:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-405" name="grid_doctor.save_pyramid--source--__codelineno-0-405"></a><span class="sd">        Per-level encoding dictionaries.</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-406" name="grid_doctor.save_pyramid--source--__codelineno-0-406"></a><span class="sd">    write_coords:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-407" name="grid_doctor.save_pyramid--source--__codelineno-0-407"></a><span class="sd">        Whether to materialise the ``cell``/``latitude``/``longitude``</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-408" name="grid_doctor.save_pyramid--source--__codelineno-0-408"></a><span class="sd">        coordinate arrays in the store.  HEALPix coordinates are a pure</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-409" name="grid_doctor.save_pyramid--source--__codelineno-0-409"></a><span class="sd">        function of the cell index, and above roughly level 10 the</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-410" name="grid_doctor.save_pyramid--source--__codelineno-0-410"></a><span class="sd">        arrays dwarf regional payloads (hundreds of GB at level 16, and</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-411" name="grid_doctor.save_pyramid--source--__codelineno-0-411"></a><span class="sd">        they are never fill values, so chunk elision cannot help).</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-412" name="grid_doctor.save_pyramid--source--__codelineno-0-412"></a><span class="sd">        ``"auto"`` (default) writes coordinates for levels up to</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-413" name="grid_doctor.save_pyramid--source--__codelineno-0-413"></a><span class="sd">        :data:`WRITE_COORDS_MAX_LEVEL` and omits them above; ``True`` /</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-414" name="grid_doctor.save_pyramid--source--__codelineno-0-414"></a><span class="sd">        ``False`` force either behaviour for all levels.  Coordinate-</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-415" name="grid_doctor.save_pyramid--source--__codelineno-0-415"></a><span class="sd">        less stores keep the ``crs`` grid mapping, are marked as having</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-416" name="grid_doctor.save_pyramid--source--__codelineno-0-416"></a><span class="sd">        implicit coordinates (see</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-417" name="grid_doctor.save_pyramid--source--__codelineno-0-417"></a><span class="sd">        [`HealpixMetadata`][grid_doctor.metadata.HealpixMetadata]), and are</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-418" name="grid_doctor.save_pyramid--source--__codelineno-0-418"></a><span class="sd">        meant to be accessed through the region selectors</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-419" name="grid_doctor.save_pyramid--source--__codelineno-0-419"></a><span class="sd">        ([`select_bbox`][grid_doctor.select_bbox],</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-420" name="grid_doctor.save_pyramid--source--__codelineno-0-420"></a><span class="sd">        [`select_cells`][grid_doctor.select_cells]), which reconstruct</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-421" name="grid_doctor.save_pyramid--source--__codelineno-0-421"></a><span class="sd">        coordinates for exactly the cells they return.</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-422" name="grid_doctor.save_pyramid--source--__codelineno-0-422"></a><span class="sd">    structure: Specify whether to write the datasets in the pyramid to</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-423" name="grid_doctor.save_pyramid--source--__codelineno-0-423"></a><span class="sd">        separate stores ('flat'), or combine them into a datatree</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-424" name="grid_doctor.save_pyramid--source--__codelineno-0-424"></a><span class="sd">        ('multiscales').</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-425" name="grid_doctor.save_pyramid--source--__codelineno-0-425"></a><span class="sd">    """</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-426" name="grid_doctor.save_pyramid--source--__codelineno-0-426"></a>    <span class="n">fs</span> <span class="o">=</span> <span class="n">get_filesystem</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">s3_options</span><span class="p">)</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-427" name="grid_doctor.save_pyramid--source--__codelineno-0-427"></a>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-428" name="grid_doctor.save_pyramid--source--__codelineno-0-428"></a>    <span class="k">if</span> <span class="n">structure</span> <span class="o">==</span> <span class="s2">"multiscales"</span><span class="p">:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-429" name="grid_doctor.save_pyramid--source--__codelineno-0-429"></a>        <span class="n">_save_multiscale</span><span class="p">(</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-430" name="grid_doctor.save_pyramid--source--__codelineno-0-430"></a>            <span class="n">pyramid</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-431" name="grid_doctor.save_pyramid--source--__codelineno-0-431"></a>            <span class="n">path</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-432" name="grid_doctor.save_pyramid--source--__codelineno-0-432"></a>            <span class="n">fs</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-433" name="grid_doctor.save_pyramid--source--__codelineno-0-433"></a>            <span class="n">mode</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-434" name="grid_doctor.save_pyramid--source--__codelineno-0-434"></a>            <span class="n">region</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-435" name="grid_doctor.save_pyramid--source--__codelineno-0-435"></a>            <span class="n">zarr_format</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-436" name="grid_doctor.save_pyramid--source--__codelineno-0-436"></a>            <span class="n">encoding</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-437" name="grid_doctor.save_pyramid--source--__codelineno-0-437"></a>            <span class="n">write_coords</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-438" name="grid_doctor.save_pyramid--source--__codelineno-0-438"></a>        <span class="p">)</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-439" name="grid_doctor.save_pyramid--source--__codelineno-0-439"></a>        <span class="k">return</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-440" name="grid_doctor.save_pyramid--source--__codelineno-0-440"></a>    <span class="c1"># Stores are initialised per level; the data of all levels is written</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-441" name="grid_doctor.save_pyramid--source--__codelineno-0-441"></a>    <span class="c1"># in one pass (see grid_doctor.io._zarr for why).</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-442" name="grid_doctor.save_pyramid--source--__codelineno-0-442"></a>    <span class="n">deferred</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">DeferredWrite</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-443" name="grid_doctor.save_pyramid--source--__codelineno-0-443"></a>    <span class="n">encoding</span> <span class="o">=</span> <span class="n">encoding</span> <span class="ow">or</span> <span class="p">{}</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-444" name="grid_doctor.save_pyramid--source--__codelineno-0-444"></a>    <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">dataset</span> <span class="ow">in</span> <span class="n">pyramid</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-445" name="grid_doctor.save_pyramid--source--__codelineno-0-445"></a>        <span class="n">dataset</span> <span class="o">=</span> <span class="n">maybe_drop_coordinates</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">write_coords</span><span class="p">,</span> <span class="n">WRITE_COORDS_MAX_LEVEL</span><span class="p">)</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-446" name="grid_doctor.save_pyramid--source--__codelineno-0-446"></a>        <span class="n">store_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"level_</span><span class="si">{</span><span class="n">level</span><span class="si">}</span><span class="s2">"</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-447" name="grid_doctor.save_pyramid--source--__codelineno-0-447"></a>        <span class="n">root_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">store_name</span><span class="si">}</span><span class="s2">.zarr"</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-448" name="grid_doctor.save_pyramid--source--__codelineno-0-448"></a>        <span class="n">store</span> <span class="o">=</span> <span class="n">get_store</span><span class="p">(</span><span class="n">root_path</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-449" name="grid_doctor.save_pyramid--source--__codelineno-0-449"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Writing HEALPix to </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-450" name="grid_doctor.save_pyramid--source--__codelineno-0-450"></a>        <span class="n">zarr_options</span> <span class="o">=</span> <span class="n">get_zarr_options</span><span class="p">(</span><span class="n">mode</span><span class="p">,</span> <span class="n">zarr_format</span><span class="p">,</span> <span class="n">encoding</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-451" name="grid_doctor.save_pyramid--source--__codelineno-0-451"></a>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-452" name="grid_doctor.save_pyramid--source--__codelineno-0-452"></a>        <span class="k">if</span> <span class="n">region</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-453" name="grid_doctor.save_pyramid--source--__codelineno-0-453"></a>            <span class="n">dataset</span><span class="o">.</span><span class="n">to_zarr</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="o">**</span><span class="n">zarr_options</span><span class="p">)</span>  <span class="c1"># type: ignore[call-overload]</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-454" name="grid_doctor.save_pyramid--source--__codelineno-0-454"></a>            <span class="n">written</span><span class="p">,</span> <span class="n">write_region</span> <span class="o">=</span> <span class="n">dataset</span><span class="p">,</span> <span class="kc">None</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-455" name="grid_doctor.save_pyramid--source--__codelineno-0-455"></a>        <span class="k">else</span><span class="p">:</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-456" name="grid_doctor.save_pyramid--source--__codelineno-0-456"></a>            <span class="c1"># Fill in the region of data.</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-457" name="grid_doctor.save_pyramid--source--__codelineno-0-457"></a>            <span class="n">written</span> <span class="o">=</span> <span class="n">prepare_region_dataset</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">region</span><span class="p">)</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-458" name="grid_doctor.save_pyramid--source--__codelineno-0-458"></a>            <span class="n">written</span><span class="o">.</span><span class="n">to_zarr</span><span class="p">(</span>  <span class="c1"># type: ignore[call-overload]</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-459" name="grid_doctor.save_pyramid--source--__codelineno-0-459"></a>                <span class="n">store</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-460" name="grid_doctor.save_pyramid--source--__codelineno-0-460"></a>                <span class="n">region</span><span class="o">=</span><span class="n">region</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-461" name="grid_doctor.save_pyramid--source--__codelineno-0-461"></a>                <span class="o">**</span><span class="n">zarr_options</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-462" name="grid_doctor.save_pyramid--source--__codelineno-0-462"></a>            <span class="p">)</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-463" name="grid_doctor.save_pyramid--source--__codelineno-0-463"></a>            <span class="n">write_region</span> <span class="o">=</span> <span class="n">region</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-464" name="grid_doctor.save_pyramid--source--__codelineno-0-464"></a>        <span class="n">deferred</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-465" name="grid_doctor.save_pyramid--source--__codelineno-0-465"></a>            <span class="n">deferred_writes</span><span class="p">(</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-466" name="grid_doctor.save_pyramid--source--__codelineno-0-466"></a>                <span class="n">written</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-467" name="grid_doctor.save_pyramid--source--__codelineno-0-467"></a>                <span class="n">store</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-468" name="grid_doctor.save_pyramid--source--__codelineno-0-468"></a>                <span class="n">encoding</span><span class="o">=</span><span class="n">zarr_options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"encoding"</span><span class="p">),</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-469" name="grid_doctor.save_pyramid--source--__codelineno-0-469"></a>                <span class="n">region</span><span class="o">=</span><span class="n">write_region</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-470" name="grid_doctor.save_pyramid--source--__codelineno-0-470"></a>                <span class="n">zarr_format</span><span class="o">=</span><span class="n">zarr_format</span><span class="p">,</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-471" name="grid_doctor.save_pyramid--source--__codelineno-0-471"></a>            <span class="p">)</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-472" name="grid_doctor.save_pyramid--source--__codelineno-0-472"></a>        <span class="p">)</span>
-<a id="grid_doctor.save_pyramid--source--__codelineno-0-473" name="grid_doctor.save_pyramid--source--__codelineno-0-473"></a>    <span class="n">store_all</span><span class="p">(</span><span class="n">deferred</span><span class="p">)</span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-473">473</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-474">474</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-475">475</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-476">476</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-477">477</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-478">478</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-479">479</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-480">480</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-481">481</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-482">482</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-483">483</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-484">484</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-485">485</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-486">486</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-487">487</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-488">488</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-489">489</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-490">490</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-491">491</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-492">492</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-493">493</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-494">494</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-495">495</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-496">496</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-497">497</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-498">498</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-499">499</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-500">500</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-501">501</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-502">502</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-503">503</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-504">504</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-505">505</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-506">506</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-507">507</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-508">508</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-509">509</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-510">510</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-511">511</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-512">512</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-513">513</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-514">514</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-515">515</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-516">516</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-517">517</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-518">518</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-519">519</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-520">520</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-521">521</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-522">522</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-523">523</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-524">524</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-525">525</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-526">526</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-527">527</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-528">528</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-529">529</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-530">530</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-531">531</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-532">532</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-533">533</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-534">534</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-535">535</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-536">536</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-537">537</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-538">538</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-539">539</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-540">540</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-541">541</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-542">542</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-543">543</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-544">544</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-545">545</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-546">546</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-547">547</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-548">548</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-549">549</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-550">550</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-551">551</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-552">552</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-553">553</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-554">554</a></span>
+<span class="normal"><a href="#grid_doctor.save_pyramid--source--__codelineno-0-555">555</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.save_pyramid--source--__codelineno-0-447" name="grid_doctor.save_pyramid--source--__codelineno-0-447"></a><span class="k">def</span><span class="w"> </span><span class="nf">save_pyramid</span><span class="p">(</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-448" name="grid_doctor.save_pyramid--source--__codelineno-0-448"></a>    <span class="n">pyramid</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">],</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-449" name="grid_doctor.save_pyramid--source--__codelineno-0-449"></a>    <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-450" name="grid_doctor.save_pyramid--source--__codelineno-0-450"></a>    <span class="n">s3_options</span><span class="p">:</span> <span class="n">S3Options</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-451" name="grid_doctor.save_pyramid--source--__codelineno-0-451"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-452" name="grid_doctor.save_pyramid--source--__codelineno-0-452"></a>    <span class="n">mode</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="s2">"r+"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"a"</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-453" name="grid_doctor.save_pyramid--source--__codelineno-0-453"></a>    <span class="n">region</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">]</span> <span class="o">|</span> <span class="n">Region</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-454" name="grid_doctor.save_pyramid--source--__codelineno-0-454"></a>    <span class="n">zarr_format</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-455" name="grid_doctor.save_pyramid--source--__codelineno-0-455"></a>    <span class="n">encoding</span><span class="p">:</span> <span class="n">PyramidEncoding</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-456" name="grid_doctor.save_pyramid--source--__codelineno-0-456"></a>    <span class="n">write_coords</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-457" name="grid_doctor.save_pyramid--source--__codelineno-0-457"></a>    <span class="n">structure</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"flat"</span><span class="p">,</span> <span class="s2">"multiscales"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"flat"</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-458" name="grid_doctor.save_pyramid--source--__codelineno-0-458"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-459" name="grid_doctor.save_pyramid--source--__codelineno-0-459"></a><span class="w">    </span><span class="sd">"""Write a HEALPix pyramid to Zarr stores on S3 or local disk.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-460" name="grid_doctor.save_pyramid--source--__codelineno-0-460"></a>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-461" name="grid_doctor.save_pyramid--source--__codelineno-0-461"></a><span class="sd">    Each level is stored below ``"&lt;path&gt;/level_&lt;level&gt;.zarr"``.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-462" name="grid_doctor.save_pyramid--source--__codelineno-0-462"></a>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-463" name="grid_doctor.save_pyramid--source--__codelineno-0-463"></a><span class="sd">    Parameters</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-464" name="grid_doctor.save_pyramid--source--__codelineno-0-464"></a><span class="sd">    ----------</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-465" name="grid_doctor.save_pyramid--source--__codelineno-0-465"></a><span class="sd">    pyramid:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-466" name="grid_doctor.save_pyramid--source--__codelineno-0-466"></a><span class="sd">        Mapping of HEALPix level to dataset.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-467" name="grid_doctor.save_pyramid--source--__codelineno-0-467"></a><span class="sd">    path:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-468" name="grid_doctor.save_pyramid--source--__codelineno-0-468"></a><span class="sd">        Target prefix.  An ``"s3://bucket/pyramid"`` URL writes to S3; any</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-469" name="grid_doctor.save_pyramid--source--__codelineno-0-469"></a><span class="sd">        other value is treated as a local directory path.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-470" name="grid_doctor.save_pyramid--source--__codelineno-0-470"></a><span class="sd">    s3_options:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-471" name="grid_doctor.save_pyramid--source--__codelineno-0-471"></a><span class="sd">        Options forwarded to :class:`s3fs.S3FileSystem`.  Only used for S3</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-472" name="grid_doctor.save_pyramid--source--__codelineno-0-472"></a><span class="sd">        targets; ignored (and optional) for local paths.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-473" name="grid_doctor.save_pyramid--source--__codelineno-0-473"></a><span class="sd">    mode:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-474" name="grid_doctor.save_pyramid--source--__codelineno-0-474"></a><span class="sd">        Zarr write mode.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-475" name="grid_doctor.save_pyramid--source--__codelineno-0-475"></a><span class="sd">    region:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-476" name="grid_doctor.save_pyramid--source--__codelineno-0-476"></a><span class="sd">        Region writes for partial updates.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-477" name="grid_doctor.save_pyramid--source--__codelineno-0-477"></a><span class="sd">    zarr_format:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-478" name="grid_doctor.save_pyramid--source--__codelineno-0-478"></a><span class="sd">        Zarr format version.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-479" name="grid_doctor.save_pyramid--source--__codelineno-0-479"></a><span class="sd">    encoding:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-480" name="grid_doctor.save_pyramid--source--__codelineno-0-480"></a><span class="sd">        Per-level encoding dictionaries.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-481" name="grid_doctor.save_pyramid--source--__codelineno-0-481"></a><span class="sd">    write_coords:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-482" name="grid_doctor.save_pyramid--source--__codelineno-0-482"></a><span class="sd">        Whether to materialise the ``cell``/``latitude``/``longitude``</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-483" name="grid_doctor.save_pyramid--source--__codelineno-0-483"></a><span class="sd">        coordinate arrays in the store.  HEALPix coordinates are a pure</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-484" name="grid_doctor.save_pyramid--source--__codelineno-0-484"></a><span class="sd">        function of the cell index, and above roughly level 10 the</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-485" name="grid_doctor.save_pyramid--source--__codelineno-0-485"></a><span class="sd">        arrays dwarf regional payloads (hundreds of GB at level 16, and</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-486" name="grid_doctor.save_pyramid--source--__codelineno-0-486"></a><span class="sd">        they are never fill values, so chunk elision cannot help).</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-487" name="grid_doctor.save_pyramid--source--__codelineno-0-487"></a><span class="sd">        ``"auto"`` (default) writes coordinates for levels up to</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-488" name="grid_doctor.save_pyramid--source--__codelineno-0-488"></a><span class="sd">        :data:`WRITE_COORDS_MAX_LEVEL` and omits them above; ``True`` /</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-489" name="grid_doctor.save_pyramid--source--__codelineno-0-489"></a><span class="sd">        ``False`` force either behaviour for all levels.  Coordinate-</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-490" name="grid_doctor.save_pyramid--source--__codelineno-0-490"></a><span class="sd">        less stores keep the ``crs`` grid mapping, are marked as having</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-491" name="grid_doctor.save_pyramid--source--__codelineno-0-491"></a><span class="sd">        implicit coordinates (see</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-492" name="grid_doctor.save_pyramid--source--__codelineno-0-492"></a><span class="sd">        [`HealpixMetadata`][grid_doctor.metadata.HealpixMetadata]), and are</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-493" name="grid_doctor.save_pyramid--source--__codelineno-0-493"></a><span class="sd">        meant to be accessed through the region selectors</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-494" name="grid_doctor.save_pyramid--source--__codelineno-0-494"></a><span class="sd">        ([`select_bbox`][grid_doctor.select_bbox],</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-495" name="grid_doctor.save_pyramid--source--__codelineno-0-495"></a><span class="sd">        [`select_cells`][grid_doctor.select_cells]), which reconstruct</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-496" name="grid_doctor.save_pyramid--source--__codelineno-0-496"></a><span class="sd">        coordinates for exactly the cells they return.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-497" name="grid_doctor.save_pyramid--source--__codelineno-0-497"></a><span class="sd">    structure: Specify whether to write the datasets in the pyramid to</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-498" name="grid_doctor.save_pyramid--source--__codelineno-0-498"></a><span class="sd">        separate stores ('flat'), or combine them into a datatree</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-499" name="grid_doctor.save_pyramid--source--__codelineno-0-499"></a><span class="sd">        ('multiscales').</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-500" name="grid_doctor.save_pyramid--source--__codelineno-0-500"></a>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-501" name="grid_doctor.save_pyramid--source--__codelineno-0-501"></a><span class="sd">    Raises</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-502" name="grid_doctor.save_pyramid--source--__codelineno-0-502"></a><span class="sd">    ------</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-503" name="grid_doctor.save_pyramid--source--__codelineno-0-503"></a><span class="sd">    ValueError</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-504" name="grid_doctor.save_pyramid--source--__codelineno-0-504"></a><span class="sd">        If a dataset is not HEALPix data of the level it is stored as.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-505" name="grid_doctor.save_pyramid--source--__codelineno-0-505"></a><span class="sd">    """</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-506" name="grid_doctor.save_pyramid--source--__codelineno-0-506"></a>    <span class="c1"># mode "r+" and explicit regions update existing stores, see check_pyramid_levels.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-507" name="grid_doctor.save_pyramid--source--__codelineno-0-507"></a>    <span class="n">check_pyramid_levels</span><span class="p">(</span><span class="n">pyramid</span><span class="p">,</span> <span class="n">partial</span><span class="o">=</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"r+"</span> <span class="ow">or</span> <span class="n">region</span> <span class="o">!=</span> <span class="s2">"auto"</span><span class="p">)</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-508" name="grid_doctor.save_pyramid--source--__codelineno-0-508"></a>    <span class="n">fs</span> <span class="o">=</span> <span class="n">get_filesystem</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">s3_options</span><span class="p">)</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-509" name="grid_doctor.save_pyramid--source--__codelineno-0-509"></a>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-510" name="grid_doctor.save_pyramid--source--__codelineno-0-510"></a>    <span class="k">if</span> <span class="n">structure</span> <span class="o">==</span> <span class="s2">"multiscales"</span><span class="p">:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-511" name="grid_doctor.save_pyramid--source--__codelineno-0-511"></a>        <span class="n">_save_multiscale</span><span class="p">(</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-512" name="grid_doctor.save_pyramid--source--__codelineno-0-512"></a>            <span class="n">pyramid</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-513" name="grid_doctor.save_pyramid--source--__codelineno-0-513"></a>            <span class="n">path</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-514" name="grid_doctor.save_pyramid--source--__codelineno-0-514"></a>            <span class="n">fs</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-515" name="grid_doctor.save_pyramid--source--__codelineno-0-515"></a>            <span class="n">mode</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-516" name="grid_doctor.save_pyramid--source--__codelineno-0-516"></a>            <span class="n">region</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-517" name="grid_doctor.save_pyramid--source--__codelineno-0-517"></a>            <span class="n">zarr_format</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-518" name="grid_doctor.save_pyramid--source--__codelineno-0-518"></a>            <span class="n">encoding</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-519" name="grid_doctor.save_pyramid--source--__codelineno-0-519"></a>            <span class="n">write_coords</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-520" name="grid_doctor.save_pyramid--source--__codelineno-0-520"></a>        <span class="p">)</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-521" name="grid_doctor.save_pyramid--source--__codelineno-0-521"></a>        <span class="k">return</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-522" name="grid_doctor.save_pyramid--source--__codelineno-0-522"></a>    <span class="c1"># Stores are initialised per level; the data of all levels is written</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-523" name="grid_doctor.save_pyramid--source--__codelineno-0-523"></a>    <span class="c1"># in one pass (see grid_doctor.io._zarr for why).</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-524" name="grid_doctor.save_pyramid--source--__codelineno-0-524"></a>    <span class="n">deferred</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">DeferredWrite</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-525" name="grid_doctor.save_pyramid--source--__codelineno-0-525"></a>    <span class="n">encoding</span> <span class="o">=</span> <span class="n">encoding</span> <span class="ow">or</span> <span class="p">{}</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-526" name="grid_doctor.save_pyramid--source--__codelineno-0-526"></a>    <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">dataset</span> <span class="ow">in</span> <span class="n">pyramid</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-527" name="grid_doctor.save_pyramid--source--__codelineno-0-527"></a>        <span class="n">dataset</span> <span class="o">=</span> <span class="n">maybe_drop_coordinates</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">write_coords</span><span class="p">,</span> <span class="n">WRITE_COORDS_MAX_LEVEL</span><span class="p">)</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-528" name="grid_doctor.save_pyramid--source--__codelineno-0-528"></a>        <span class="n">store_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"level_</span><span class="si">{</span><span class="n">level</span><span class="si">}</span><span class="s2">"</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-529" name="grid_doctor.save_pyramid--source--__codelineno-0-529"></a>        <span class="n">root_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">store_name</span><span class="si">}</span><span class="s2">.zarr"</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-530" name="grid_doctor.save_pyramid--source--__codelineno-0-530"></a>        <span class="n">store</span> <span class="o">=</span> <span class="n">get_store</span><span class="p">(</span><span class="n">root_path</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-531" name="grid_doctor.save_pyramid--source--__codelineno-0-531"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Writing HEALPix to </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-532" name="grid_doctor.save_pyramid--source--__codelineno-0-532"></a>        <span class="n">zarr_options</span> <span class="o">=</span> <span class="n">get_zarr_options</span><span class="p">(</span><span class="n">mode</span><span class="p">,</span> <span class="n">zarr_format</span><span class="p">,</span> <span class="n">encoding</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-533" name="grid_doctor.save_pyramid--source--__codelineno-0-533"></a>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-534" name="grid_doctor.save_pyramid--source--__codelineno-0-534"></a>        <span class="k">if</span> <span class="n">region</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-535" name="grid_doctor.save_pyramid--source--__codelineno-0-535"></a>            <span class="n">dataset</span><span class="o">.</span><span class="n">to_zarr</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="o">**</span><span class="n">zarr_options</span><span class="p">)</span>  <span class="c1"># type: ignore[call-overload]</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-536" name="grid_doctor.save_pyramid--source--__codelineno-0-536"></a>            <span class="n">written</span><span class="p">,</span> <span class="n">write_region</span> <span class="o">=</span> <span class="n">dataset</span><span class="p">,</span> <span class="kc">None</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-537" name="grid_doctor.save_pyramid--source--__codelineno-0-537"></a>        <span class="k">else</span><span class="p">:</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-538" name="grid_doctor.save_pyramid--source--__codelineno-0-538"></a>            <span class="c1"># Fill in the region of data.</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-539" name="grid_doctor.save_pyramid--source--__codelineno-0-539"></a>            <span class="n">written</span> <span class="o">=</span> <span class="n">prepare_region_dataset</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">region</span><span class="p">)</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-540" name="grid_doctor.save_pyramid--source--__codelineno-0-540"></a>            <span class="n">written</span><span class="o">.</span><span class="n">to_zarr</span><span class="p">(</span>  <span class="c1"># type: ignore[call-overload]</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-541" name="grid_doctor.save_pyramid--source--__codelineno-0-541"></a>                <span class="n">store</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-542" name="grid_doctor.save_pyramid--source--__codelineno-0-542"></a>                <span class="n">region</span><span class="o">=</span><span class="n">region</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-543" name="grid_doctor.save_pyramid--source--__codelineno-0-543"></a>                <span class="o">**</span><span class="n">zarr_options</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-544" name="grid_doctor.save_pyramid--source--__codelineno-0-544"></a>            <span class="p">)</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-545" name="grid_doctor.save_pyramid--source--__codelineno-0-545"></a>            <span class="n">write_region</span> <span class="o">=</span> <span class="n">region</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-546" name="grid_doctor.save_pyramid--source--__codelineno-0-546"></a>        <span class="n">deferred</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-547" name="grid_doctor.save_pyramid--source--__codelineno-0-547"></a>            <span class="n">deferred_writes</span><span class="p">(</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-548" name="grid_doctor.save_pyramid--source--__codelineno-0-548"></a>                <span class="n">written</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-549" name="grid_doctor.save_pyramid--source--__codelineno-0-549"></a>                <span class="n">store</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-550" name="grid_doctor.save_pyramid--source--__codelineno-0-550"></a>                <span class="n">encoding</span><span class="o">=</span><span class="n">zarr_options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"encoding"</span><span class="p">),</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-551" name="grid_doctor.save_pyramid--source--__codelineno-0-551"></a>                <span class="n">region</span><span class="o">=</span><span class="n">write_region</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-552" name="grid_doctor.save_pyramid--source--__codelineno-0-552"></a>                <span class="n">zarr_format</span><span class="o">=</span><span class="n">zarr_format</span><span class="p">,</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-553" name="grid_doctor.save_pyramid--source--__codelineno-0-553"></a>            <span class="p">)</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-554" name="grid_doctor.save_pyramid--source--__codelineno-0-554"></a>        <span class="p">)</span>
+<a id="grid_doctor.save_pyramid--source--__codelineno-0-555" name="grid_doctor.save_pyramid--source--__codelineno-0-555"></a>    <span class="n">store_all</span><span class="p">(</span><span class="n">deferred</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
