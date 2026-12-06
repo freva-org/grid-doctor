@@ -540,6 +540,23 @@ class TestSavePyramidSingleStore:
         np.testing.assert_allclose(stored[1:3], expected[1:3], equal_nan=True)
         assert np.isnan(stored[[0, 3]]).all()
 
+    def test_region_write_updates_only_time_variable(self, tmp_path: Path) -> None:
+        ds = xr.Dataset(
+            {
+                "sst": (("time", "cell"), np.ones((3, 12))),
+                "forecast_hours": ("time", [0.0, 1.0, 2.0]),
+            }
+        ).chunk(time=1)
+        ds = with_healpix_metadata(ds, 0)
+        save_pyramid({0: ds}, str(tmp_path), mode="w")
+
+        update = ds[["forecast_hours"]] + 24
+        save_pyramid({0: update}, str(tmp_path), mode="r+", region={"time": slice(1, 2)})
+
+        with xr.open_zarr(tmp_path / "level_0.zarr") as stored:
+            np.testing.assert_array_equal(stored["forecast_hours"].values, [0.0, 25.0, 2.0])
+            xr.testing.assert_equal(stored["sst"], ds["sst"])
+
     def test_region_write_keeps_stored_packing(self, tmp_path: Path) -> None:
         """Region updates are packed with the store's scale and offset."""
         ds = xr.Dataset({"sst": (("time", "cell"), np.full((2, 12), 280.0))})
