@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import importlib
 from types import ModuleType
+from typing import get_args
 
 import numpy as np
 import xarray as xr
@@ -16,7 +18,7 @@ from ..metadata import (
     HealpixMetadata,
     Provenance,
 )
-from ..types import Ellipsoid, FloatArray
+from ..types import Ellipsoid, FloatArray, IndexingScheme
 from .normalise import _canonical_lon
 
 
@@ -48,11 +50,13 @@ def _require_healpix_geo_module(
     Raises:
         ImportError: When `healpix-geo` is not installed.
     """
+    supported = get_args(IndexingScheme)
+    if grid.indexing_scheme not in supported:
+        raise NotImplementedError(
+            f"indexing_scheme={grid.indexing_scheme!r} is not supported; supported are {', '.join(supported)}."
+        )
     try:
-        if grid.indexing_scheme == "nested":
-            from healpix_geo import nested as module
-        else:
-            from healpix_geo import ring as module
+        module = importlib.import_module(f"healpix_geo.{grid.indexing_scheme}")
     except ImportError as exc:  # pragma: no cover
         raise ImportError("healpix-geo is required to construct HEALPix polygons.") from exc
     return module, {"ellipsoid": grid.ellipsoid}
