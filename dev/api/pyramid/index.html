@@ -2781,11 +2781,7 @@ be in degrees.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>grid_doctor/_geometry/healpix.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-112">112</a></span>
-<span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-113">113</a></span>
-<span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-115">115</a></span>
-<span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-116">116</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-116">116</a></span>
 <span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-117">117</a></span>
 <span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-118">118</a></span>
 <span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-119">119</a></span>
@@ -2806,32 +2802,36 @@ be in degrees.</p>
 <span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-134">134</a></span>
 <span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-135">135</a></span>
 <span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-136">136</a></span>
-<span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-137">137</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-112" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-112"></a><span class="k">def</span><span class="w"> </span><span class="nf">resolution_to_healpix_level</span><span class="p">(</span><span class="n">resolution_deg</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-113" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-113"></a><span class="w">    </span><span class="sd">"""Convert an approximate source resolution to a HEALPix level.</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-114" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-114"></a>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-115" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-115"></a><span class="sd">    The heuristic uses a characteristic HEALPix pixel spacing of about</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-116" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-116"></a><span class="sd">    ``58.6° / 2**level``.</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-117" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-117"></a>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-118" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-118"></a><span class="sd">    Parameters</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-119" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-119"></a><span class="sd">    ----------</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-120" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-120"></a><span class="sd">    resolution_deg:</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-121" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-121"></a><span class="sd">        Approximate source resolution in degrees.</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-122" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-122"></a>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-123" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-123"></a><span class="sd">    Returns</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-124" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-124"></a><span class="sd">    -------</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-125" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-125"></a><span class="sd">    int</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-126" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-126"></a><span class="sd">        Suggested HEALPix level.</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-127" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-127"></a>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-128" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-128"></a><span class="sd">    Examples</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-129" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-129"></a><span class="sd">    --------</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-130" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-130"></a><span class="sd">    ```python</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-131" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-131"></a><span class="sd">    level = resolution_to_healpix_level(0.25)</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-132" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-132"></a><span class="sd">    ```</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-133" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-133"></a><span class="sd">    """</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-134" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-134"></a>    <span class="k">if</span> <span class="n">resolution_deg</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-135" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-135"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"resolution_deg must be positive."</span><span class="p">)</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-136" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-136"></a>    <span class="n">level</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log2</span><span class="p">(</span><span class="mf">58.6</span> <span class="o">/</span> <span class="n">resolution_deg</span><span class="p">)))</span>
-<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-137" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-137"></a>    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
+<span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-137">137</a></span>
+<span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-138">138</a></span>
+<span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-139">139</a></span>
+<span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-140">140</a></span>
+<span class="normal"><a href="#grid_doctor.resolution_to_healpix_level--source--__codelineno-0-141">141</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-116" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-116"></a><span class="k">def</span><span class="w"> </span><span class="nf">resolution_to_healpix_level</span><span class="p">(</span><span class="n">resolution_deg</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-117" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-117"></a><span class="w">    </span><span class="sd">"""Convert an approximate source resolution to a HEALPix level.</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-118" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-118"></a>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-119" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-119"></a><span class="sd">    The heuristic uses a characteristic HEALPix pixel spacing of about</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-120" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-120"></a><span class="sd">    ``58.6° / 2**level``.</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-121" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-121"></a>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-122" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-122"></a><span class="sd">    Parameters</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-123" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-123"></a><span class="sd">    ----------</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-124" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-124"></a><span class="sd">    resolution_deg:</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-125" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-125"></a><span class="sd">        Approximate source resolution in degrees.</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-126" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-126"></a>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-127" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-127"></a><span class="sd">    Returns</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-128" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-128"></a><span class="sd">    -------</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-129" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-129"></a><span class="sd">    int</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-130" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-130"></a><span class="sd">        Suggested HEALPix level.</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-131" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-131"></a>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-132" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-132"></a><span class="sd">    Examples</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-133" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-133"></a><span class="sd">    --------</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-134" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-134"></a><span class="sd">    ```python</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-135" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-135"></a><span class="sd">    level = resolution_to_healpix_level(0.25)</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-136" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-136"></a><span class="sd">    ```</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-137" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-137"></a><span class="sd">    """</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-138" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-138"></a>    <span class="k">if</span> <span class="n">resolution_deg</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-139" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-139"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"resolution_deg must be positive."</span><span class="p">)</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-140" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-140"></a>    <span class="n">level</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log2</span><span class="p">(</span><span class="mf">58.6</span> <span class="o">/</span> <span class="n">resolution_deg</span><span class="p">)))</span>
+<a id="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-141" name="grid_doctor.resolution_to_healpix_level--source--__codelineno-0-141"></a>    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
