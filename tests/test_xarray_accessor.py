@@ -55,7 +55,7 @@ def test_regrid_to_healpix_passes_arguments(monkeypatch: pytest.MonkeyPatch) -> 
     fake_regrid.assert_called_with(
         ds,
         1,
-        nest=True,
+        indexing_scheme="nested",
         method="conservative",
         source_units="auto",
         weights_path=None,
@@ -111,7 +111,7 @@ def test_compute_healpix_weights_passes_arguments(monkeypatch: pytest.MonkeyPatc
         ds,
         1,
         method="conservative",
-        nest=True,
+        indexing_scheme="nested",
         source_units="auto",
         weights_path=None,
         grid=None,
@@ -148,7 +148,7 @@ def test_apply_weight_file_passes_arguments(monkeypatch: pytest.MonkeyPatch) -> 
         backend="auto",
         cell_chunks="auto",
         ellipsoid=None,
-        nest=None,
+        indexing_scheme=None,
         target_level=None,
         ignore_unmapped=True,
     )

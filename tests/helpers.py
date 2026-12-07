@@ -2,9 +2,13 @@
 
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import xarray as xr
+
+if TYPE_CHECKING:
+    from grid_doctor.types import IndexingScheme
 
 
 class _FakeHealpixModule:
@@ -41,7 +45,7 @@ def with_healpix_metadata(
     ds: xr.Dataset,
     level: int,
     *,
-    nest: bool = True,
+    indexing_scheme: "IndexingScheme" = "nested",
     method: str | None = None,
     sparse: bool = False,
 ) -> xr.Dataset:
@@ -49,7 +53,7 @@ def with_healpix_metadata(
     from grid_doctor.metadata import HealpixGrid, HealpixMetadata, Provenance
 
     metadata = HealpixMetadata(
-        HealpixGrid.from_nest(level, nest=nest),
+        HealpixGrid(level, indexing_scheme=indexing_scheme),
         Provenance(method=method),
         sparse=sparse,
     )

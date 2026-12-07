@@ -83,7 +83,8 @@ from ..metadata import (
     variable_method,
     variable_method_attrs,
 )
-from ..types import BinAgg, Ellipsoid, Int64Array, SourceUnits
+from ..metadata._grid import _as_indexing_scheme
+from ..types import BinAgg, Ellipsoid, IndexingScheme, Int64Array, SourceUnits
 from ._binning import (
     AGG_TO_METHOD,
     FILL_ATTR_NAMES,
@@ -109,7 +110,7 @@ def bin_to_healpix(
     level: int,
     *,
     agg: BinAgg | Mapping[str, BinAgg] = "mean",
-    nest: bool = True,
+    indexing_scheme: IndexingScheme = "nested",
     lat_name: str | None = None,
     lon_name: str | None = None,
     source_units: SourceUnits = "auto",
@@ -150,9 +151,9 @@ def bin_to_healpix(
         ``"count"``.  A per-sample *sum* is deliberately not offered:
         it scales with sample density (orbit overlap, across-track
         pixel count) rather than any physical integral.
-    nest:
-        Use nested HEALPix ordering when *True*.  Nested ordering is
-        required for pyramid coarsening.
+    indexing_scheme:
+        HEALPix cell order, ``"nested"`` (default) or ``"ring"``.  Pyramid
+        coarsening requires nested ordering.
     lat_name, lon_name:
         Explicit coordinate variable names.  When omitted, the standard
         grid-doctor name lists are searched (``latitude``, ``lat``, …).
@@ -217,6 +218,7 @@ def bin_to_healpix(
         pyramid[lvl] = gd.coarsen_healpix(hpx, lvl)
     ```
     """
+    indexing_scheme = _as_indexing_scheme(indexing_scheme)
     if not 0 <= level <= MAX_NESTED_LEVEL:
         raise ValueError(f"level must be within [0, {MAX_NESTED_LEVEL}].")
     if min_count < 1:
@@ -230,7 +232,7 @@ def bin_to_healpix(
     if not valid_coords.any():
         raise ValueError("No samples with valid (finite) coordinates found.")
 
-    grid = HealpixGrid.from_nest(level, nest=nest, ellipsoid=_ellipsoid_or_config(ellipsoid))
+    grid = HealpixGrid(level, indexing_scheme=indexing_scheme, ellipsoid=_ellipsoid_or_config(ellipsoid))
     module, kwargs = _require_healpix_geo_module(grid)
     cell_ids = np.asarray(
         module.lonlat_to_healpix(lon[valid_coords], lat[valid_coords], depth=level, **kwargs),

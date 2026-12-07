@@ -12,6 +12,7 @@ import xarray as xr
 import grid_doctor as gd
 from grid_doctor._geometry.mesh import _source_mesh
 from grid_doctor.metadata import HealpixGrid
+from grid_doctor.types import IndexingScheme
 from grid_doctor.weights import (
     WEIGHTS_VERSION,
     WeightsDescription,
@@ -441,10 +442,22 @@ class TestNestedToRing:
         return path
 
     @staticmethod
-    def _apply(path: Path, data: np.ndarray, nest: bool | None = None) -> np.ndarray:
+    def _apply(path: Path, data: np.ndarray, indexing_scheme: IndexingScheme | None = None) -> np.ndarray:
         from grid_doctor.remap._apply import _read_weight_file
 
-        return np.asarray(_read_weight_file(path, nest=nest).matrix @ data)
+        return np.asarray(_read_weight_file(path, indexing_scheme=indexing_scheme).matrix @ data)
+
+    def test_unknown_stored_order_is_rejected(self, tmp_path: Path) -> None:
+        from grid_doctor.metadata import _keys as keys
+        from grid_doctor.remap._apply import _read_weight_file
+
+        path = self._nested_file(tmp_path / "w.nc")
+        with xr.open_dataset(path) as stored:
+            weights = stored.load()
+        weights.attrs[keys.ORDER_ATTR] = "nuniq"
+        weights.to_netcdf(tmp_path / "nuniq.nc")
+        with pytest.raises(ValueError, match="unknown HEALPix order 'nuniq'"):
+            _read_weight_file(tmp_path / "nuniq.nc")
 
     def test_conversions_are_inverse(self) -> None:
         cells = np.arange(self.N)
@@ -459,13 +472,13 @@ class TestNestedToRing:
 
         nested = self._nested_file(tmp_path / "w.nc")
         data = np.arange(self.N, dtype=np.float64) + 1.0
-        out_nested, out_ring = self._apply(nested, data), self._apply(nested, data, nest=False)
+        out_nested, out_ring = self._apply(nested, data), self._apply(nested, data, indexing_scheme="ring")
         ring_of = nested_to_ring(np.arange(self.N), self.LEVEL)
 
         assert not np.array_equal(out_nested, out_ring)  # the nested rows as is would be wrong for ring
         np.testing.assert_array_equal(out_ring[ring_of], out_nested)  # same values, ring cell numbers
-        assert _read_weight_file(nested, nest=False).order == "ring"
-        np.testing.assert_array_equal(self._apply(nested, data, nest=True), out_nested)  # nothing to do
+        assert _read_weight_file(nested, indexing_scheme="ring").order == "ring"
+        np.testing.assert_array_equal(self._apply(nested, data, indexing_scheme="nested"), out_nested)  # nothing to do
 
 
 class TestCachedWeights:

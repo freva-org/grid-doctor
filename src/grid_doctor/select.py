@@ -110,7 +110,7 @@ def _require_nested(ds: xr.Dataset) -> None:
     if not has_healpix_metadata(ds):
         return
     grid = HealpixMetadata.from_dataset(ds).grid
-    if not grid.nest:
+    if grid.indexing_scheme != "nested":
         raise ValueError(f"Region selection requires nested ordering, got {grid.indexing_scheme!r}.")
 
 

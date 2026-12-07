@@ -25,9 +25,11 @@ from .._geometry.healpix import (
     _ellipsoid_or_config,
     resolution_to_healpix_level,
 )
+from ..metadata._grid import _as_indexing_scheme
 from ..types import (
     ApplyBackend,
     Ellipsoid,
+    IndexingScheme,
     MissingPolicy,
     RemapMethod,
     SourceKind,
@@ -55,7 +57,7 @@ def compute_healpix_weights(
     level: int,
     *,
     method: RemapMethod = "conservative",
-    nest: bool = True,
+    indexing_scheme: IndexingScheme = "nested",
     source_units: SourceUnits = "auto",
     weights_path: str | Path | None = None,
     grid: xr.Dataset | None = None,
@@ -81,8 +83,11 @@ def compute_healpix_weights(
         HEALPix refinement level.  ``nside = 2**level``.
     method:
         ``"nearest"`` or ``"conservative"``.
-    nest:
-        Use nested HEALPix ordering when `True`.
+    indexing_scheme:
+        HEALPix cell order of the weights, ``"nested"`` (default) or
+        ``"ring"``.  Weights for the default path are always stored
+        nested (ring output renumbers their rows); ``"ring"`` writes
+        ring-order rows only to an explicit *weights_path*.
     source_units:
         Unit convention of the source coordinates.
     weights_path:
@@ -144,6 +149,7 @@ def compute_healpix_weights(
     hpx = gd.apply_weight_file(ds, path)
     ```
     """
+    indexing_scheme = _as_indexing_scheme(indexing_scheme)
     offline = OfflineWeightConfig(
         enabled=bool(prefer_offline) if prefer_offline is not None else False,
         nproc=nproc,
@@ -155,7 +161,7 @@ def compute_healpix_weights(
         ds,
         level,
         method=method,
-        nest=nest,
+        indexing_scheme=indexing_scheme,
         source_units=source_units,
         weights_path=weights_path,
         grid=grid,
@@ -178,7 +184,7 @@ def regrid_to_healpix(
     ds: xr.Dataset,
     level: int | None = None,
     *,
-    nest: bool = True,
+    indexing_scheme: IndexingScheme = "nested",
     method: RemapMethod = "conservative",
     source_units: SourceUnits = "auto",
     weights_path: str | Path | None = None,
@@ -208,8 +214,10 @@ def regrid_to_healpix(
         or declared target grid size determines it. Supply the level for
         a raw weight file that records neither. New weights default to the
         level derived from the source resolution.
-    nest:
-        Use nested HEALPix ordering when ``True``.
+    indexing_scheme:
+        HEALPix cell order of the result, ``"nested"`` (default) or
+        ``"ring"``.  Pyramids, coarsening and the region selection
+        functions need nested ordering.
     method:
         ``"nearest"`` or ``"conservative"``.
     source_units:
@@ -289,6 +297,7 @@ def regrid_to_healpix(
     hpx = gd.regrid_to_healpix(ds, 10, weights_path="weights/icon_l10.nc")
     ```
     """
+    indexing_scheme = _as_indexing_scheme(indexing_scheme)
     options: WeightOptions = {
         "grid": grid,
         "source_kind": source_kind,
@@ -323,7 +332,7 @@ def regrid_to_healpix(
                 ds,
                 level,
                 method=method,
-                nest=nest,
+                indexing_scheme=indexing_scheme,
                 source_units=source_units,
                 weights_path=weight_file,
                 ellipsoid=ellipsoid,
@@ -339,7 +348,7 @@ def regrid_to_healpix(
         backend=backend,
         cell_chunks=cell_chunks,
         ellipsoid=ellipsoid,
-        nest=nest,
+        indexing_scheme=indexing_scheme,
         target_level=level if level is not None else "auto",
         ignore_unmapped=ignore_unmapped is not False,
     )

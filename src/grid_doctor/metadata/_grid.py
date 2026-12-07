@@ -5,17 +5,11 @@ from __future__ import annotations
 import math
 import numbers
 from dataclasses import dataclass
-from typing import Final, Literal, cast, get_args
+from typing import Final, cast, get_args
 
 import numpy as np
 
-from ..types import Ellipsoid
-
-IndexingScheme = Literal["nested", "ring"]
-"""HEALPix indexing schemes grid-doctor produces.
-
-CF also defines ``nuniq`` and ``zuniq``; grid-doctor does not write
-them, so they are rejected rather than half supported."""
+from ..types import Ellipsoid, IndexingScheme
 
 INDEXING_SCHEMES: Final = frozenset(get_args(IndexingScheme))
 
@@ -51,6 +45,13 @@ def _as_radius(value: object) -> float | None:
     if not math.isfinite(radius) or radius <= 0:
         raise ValueError(f"earth_radius must be positive and finite, got {radius}.")
     return radius
+
+
+def _as_indexing_scheme(value: object) -> IndexingScheme:
+    """Return *value* as a supported indexing scheme or raise ``ValueError``."""
+    if not isinstance(value, str) or value not in INDEXING_SCHEMES:
+        raise ValueError(f"indexing_scheme must be one of {sorted(INDEXING_SCHEMES)}, not {value!r}.")
+    return cast(IndexingScheme, str(value))
 
 
 def _as_ellipsoid(value: object) -> Ellipsoid:
@@ -89,8 +90,8 @@ class HealpixGrid:
     Examples
     --------
     >>> grid = HealpixGrid(level=3)
-    >>> grid.nside, grid.npix, grid.nest
-    (8, 768, True)
+    >>> grid.nside, grid.npix, grid.indexing_scheme
+    (8, 768, 'nested')
     """
 
     level: int
@@ -101,23 +102,13 @@ class HealpixGrid:
     def __post_init__(self) -> None:
         """Validate and normalise the fields."""
         object.__setattr__(self, "level", _as_level(self.level))
-        scheme = str(self.indexing_scheme)
-        if scheme not in INDEXING_SCHEMES:
-            raise ValueError(
-                f"indexing_scheme must be one of {sorted(INDEXING_SCHEMES)}, not {self.indexing_scheme!r}."
-            )
-        object.__setattr__(self, "indexing_scheme", scheme)
+        object.__setattr__(self, "indexing_scheme", _as_indexing_scheme(self.indexing_scheme))
         object.__setattr__(self, "earth_radius", _as_radius(self.earth_radius))
         object.__setattr__(self, "ellipsoid", _as_ellipsoid(self.ellipsoid))
         if self.earth_radius is not None and self.ellipsoid != "sphere":
             raise ValueError(
                 f"earth_radius describes a sphere and cannot be combined with ellipsoid={self.ellipsoid!r}."
             )
-
-    @classmethod
-    def from_nest(cls, level: int, *, nest: bool, ellipsoid: Ellipsoid = "sphere") -> HealpixGrid:
-        """Build a grid from the healpy-style ``nest`` flag."""
-        return cls(level=level, indexing_scheme="nested" if nest else "ring", ellipsoid=ellipsoid)
 
     @property
     def nside(self) -> int:
@@ -128,8 +119,3 @@ class HealpixGrid:
     def npix(self) -> int:
         """Number of cells on the full sphere, ``12 * nside**2``."""
         return 12 << (2 * self.level)
-
-    @property
-    def nest(self) -> bool:
-        """``True`` for nested indexing (healpy's ``nest`` flag)."""
-        return self.indexing_scheme == "nested"

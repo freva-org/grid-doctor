@@ -631,7 +631,6 @@ class TestEsmfSettings:
                 target_mesh=None,  # type: ignore[arg-type]  # only passed to the fake writer
                 target_path=tmp_path / "w.nc",
                 level=1,
-                nest=True,
                 method="nearest",
                 config=esmf_module.OfflineWeightConfig(),
                 ignore_unmapped=True,

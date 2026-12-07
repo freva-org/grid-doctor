@@ -31,6 +31,7 @@ levels on the root group (see
 [`PyramidMetadata`][grid_doctor.metadata.PyramidMetadata]).
 """
 
+from ..types import IndexingScheme
 from ._cf import grid_mapping_attrs, merge_conventions
 from ._dataset import HealpixMetadata, has_healpix_metadata
 from ._grid import (
@@ -38,7 +39,6 @@ from ._grid import (
     INDEXING_SCHEMES,
     MAX_LEVEL,
     HealpixGrid,
-    IndexingScheme,
 )
 from ._keys import (
     CELL_DIM,
