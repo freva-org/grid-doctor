@@ -218,3 +218,33 @@
 .md-typeset .grid.cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
 }
+
+/* Layout on wide screens (from 76.25em, where the tabs and both side
+   columns are shown; below that the left column is the slide-out menu).
+   The theme caps the layout at 61rem and always keeps a column for the
+   section menu, which squeezes the text into the middle.  Use more of
+   the screen, and drop the left column on pages whose tab is a single
+   page (Working with xarray, Setup, What's new, ...): its menu would be
+   empty.  Tabs with sections (Recipes, API reference) keep it. */
+@media screen and (min-width: 76.25em) {
+  .md-grid {
+    max-width: 72rem;
+  }
+
+  .md-main__inner:has(
+      .md-nav--primary > .md-nav__list > .md-nav__item--active:not(.md-nav__item--nested)
+    )
+    > .md-sidebar--primary {
+    display: none;
+  }
+
+  /* Keep lines readable (about 110 characters). */
+  .md-main__inner:has(> .md-sidebar--secondary:not([hidden])) > .md-content {
+    max-width: 50rem;
+  }
+
+  /* The landing page has neither column; keep its text at the old width. */
+  .md-main__inner:has(> .md-sidebar--secondary[hidden]) > .md-content {
+    max-width: 60rem;
+  }
+}
