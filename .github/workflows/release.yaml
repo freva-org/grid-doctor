@@ -1,0 +1,150 @@
+name: Release
+
+# Publishes grid-doctor when a release tag is pushed:
+#
+#   tag vX.Y.Z      -> PyPI release and GitHub release
+#                      (docs.yaml deploys the docs version X.Y for the same tag)
+#   tag vX.Y.ZrcN   -> PyPI pre-release, installed only with `pip install --pre`
+#                      or an exact pin, and a GitHub pre-release; no docs version
+#
+# Before anything is built, .github/scripts/check_release.py checks that the
+# tag, grid_doctor.__version__ and the docs/whats-new.md section agree, and
+# the whole CI pipeline runs.  Run the script locally before tagging.
+#
+# Running this workflow by hand publishes the selected branch to TestPyPI as
+# X.Y.Z.devN (N = run number), a dry run of the upload.
+#
+# PyPI and TestPyPI trust this workflow directly (trusted publishing), so no
+# token is stored in the repository.  Both need a publisher for
+# freva-org/grid-doctor, workflow release.yaml and the environment named below.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.release.outputs.version || steps.dry-run.outputs.version }}
+      prerelease: ${{ steps.release.outputs.prerelease || steps.dry-run.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Check tag, version and changelog
+        id: release
+        if: github.event_name == 'push'
+        run: python .github/scripts/check_release.py check "$GITHUB_REF_NAME"
+      - name: Choose the dry-run version
+        id: dry-run
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          version=$(python .github/scripts/check_release.py version)
+          echo "version=${version}.dev${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "prerelease=true" >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: check
+    uses: ./.github/workflows/ci.yaml
+    with:
+      full: true
+    secrets: inherit
+    permissions:
+      contents: read
+      pull-requests: read
+
+  build:
+    needs: [check, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Set the dry-run version
+        if: github.event_name == 'workflow_dispatch'
+        run: sed -i -E "s/^__version__ = .*/__version__ = \"${VERSION}\"/" src/grid_doctor/__init__.py
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Check the built version
+        run: |
+          ls -l dist
+          test -f "dist/grid_doctor-${VERSION}-py3-none-any.whl"
+          test -f "dist/grid_doctor-${VERSION}.tar.gz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  pypi:
+    if: github.event_name == 'push'
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/grid-doctor/${{ needs.check.outputs.version }}/
+    permissions:
+      id-token: write  # trusted publishing and attestations
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  testpypi:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/grid-doctor/${{ needs.check.outputs.version }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  github-release:
+    needs: [check, pypi]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.check.outputs.prerelease }}
+        run: |
+          python3 .github/scripts/check_release.py notes "$GITHUB_REF_NAME" > notes.md
+          if [ "$PRERELEASE" = "true" ]; then kind=--prerelease; else kind=--latest; fi
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md "$kind"

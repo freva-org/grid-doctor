@@ -1,5 +1,5 @@
 [build-system]
-requires = ["flit_core>=3.4,<4"]
+requires = ["flit_core>=3.12,<4"]
 build-backend = "flit_core.buildapi"
 
 [project]
@@ -7,12 +7,13 @@ name = "grid-doctor"
 description = "Convert lat/lon xarray datasets to HEALPix pyramids and save to S3. Your lat/lon data goes to rehab and comes out HEALed."
 dynamic = ["version"]
 readme = "README.md"
-license = {file = "LICENSE"}
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 authors = [
-    {name = "DKRZ", email = "data@dkrz.de"},
+    {name = "DKRZ", email = "waterpark@dkrz.de"},
 ]
 maintainers = [
-    {name = "DKRZ", email = "data@dkrz.de"},
+    {name = "DKRZ", email = "waterpark@dkrz.de"},
 ]
 keywords = [
     "healpix",
@@ -24,14 +25,15 @@ keywords = [
     "earth-observation",
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: BSD License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Atmospheric Science",
     "Topic :: Scientific/Engineering :: GIS",
 ]
@@ -49,7 +51,7 @@ dependencies = [
     "dask[array]",
     "numba",
     "numpy_groupies",
-    "h5netcdf",
+    "h5netcdf[h5py]",
     "platformdirs>=3",
     "tomlkit",
 ]
@@ -248,6 +250,15 @@ deps =
     mike @ git+https://github.com/squidfunk/mike.git@0f62791256ebeba60d20d2f1d8fe6ec3b7d1e2b3
 commands =
     mike {posargs:list}
+
+[testenv:release]
+description = Tag the version on main and push the tag. Usage: tox -e release [-- --dry-run]
+# Clones main from origin, checks version and changelog there and asks
+# before pushing the tag v<__version__>; see CONTRIBUTING.md.
+skip_install = true
+deps =
+commands =
+    python3 .github/scripts/check_release.py tag {posargs}
 
 [testenv:types]
 description = Run mypy in strict mode

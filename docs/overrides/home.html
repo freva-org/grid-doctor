@@ -13,19 +13,48 @@
         <h1>grid-doctor</h1>
         <p class="gd-hero__tag">Your lat/lon data goes to rehab and comes out HEALed.</p>
         <p class="gd-hero__lede">
-          Converts climate and Earth-system data from regular, curvilinear
+          Convert your climate and Earth-system data from regular, curvilinear
           and unstructured grids, and from satellite swaths, to
           multi-resolution HEALPix pyramids in Zarr, on local disk or S3.
         </p>
         <p class="gd-hero__actions">
-          <a href="{{ 'getting-started/' | url }}" class="gd-button gd-button--primary">Get started</a>
+          <a href="{{ 'accessor/' | url }}" class="gd-button gd-button--primary">Get started</a>
+          <a href="{{ 'setup/' | url }}" class="gd-button">Setup</a>
           <a href="{{ 'recipes/' | url }}" class="gd-button">Recipes</a>
         </p>
-        <div class="gd-hero__install">
-          <code id="gd-install">pip install git+https://github.com/freva-org/grid-doctor.git</code>
-          <button type="button" class="gd-hero__copy" data-copy="gd-install" title="Copy to clipboard" aria-label="Copy the install command">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          </button>
+        {#- Install commands, one tab per tool.  data-note says what the
+            choice means for ESMF, which only conda-forge provides. -#}
+        {%- set installers = [
+          ("conda", "conda install -c conda-forge grid-doctor", "conda"),
+          ("mamba", "mamba install -c conda-forge grid-doctor", "conda"),
+          ("micromamba", "micromamba install -c conda-forge grid-doctor", "conda"),
+          ("pixi", "pixi add grid-doctor", "conda"),
+          ("pip", "pip install grid-doctor", "pypi"),
+          ("uv", "uv pip install grid-doctor", "pypi"),
+        ] %}
+        {%- set first = installers[0] %}
+        <div class="gd-install" data-gd-install>
+          <p class="gd-install__label" id="gd-install-label">Choose your install method</p>
+          <div class="gd-install__tabs" role="tablist" aria-labelledby="gd-install-label">
+            {%- for name, command, kind in installers %}
+            <button type="button" role="tab" class="gd-install__tab" id="gd-install-tab-{{ name }}"
+              aria-controls="gd-install-box" aria-selected="{{ 'true' if loop.first else 'false' }}"
+              tabindex="{{ '0' if loop.first else '-1' }}"
+              data-command="{{ command }}" data-kind="{{ kind }}">{{ name }}</button>
+            {%- endfor %}
+          </div>
+          <div class="gd-hero__install" id="gd-install-box" role="tabpanel" aria-labelledby="gd-install-tab-{{ first[0] }}">
+            <code id="gd-install">{{ first[1] }}</code>
+            <button type="button" class="gd-hero__copy" data-copy="gd-install" title="Copy to clipboard" aria-label="Copy the install command">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <p class="gd-install__note" data-kind="conda" {{- " hidden" if first[2] != "conda" }}>
+            Installs ESMF with it; on HPC systems pick its MPI build, see <a href="{{ 'setup/' | url }}">Setup</a>.
+          </p>
+          <p class="gd-install__note" data-kind="pypi" {{- " hidden" if first[2] != "pypi" }}>
+            Remapping weights need ESMF from conda-forge; see <a href="{{ 'setup/' | url }}">Setup</a>.
+          </p>
         </div>
       </div>
       <div class="gd-hero__picture">
@@ -45,6 +74,59 @@
   {{ super() }}
   <script src="{{ 'assets/javascripts/cure.js' | url }}"></script>
   <script>
+    // Install tabs: show the command of the chosen tool and remember the choice.
+    (function () {
+      var root = document.querySelector("[data-gd-install]");
+      if (!root) return;
+      var tabs = Array.prototype.slice.call(root.querySelectorAll("[role=tab]"));
+      var box = document.getElementById("gd-install-box");
+      var code = document.getElementById("gd-install");
+      var key = "grid-doctor:installer";
+
+      function select(tab, focus) {
+        tabs.forEach(function (other) {
+          var chosen = other === tab;
+          other.setAttribute("aria-selected", chosen ? "true" : "false");
+          other.tabIndex = chosen ? 0 : -1;
+        });
+        code.textContent = tab.dataset.command;
+        box.setAttribute("aria-labelledby", tab.id);
+        root.querySelectorAll(".gd-install__note").forEach(function (note) {
+          note.hidden = note.dataset.kind !== tab.dataset.kind;
+        });
+        if (focus) tab.focus();
+        try {
+          localStorage.setItem(key, tab.textContent);
+        } catch (error) {
+          // Storage can be unavailable (private mode, blocked cookies).
+        }
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () {
+          select(tab, false);
+        });
+        tab.addEventListener("keydown", function (event) {
+          var step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+          if (event.key === "Home") step = -index;
+          if (event.key === "End") step = tabs.length - 1 - index;
+          if (step === undefined) return;
+          event.preventDefault();
+          select(tabs[(index + step + tabs.length) % tabs.length], true);
+        });
+      });
+
+      var saved = null;
+      try {
+        saved = localStorage.getItem(key);
+      } catch (error) {
+        saved = null;
+      }
+      tabs.forEach(function (tab) {
+        if (tab.textContent === saved) select(tab, false);
+      });
+    })();
+
     document.addEventListener("click", function (event) {
       var button = event.target.closest(".gd-hero__copy");
       if (!button || !navigator.clipboard) return;

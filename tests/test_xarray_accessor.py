@@ -15,6 +15,7 @@ import xarray as xr
 
 import grid_doctor as gd
 from grid_doctor import xarray_accessor
+from grid_doctor.io import ManifestError
 from grid_doctor.select import _DEFAULT_QUERY_DELTA
 from grid_doctor.xarray_accessor import DatasetAccessor, DataTreeAccessor
 
@@ -54,7 +55,7 @@ def test_regrid_to_healpix_passes_arguments(monkeypatch: pytest.MonkeyPatch) -> 
     fake_regrid.assert_called_with(
         ds,
         1,
-        nest=True,
+        indexing_scheme="nested",
         method="conservative",
         source_units="auto",
         weights_path=None,
@@ -110,7 +111,7 @@ def test_compute_healpix_weights_passes_arguments(monkeypatch: pytest.MonkeyPatc
         ds,
         1,
         method="conservative",
-        nest=True,
+        indexing_scheme="nested",
         source_units="auto",
         weights_path=None,
         grid=None,
@@ -147,7 +148,9 @@ def test_apply_weight_file_passes_arguments(monkeypatch: pytest.MonkeyPatch) -> 
         backend="auto",
         cell_chunks="auto",
         ellipsoid=None,
-        nest=None,
+        indexing_scheme=None,
+        target_level=None,
+        ignore_unmapped=True,
     )
 
 
@@ -255,39 +258,30 @@ def test_save_store(tmp_path, chunked):
     xr.testing.assert_equal(ds0, ds)
 
 
-def test_save_store_no_metadata(tmp_path, monkeypatch: pytest.MonkeyPatch):
+def test_get_healpix_level_of_healpix_data() -> None:
+    ds = with_healpix_metadata(xr.Dataset({"t": ("cell", np.zeros(12 * 4**2))}), 2)
+    assert ds.gd.get_healpix_level() == 2
 
-    def _create_dataset(level: int) -> xr.Dataset:
-        ds = xr.Dataset(
-            {"t": (("cell", "time"), np.random.randn(12 * (4**level), 100))},
-            coords={
-                "cell": np.arange(12 * (4**level), dtype=np.int64),
-                "time": np.arange(100, dtype=np.int64),
-            },
-        )
-        return ds.chunk({"time": 5})
 
-    fake_healpix_level = mock.MagicMock(return_value=7)
-    monkeypatch.setattr(xarray_accessor, "resolution_to_healpix_level", fake_healpix_level)
-    fake_resolution = mock.MagicMock(return_value=11)
-    monkeypatch.setattr(xarray_accessor, "get_latlon_resolution", fake_resolution)
+def test_get_healpix_level_from_resolution(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(xarray_accessor, "get_latlon_resolution", mock.MagicMock(return_value=0.1))
+    ds = xr.Dataset({"t": (("lat", "lon"), np.zeros((2, 2)))})
+    assert ds.gd.get_healpix_level() == gd.resolution_to_healpix_level(0.1)
 
-    level = 7
-    ds = _create_dataset(level)
-    kwargs = {
-        "mode": "w",
-    }
 
-    ds.gd.save_store(path=str(tmp_path), **kwargs)
-
-    fake_resolution.assert_called_with(ds)
-    fake_healpix_level.assert_called_with(11)
-
-    out_path = tmp_path / "level_7.zarr"
-    assert os.path.isdir(str(out_path))
-
-    ds0 = xr.open_zarr(str(out_path))
-    xr.testing.assert_equal(ds0, ds)
+@pytest.mark.parametrize(
+    "ds",
+    [
+        xr.Dataset({"t": (("lat", "lon"), np.zeros((18, 36)))}),
+        xr.Dataset({"t": ("cell", np.zeros(12 * 4**3))}, coords={"cell": np.arange(12 * 4**3)}),
+    ],
+    ids=["latlon", "healpix-without-metadata"],
+)
+def test_save_store_needs_metadata(tmp_path, ds: xr.Dataset) -> None:
+    """Without HEALPix metadata the level is unknown, so nothing is written."""
+    with pytest.raises(ValueError, match="save_store needs HEALPix data with its metadata"):
+        ds.gd.save_store(path=str(tmp_path), mode="w")
+    assert not any(tmp_path.iterdir())
 
 
 class TestDataTreeAccessor:
@@ -360,3 +354,152 @@ class TestDataTreeAccessor:
         xr.testing.assert_equal(ds0, pyramid[0])
         ds1 = xr.open_zarr(str(out_path1))
         xr.testing.assert_equal(ds1, pyramid[1])
+
+    def test_init_store_and_write_store_task(self, tmp_path):
+        """The fan-out through dt.gd gives the same stores as save_pyramid."""
+        pyramid = {level: ds.chunk({"time": 25}) for level, ds in self._make_pyramid().items()}
+        dt = xr.DataTree.from_dict({f"level_{level}": ds for level, ds in pyramid.items()})
+
+        manifest = dt.gd.init_store(str(tmp_path / "fanout"), split={"time": 50})
+        assert manifest is not None and len(manifest.tasks) >= 2
+        for task in manifest.tasks:
+            assert dt.gd.write_store_task(task) == task
+
+        assert gd.check_pyramid_store(manifest).complete
+        gd.save_pyramid(pyramid, str(tmp_path / "direct"), mode="w")
+        for level in pyramid:
+            xr.testing.assert_identical(
+                xr.open_zarr(str(tmp_path / "fanout" / f"level_{level}.zarr")),
+                xr.open_zarr(str(tmp_path / "direct" / f"level_{level}.zarr")),
+            )
+
+    def test_init_store_passes_arguments(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        pyramid = self._make_pyramid()
+        dt = xr.DataTree.from_dict({f"level_{level}": ds for level, ds in pyramid.items()})
+        fake_init = mock.MagicMock()
+        monkeypatch.setattr(xarray_accessor, "init_pyramid_store", fake_init)
+
+        dt.gd.init_store("some/where", split={"time": 10}, if_exists="resume")
+
+        (passed, path), kwargs = fake_init.call_args
+        assert sorted(passed) == [0, 1] and path == "some/where"
+        assert kwargs == {"split": {"time": 10}, "if_exists": "resume"}
+
+
+class TestPyramidFanoutFromSource:
+    """ds.gd.init_pyramid_store / write_pyramid_task on source data."""
+
+    @staticmethod
+    def _source() -> xr.Dataset:
+        rng = np.random.default_rng(0)
+        return xr.Dataset(
+            {"t": (("time", "lat", "lon"), rng.random((100, 4, 8)))},
+            coords={"time": np.arange(100), "lat": np.linspace(-60, 60, 4), "lon": np.linspace(0, 315, 8)},
+        ).chunk({"time": 25})
+
+    @staticmethod
+    def _fake_pyramid(seen: list[int]):
+        """A stand-in for create_healpix_pyramid that records the time steps it gets."""
+
+        def build(ds: xr.Dataset, max_level: int | None = None, min_level: int = 0, **kwargs: object):
+            seen.append(ds.sizes["time"])
+            mean = ds["t"].mean(("lat", "lon"))
+            return {
+                level: with_healpix_metadata(
+                    xr.Dataset(
+                        {"t": (("time", "cell"), (mean + level).data[:, None] * np.ones((1, 12 * 4**level)))},
+                        coords={"time": ds["time"], "cell": np.arange(12 * 4**level, dtype=np.int64)},
+                    ),
+                    level,
+                )
+                for level in range(min_level, (max_level or 1) + 1)
+            }
+
+        return build
+
+    def test_fanout_matches_save_pyramid(self, tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+        seen: list[int] = []
+        monkeypatch.setattr(xarray_accessor, "create_healpix_pyramid", self._fake_pyramid(seen))
+        source = self._source()
+
+        manifest = source.gd.init_pyramid_store(str(tmp_path / "fanout"), max_level=1, split={"time": 50})
+        assert manifest is not None and len(manifest.tasks) == 2
+        for task in manifest.tasks:
+            source.gd.write_pyramid_task(task, max_level=1)
+
+        # init built the full pyramid, each task only its own 50 time steps
+        assert seen == [100, 50, 50]
+        assert gd.check_pyramid_store(manifest).complete
+        gd.save_pyramid(self._fake_pyramid([])(source, 1), str(tmp_path / "direct"), mode="w")
+        for level in (0, 1):
+            xr.testing.assert_identical(
+                xr.open_zarr(str(tmp_path / "fanout" / f"level_{level}.zarr")),
+                xr.open_zarr(str(tmp_path / "direct" / f"level_{level}.zarr")),
+            )
+
+    def test_worker_respects_planned_min_valid_fraction(self, tmp_path: Path) -> None:
+        # Identity weights map each sample to one of the 48 level-1 cells.
+        ids = np.arange(1, 49)
+        weights = tmp_path / "weights.nc"
+        xr.Dataset(
+            {"row": ("n", ids), "col": ("n", ids), "S": ("n", np.ones(48))},
+            attrs={
+                "grid_doctor_level": 1,
+                "grid_doctor_ellipsoid": "sphere",
+                "grid_doctor_source_dims": '["sample"]',
+            },
+        ).to_netcdf(weights)
+        values = np.ones((2, 48))
+        values[:, 0] = np.nan  # first parent has three valid children at both times
+        source = xr.Dataset({"t": (("time", "sample"), values)}, coords={"time": [0, 1]}).chunk({"time": 1})
+        path = tmp_path / "pyramid"
+        options = dict(max_level=1, weights_path=weights, backend="scipy")
+        manifest = source.gd.init_pyramid_store(str(path), split={"time": 1}, min_valid_fraction=1.0, **options)
+        assert manifest is not None
+        first, second = manifest.tasks
+
+        source.gd.write_pyramid_task(first, min_valid_fraction=1.0, **options)
+        try:
+            source.gd.write_pyramid_task(second, **options)
+        except ManifestError:
+            # Rejecting an incompatible worker before it writes is also safe.
+            assert not gd.is_task_done(second)
+            with xr.open_zarr(path / "level_0.zarr", chunks=None) as coarse:
+                assert np.isnan(coarse.t.isel(time=1).values).all()
+            source.gd.write_pyramid_task(second, min_valid_fraction=1.0, **options)
+
+        assert gd.check_pyramid_store(manifest).complete
+        with xr.open_zarr(path / "level_0.zarr", chunks=None) as coarse:
+            assert coarse.attrs["grid_doctor_min_valid_fraction"] == 1.0
+            np.testing.assert_equal(coarse.t.isel(cell=1).values, [1.0, 1.0])
+            np.testing.assert_equal(coarse.t.isel(cell=0).values, [np.nan, np.nan])
+
+    def test_options_go_to_the_right_function(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        fake_build = mock.MagicMock(return_value={})
+        fake_init = mock.MagicMock()
+        monkeypatch.setattr(xarray_accessor, "create_healpix_pyramid", fake_build)
+        monkeypatch.setattr(xarray_accessor, "init_pyramid_store", fake_init)
+        source = self._source()
+
+        source.gd.init_pyramid_store(
+            "some/where", 7, method="conservative", coarsen_mode="mean", split={"time": 10}, s3_options={"anon": True}
+        )
+
+        fake_build.assert_called_once_with(source, 7, 0, method="conservative", coarsen_mode="mean")
+        fake_init.assert_called_once_with({}, "some/where", split={"time": 10}, s3_options={"anon": True})
+
+    def test_write_task_subsets_the_source(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        fake_build = mock.MagicMock(return_value={})
+        fake_write = mock.MagicMock(side_effect=lambda pyramid, task, s3: task)
+        monkeypatch.setattr(xarray_accessor, "create_healpix_pyramid", fake_build)
+        monkeypatch.setattr(xarray_accessor, "write_pyramid_task", fake_write)
+        task = mock.MagicMock()
+        task.isel.return_value = {"time": slice(25, 50), "level_only_dim": slice(0, 1)}
+        source = self._source()
+
+        assert source.gd.write_pyramid_task(task, 7, method="nearest", s3_options={"anon": True}) is task
+
+        (subset, level, min_level), kwargs = fake_build.call_args
+        xr.testing.assert_identical(subset, source.isel(time=slice(25, 50)))
+        assert (level, min_level, kwargs) == (7, 0, {"method": "nearest"})
+        fake_write.assert_called_once_with({}, task, {"anon": True})

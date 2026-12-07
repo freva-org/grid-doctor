@@ -118,7 +118,7 @@ def test_invalid_specs(monkeypatch: pytest.MonkeyPatch, spec: Any) -> None:
 
 def test_requires_nested_ordering(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ValueError, match="nested"):
-        _pyramid(monkeypatch, valid_fraction=True, nest=False)
+        _pyramid(monkeypatch, valid_fraction=True, indexing_scheme="ring")
 
 
 def test_weighted_means_match_finest(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -24,8 +24,11 @@ from grid_doctor._geometry.mesh import (
     _mesh_to_polygons,
     _polygons_to_corner_arrays,
     _regular_grid_mesh,
+    _source_mesh,
+    _target_healpix_mesh,
 )
 from grid_doctor._geometry.sphere import _vectorized_polygon_centres
+from grid_doctor.metadata import HealpixGrid
 
 # ===================================================================
 # Backend source classification and coverage helpers
@@ -87,6 +90,25 @@ class TestBackendClassificationAndCoverage:
 
 
 class TestBackendPolygonMeshes:
+    def test_nearest_uses_declared_sample_positions(self) -> None:
+        # Level-0 cell zero is at 45 E, 41.81 N. Its vertex average is at 48.64 N.
+        ds = xr.Dataset(
+            {
+                "t": ("cell", [120.0, 370.0]),
+                "lon_vertices": (("cell", "nv"), [[40., 50., 50., 40.]] * 2),
+                "lat_vertices": (("cell", "nv"), [[0., 0., 44., 44.], [44., 44., 56., 56.]]),
+            },
+            coords={"lon": ("cell", [45., 45.]), "lat": ("cell", [42., 49.])},
+        )
+        source, _ = _source_mesh(ds, source_units="deg")
+        _, target = _target_healpix_mesh(HealpixGrid(level=0))
+        np.testing.assert_array_equal(source.face_lat, ds.lat)
+        assert target.face_lon[0] == pytest.approx(45.0)
+        assert target.face_lat[0] == pytest.approx(np.rad2deg(np.arcsin(2.0 / 3.0)))
+        # Both source centres lie on the target meridian.
+        nearest = np.argmin(np.abs(source.face_lat - target.face_lat[0]))
+        assert ds.t.values[nearest] == 120.0
+
     def test_polygon_centres_reject_invalid_faces(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -100,6 +122,14 @@ class TestBackendPolygonMeshes:
         with pytest.raises(ValueError, match="zero-length"):
             _vectorized_polygon_centres(
                 np.array([[0.0, 180.0]]), np.array([[0.0, 0.0]])
+            )
+
+    @pytest.mark.parametrize(("n_lon", "n_lat"), [(2, 2), (1, 2)])
+    def test_face_centres_require_one_pair_per_polygon(self, n_lon: int, n_lat: int) -> None:
+        with pytest.raises(ValueError, match="one longitude and latitude centre per mesh face"):
+            _corner_mesh_from_arrays(
+                np.array([[0.0, 1.0, 0.0]]), np.array([[0.0, 0.0, 1.0]]),
+                face_centres=(np.zeros(n_lon), np.zeros(n_lat)),
             )
 
     def test_corner_mesh_validates_and_collapses_repeated_nodes(self) -> None:

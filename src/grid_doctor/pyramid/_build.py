@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import logging
-from typing import Unpack
+from typing import Unpack, cast
 
 import xarray as xr
 
-from .._geometry.coords import get_latlon_resolution
-from .._geometry.healpix import resolution_to_healpix_level
 from ..metadata import HealpixMetadata
+from ..metadata._grid import _as_indexing_scheme
 from ..remap import regrid_to_healpix
 from ..types import (
     CoarsenMode,
     RegridOptions,
+    RemapMethod,
     ValidFraction,
 )
 from ._kernels import _coarsen_array_mode
@@ -95,13 +95,29 @@ def coarsen_healpix(
     ValueError
         When the ordering is not nested, or *target_level* is not
         lower than the current level.
+
+    Examples
+    --------
+    ```python
+    level8 = gd.coarsen_healpix(level9, 8)
+    classes5 = gd.coarsen_healpix(landuse9, 5, coarsen_mode="mode")
+    ```
+
+    A pyramid from binned point data:
+
+    ```python
+    binned = gd.bin_to_healpix(swath, 11)
+    pyramid = {11: binned}
+    for level in range(10, -1, -1):
+        pyramid[level] = gd.coarsen_healpix(pyramid[level + 1], level)
+    ```
     """
     grid = HealpixMetadata.from_dataset(ds).grid
-    if not grid.nest:
+    if grid.indexing_scheme != "nested":
         raise ValueError(
             "coarsen_healpix only supports nested HEALPix ordering. "
-            "Use create_healpix_pyramid(..., nest=False) to "
-            "regenerate ring levels directly."
+            'Use create_healpix_pyramid(..., indexing_scheme="ring") to '
+            "regrid every ring level directly."
         )
     current_level = grid.level
     if target_level >= current_level:
@@ -141,7 +157,8 @@ def create_healpix_pyramid(
     with
     [`coarsen_healpix`][grid_doctor.coarsen_healpix].
     For ring ordering, each lower level is regenerated directly from
-    the source dataset.
+    the source dataset. An explicit ``weights_path`` supplies the finest
+    level. Coarser ring levels use their own files in the weights store.
 
     For dask-backed input the result is lazy and chunked along ``cell``
     (``cell_chunks``, forwarded to
@@ -191,19 +208,35 @@ def create_healpix_pyramid(
     -------
     dict[int, xarray.Dataset]
         Pyramid keyed by level.
-    """
-    if max_level is None:
-        max_level = resolution_to_healpix_level(get_latlon_resolution(ds))
 
-    is_nested = bool(kwargs.get("nest", True))
-    if not is_nested and valid_fraction is not False:
-        raise ValueError("valid_fraction requires nested ordering (nest=True).")
+    Examples
+    --------
+    ```python
+    pyramid = gd.create_healpix_pyramid(ds)            # finest level from the resolution
+    pyramid = gd.create_healpix_pyramid(ds, 9, 3)      # levels 9 down to 3
+    sorted(pyramid)                                    # [3, 4, 5, 6, 7, 8, 9]
+    gd.save_pyramid(pyramid, "s3://bucket/t2m", s3_options)
+    ```
+
+    Categorical data, and a masked field with its valid fraction:
+
+    ```python
+    classes = gd.create_healpix_pyramid(landuse, 9, method="nearest")   # mode coarsening
+    sst = gd.create_healpix_pyramid(ocean, 8, valid_fraction=["sst"])
+    sst[3]["sst_valid_fraction"]
+    ```
+    """
+    indexing_scheme = _as_indexing_scheme(kwargs.get("indexing_scheme", "nested"))
+    if indexing_scheme != "nested" and valid_fraction is not False:
+        raise ValueError(f"valid_fraction requires nested ordering, not indexing_scheme={indexing_scheme!r}.")
 
     pyramid: dict[int, xr.Dataset] = {}
     finest = regrid_to_healpix(ds, max_level, **kwargs)
+    if max_level is None:
+        max_level = HealpixMetadata.from_dataset(finest).grid.level
     pyramid[max_level] = finest
 
-    if is_nested:
+    if indexing_scheme == "nested":
         fractions = resolve_valid_fraction(valid_fraction, finest)
         pyramid[max_level] = with_finest_fractions(finest, fractions, max_level)
         pyramid.update(
@@ -219,6 +252,12 @@ def create_healpix_pyramid(
         )
         return pyramid
 
+    if kwargs.pop("weights_path", None) is not None and min_level < max_level:
+        metadata = HealpixMetadata.from_dataset(finest)
+        kwargs["ellipsoid"] = metadata.grid.ellipsoid
+        method = metadata.provenance.method
+        if method in ("nearest", "conservative"):
+            kwargs["method"] = cast(RemapMethod, method)
     for level in range(max_level - 1, min_level - 1, -1):
         pyramid[level] = regrid_to_healpix(ds, level, **kwargs)
     return pyramid

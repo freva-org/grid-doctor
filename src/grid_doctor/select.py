@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Hashable, Mapping
+from dataclasses import replace
 
 import numpy as np
 import xarray as xr
@@ -109,7 +110,7 @@ def _require_nested(ds: xr.Dataset) -> None:
     if not has_healpix_metadata(ds):
         return
     grid = HealpixMetadata.from_dataset(ds).grid
-    if not grid.nest:
+    if grid.indexing_scheme != "nested":
         raise ValueError(f"Region selection requires nested ordering, got {grid.indexing_scheme!r}.")
 
 
@@ -154,6 +155,15 @@ def select_cells(
         Compact subset: ``cell`` coordinate holds the requested IDs,
         cell-centre ``latitude``/``longitude`` are attached, and the
         subset is marked sparse.
+
+    Examples
+    --------
+    ```python
+    three = gd.select_cells(level, [1000, 1001, 1002])
+
+    alps = gd.select_bbox(t2m, lon=(5, 17), lat=(43, 49))
+    alps_precip = gd.select_cells(precip, alps.cell.values)   # the same cells
+    ```
     """
     _require_nested(ds)
     resolved_level = _dataset_level(ds, level)
@@ -227,6 +237,16 @@ def select_bbox(
     -------
     xarray.Dataset
         Compact subset covering the box.
+
+    Examples
+    --------
+    ```python
+    level = xr.open_zarr("s3://bucket/t2m/level_9.zarr", chunks=None)
+    alps = gd.select_bbox(level, lon=(5, 17), lat=(43, 49))
+    alps["t2m"].mean("cell")                            # equal-area cells: a plain mean
+
+    lazy = gd.select_bbox(level, lon=(-10, 30), lat=(35, 70), load=False)
+    ```
     """
     resolved_level = _dataset_level(ds, level)
     query_level = max(0, resolved_level - query_delta)
@@ -284,6 +304,13 @@ def select_cone(
     -------
     xarray.Dataset
         Compact subset covering the cone.
+
+    Examples
+    --------
+    ```python
+    berlin = gd.select_cone(level, lon=13.41, lat=52.52, radius=0.5)   # degrees
+    station = gd.select_cone(level, lon=13.41, lat=52.52, radius=0.05)
+    ```
     """
     resolved_level = _dataset_level(ds, level)
     query_level = max(0, resolved_level - query_delta)
@@ -312,8 +339,9 @@ def attach_cell_coords(
 
     HEALPix coordinates are a pure function of the cell index; stores
     written with ``write_coords=False`` carry none, and this function
-    reconstructs them for exactly the cells at hand, on the ellipsoid
-    recorded in *ds* (the configured one if *ds* has no HEALPix metadata).
+    reconstructs them for exactly the cells at hand, using the ordering
+    and earth geometry recorded in *ds*. Without HEALPix metadata it uses
+    nested ordering and the configured ellipsoid.
 
     Parameters
     ----------
@@ -332,11 +360,23 @@ def attach_cell_coords(
     xarray.Dataset
         Subset with ``cell``, ``latitude``, ``longitude``, and ``crs``
         coordinates and grid-doctor metadata, marked sparse.
+
+    Examples
+    --------
+    ```python
+    cells = np.arange(1_000_000, 2_000_000)
+    part = level16.isel(cell=slice(1_000_000, 2_000_000))
+    part = gd.attach_cell_coords(part, cells, level=16)
+    part.latitude, part.longitude
+    ```
     """
     cells = np.asarray(cells, dtype=np.int64)
     if ds.sizes.get("cell") != cells.size:
         raise ValueError(f"Dataset has {ds.sizes.get('cell')} cells but {cells.size} IDs were provided.")
-    grid = HealpixGrid(level=level, ellipsoid=_dataset_ellipsoid(ds))
+    if has_healpix_metadata(ds):
+        grid = replace(HealpixMetadata.from_dataset(ds).grid, level=level)
+    else:
+        grid = HealpixGrid(level=level, ellipsoid=_ellipsoid_or_config(None))
     module, kwargs = _require_healpix_geo_module(grid)
     lon_deg, lat_deg = module.healpix_to_lonlat(cells, level, **kwargs)
 

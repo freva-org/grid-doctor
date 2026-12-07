@@ -13,6 +13,7 @@ import pandas as pd
 import pytest
 import s3fs
 import xarray as xr
+import zarr
 from fsspec.implementations.memory import MemoryFileSystem
 
 import grid_doctor as gd
@@ -23,8 +24,9 @@ from grid_doctor.io import (
     StoreReport,
 )
 from grid_doctor.io import _fanout as fanout
-from grid_doctor.io._fanout import IncompleteStoreError
+from grid_doctor.io._fanout import IncompleteStoreError, build_differences, provenance_differences
 from grid_doctor.io._save import save_pyramid
+from grid_doctor.pyramid import create_healpix_pyramid
 
 from ..helpers import _weight_file
 from ..io.fanout_helpers import _WEIGHTS, MAX_LEVEL, _assert_store_equals_pyramid, _pyramid, _run_all, _source
@@ -424,6 +426,24 @@ class TestIfExists:
                 if_exists="resume",
             )
 
+    def test_resume_refuses_changed_min_valid_fraction(self, tmp_path: Path, healpix_ds: xr.Dataset) -> None:
+        # The first parent has just three valid children under either plan.
+        healpix_ds.temperature.values[:, :4] = [1.0, 1.0, 1.0, np.nan]
+        fine = healpix_ds.chunk({"time": 1})
+        original = {2: gd.coarsen_healpix(fine, 2, min_valid_fraction=0.5)}
+        strict = {2: gd.coarsen_healpix(fine, 2, min_valid_fraction=1.0)}
+
+        manifest = gd.init_pyramid_store(original, str(tmp_path))
+        _run_all(original, manifest.tasks)
+        assert gd.check_pyramid_store(manifest).complete
+        with xr.open_zarr(tmp_path / "level_2.zarr", chunks=None) as stored:
+            assert stored.temperature.isel(time=0, cell=0).item() == 1.0
+        assert np.isnan(strict[2].temperature.isel(time=0, cell=0).compute().item())
+
+        assert gd.init_pyramid_store(original, str(tmp_path), if_exists="resume") == manifest
+        with pytest.raises(StoreExistsError):
+            gd.init_pyramid_store(strict, str(tmp_path), if_exists="resume")
+
     def test_resume_refuses_moved_store(self, tmp_path: Path) -> None:
         gd.init_pyramid_store(_pyramid(), str(tmp_path / "a"), split={"time": 4})
         shutil.copytree(tmp_path / "a", tmp_path / "b")
@@ -519,6 +539,33 @@ def _hourly(start: str, ntime: int = 6) -> dict[int, xr.Dataset]:
 
 
 class TestCoordinateValues:
+    def test_resume_refuses_different_sparse_cell_ids(self, tmp_path: Path, healpix_ds: xr.Dataset) -> None:
+        planned = gd.select_cells(healpix_ds, np.array([2, 3]))
+        other = gd.select_cells(healpix_ds, np.array([40, 41]))
+        manifest = gd.init_pyramid_store({3: planned}, str(tmp_path))
+        assert gd.init_pyramid_store({3: planned}, str(tmp_path), if_exists="resume") == manifest
+        with pytest.raises(StoreExistsError, match="coordinate 'cell'"):
+            gd.init_pyramid_store({3: other}, str(tmp_path), if_exists="resume")
+
+    def test_worker_refuses_different_sparse_cell_ids(
+        self, tmp_path: Path, healpix_ds: xr.Dataset
+    ) -> None:
+        planned = gd.select_cells(healpix_ds, np.array([2, 3]))
+        other = gd.select_cells(healpix_ds, np.array([40, 41]))
+        manifest = gd.init_pyramid_store({3: planned}, str(tmp_path))
+        (task,) = manifest.tasks
+
+        with pytest.raises(ManifestError, match="cell"):
+            gd.write_pyramid_task({3: other}, task)
+        assert not gd.is_task_done(task)
+        with xr.open_zarr(tmp_path / "level_3.zarr", chunks=None) as stored:
+            assert stored.temperature.isnull().all().item()
+
+        gd.write_pyramid_task({3: planned}, task)
+        with xr.open_zarr(tmp_path / "level_3.zarr", chunks=None) as stored:
+            np.testing.assert_array_equal(stored.cell.values, [2, 3])
+            np.testing.assert_array_equal(stored.temperature.values, planned.temperature.values)
+
     def test_review_case_resume_refuses_other_time_range(self, tmp_path: Path) -> None:
         old, new = _labelled(0), _labelled(100)
         manifest = gd.init_pyramid_store(old, str(tmp_path), split={"time": 2})
@@ -626,3 +673,92 @@ class TestMultiscalesStructure:
                 _pyramid(), str(tmp_path / "tree.zarr"), structure="multiscales", **kwargs
             )
         assert not (tmp_path / "tree.zarr").exists()
+
+
+class TestBuildSettings:
+    """Workers must build their levels with the settings the init used."""
+
+    def test_worker_with_other_earth_model_writes_nothing(self, tmp_path: Path) -> None:
+        observation = xr.Dataset(
+            {"temperature": ("sample", [20.0])},
+            coords={"lat": ("sample", [45.0]), "lon": ("sample", [24.0])},
+        )
+        planned = gd.bin_to_healpix(observation, 4, ellipsoid="WGS84", source_units="deg").chunk({"cell": 384})
+        worker = gd.bin_to_healpix(observation, 4, ellipsoid="sphere", source_units="deg").chunk({"cell": 384})
+        np.testing.assert_array_equal(np.flatnonzero(planned.temperature.notnull().values), [154])
+        np.testing.assert_array_equal(np.flatnonzero(worker.temperature.notnull().values), [177])
+
+        manifest = gd.init_pyramid_store({4: planned}, str(tmp_path))
+        (task,) = manifest.tasks
+        with pytest.raises(ManifestError):
+            gd.write_pyramid_task({4: worker}, task)
+        assert not gd.is_task_done(task)
+        with xr.open_zarr(tmp_path / "level_4.zarr", chunks=None) as stored:
+            assert stored.temperature.isnull().all().item()
+
+        gd.write_pyramid_task({4: planned}, task)
+        assert gd.check_pyramid_store(manifest).complete
+        with xr.open_zarr(tmp_path / "level_4.zarr", chunks=None) as stored:
+            np.testing.assert_array_equal(stored.temperature.values, planned.temperature.values)
+
+    def test_resume_refuses_other_earth_model(self, tmp_path: Path) -> None:
+        observation = xr.Dataset(
+            {"temperature": ("sample", [20.0])},
+            coords={"lat": ("sample", [45.0]), "lon": ("sample", [24.0])},
+        )
+        planned = gd.bin_to_healpix(observation, 4, ellipsoid="WGS84", source_units="deg")
+        other = gd.bin_to_healpix(observation, 4, ellipsoid="sphere", source_units="deg")
+        gd.init_pyramid_store({4: planned}, str(tmp_path))
+        with pytest.raises(StoreExistsError, match=r"grid: \(nested, ellipsoid=sphere\) != \(nested, ellipsoid=WGS84\)"):
+            gd.init_pyramid_store({4: other}, str(tmp_path), if_exists="resume")
+
+    def test_grid_is_not_compared_without_metadata(self, tmp_path: Path) -> None:
+        pyramid = _pyramid()
+        manifest = gd.init_pyramid_store(pyramid, str(tmp_path), split={"time": 2})
+        bare = {level: ds.drop_vars("crs").drop_attrs(deep=False) for level, ds in pyramid.items()}
+        _run_all(bare, manifest.tasks)
+        assert gd.check_pyramid_store(manifest).complete
+
+    def test_worker_with_other_coarsen_mode_writes_nothing(self, tmp_path: Path) -> None:
+        source = _source()
+        pyramid = _pyramid(source)
+        manifest = gd.init_pyramid_store(pyramid, str(tmp_path), split={"time": 2})
+        other = create_healpix_pyramid(
+            source, max_level=MAX_LEVEL, min_level=0, weights_path=_WEIGHTS[0], cell_chunks=192, coarsen_mode="mode"
+        )
+        with pytest.raises(ManifestError, match="coarsen_mode: 'mode' != 'mean' at init.*nothing was written"):
+            gd.write_pyramid_task(other, manifest.tasks[0])
+        assert not gd.is_task_done(manifest.tasks[0])
+        _run_all(pyramid, manifest.tasks)
+        _assert_store_equals_pyramid(tmp_path, pyramid)
+
+    def test_worker_without_attributes_is_accepted(self, tmp_path: Path) -> None:
+        pyramid = _pyramid()
+        manifest = gd.init_pyramid_store(pyramid, str(tmp_path), split={"time": 2})
+        bare = {level: ds.drop_attrs(deep=False) for level, ds in pyramid.items()}
+        _run_all(bare, manifest.tasks)
+        assert gd.check_pyramid_store(manifest).complete
+
+    def test_only_fields_recorded_on_both_sides_count(self) -> None:
+        stored = {
+            "grid_doctor_version": "1.0",
+            "grid_doctor_method": "conservative",
+            "grid_doctor_min_valid_fraction": 1.0,
+        }
+        assert provenance_differences({"grid_doctor_version": "2.0"}, stored) == []
+        assert provenance_differences({"grid_doctor_coarsen_mode": "mode"}, stored) == []
+        assert provenance_differences(
+            {"grid_doctor_method": "nearest", "grid_doctor_min_valid_fraction": 0.5}, stored
+        ) == [
+            "method: 'nearest' != 'conservative' at init",
+            "min_valid_fraction: 0.5 != 1.0 at init",
+        ]
+
+    def test_store_without_healpix_crs_compares_provenance_only(self, healpix_ds: xr.Dataset) -> None:
+        group = zarr.open_group(zarr.storage.MemoryStore(), mode="w")
+        group.attrs["grid_doctor_method"] = "conservative"
+        assert build_differences(healpix_ds, group) == []
+        group.create_array("crs", shape=(), dtype="i4").attrs["grid_mapping_name"] = "latitude_longitude"
+        assert build_differences(healpix_ds.assign_attrs(grid_doctor_method="nearest"), group) == [
+            "method: 'nearest' != 'conservative' at init"
+        ]

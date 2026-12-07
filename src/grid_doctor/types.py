@@ -23,6 +23,8 @@ FloatingArray: TypeAlias = npt.NDArray[np.floating[Any]]
 GenericArray: TypeAlias = np.ndarray[tuple[int, ...], np.dtype[np.generic]]
 """NumPy array of any dtype and shape (without ``Any`` in its type)."""
 
+# Older xarray releases expose Variable as a non-generic class.
+
 BoolArray: TypeAlias = np.ndarray[tuple[int, ...], np.dtype[np.bool_]]
 """Boolean NumPy array of any shape."""
 
@@ -34,6 +36,9 @@ IndexSlice: TypeAlias = "slice[int | None, int | None, int | None]"
 
 RegridFunc = Callable[[FloatingArray], FloatingArray]
 """A function regridding one block of values."""
+
+XrVariable: TypeAlias = "xr.Variable[tuple[int, ...], np.dtype[np.generic]]"  # type: ignore[type-arg,unused-ignore]
+"""An xarray Variable of any shape and dtype."""
 
 # ---------------------------------------------------------------------
 # Storage
@@ -92,6 +97,15 @@ SourceKind = Literal["auto", "regular", "curvilinear", "unstructured", "spectral
 
 Ellipsoid = Literal["sphere", "WGS84"]
 """Reference ellipsoid of the HEALPix geometry, as a ``healpix_geo`` name."""
+
+IndexingScheme = Literal["nested", "ring"]
+"""HEALPix indexing schemes grid-doctor produces.
+
+``"nested"`` numbers the cells so that the four children of cell ``i``
+are ``4i`` to ``4i + 3`` (pyramids, coarsening and the selection
+functions rely on that); ``"ring"`` numbers them along rings of
+constant latitude.  CF also defines ``nuniq`` and ``zuniq``; grid-doctor
+does not write them, so they are rejected rather than half supported."""
 
 CoarsenMode = Literal["mean", "mode", "auto"]
 """Coarsening strategy for HEALPix pyramid construction."""
@@ -153,13 +167,70 @@ class RegridOptions(WeightOptions, total=False):
     ``regrid_to_healpix`` for what each one does.
     """
 
-    nest: bool
+    indexing_scheme: IndexingScheme
     method: RemapMethod
+    ellipsoid: Ellipsoid | None
     source_units: SourceUnits
     weights_path: str | Path | None
     missing_policy: MissingPolicy
     backend: ApplyBackend
     cell_chunks: int | Literal["auto"] | None
+
+
+class PyramidOptions(RegridOptions, total=False):
+    """Keyword options of [`create_healpix_pyramid`][grid_doctor.create_healpix_pyramid].
+
+    The regridding options of [`RegridOptions`][grid_doctor.types.RegridOptions]
+    plus the ones for building the coarser levels.
+    """
+
+    coarsen_mode: CoarsenMode
+    min_valid_fraction: float
+    valid_fraction: ValidFraction
+
+
+class SaveOptions(TypedDict, total=False):
+    """Keyword options of [`save_pyramid`][grid_doctor.save_pyramid]."""
+
+    s3_options: S3Options | None
+    mode: Literal["a", "w", "r+"]
+    region: Literal["auto"] | Region
+    zarr_format: Literal[2, 3]
+    encoding: PyramidEncoding | None
+    write_coords: bool | Literal["auto"]
+    structure: Literal["flat", "multiscales"]
+
+
+class InitStoreOptions(TypedDict, total=False):
+    """Keyword options of [`init_pyramid_store`][grid_doctor.init_pyramid_store]."""
+
+    s3_options: S3Options | None
+    zarr_format: Literal[2, 3]
+    encoding: PyramidEncoding | None
+    write_coords: bool | Literal["auto"]
+    materialise: list[str] | None
+    structure: Literal["flat", "multiscales"]
+    split: Mapping[str, int] | None
+    variables_per_task: int | None
+    if_exists: Literal["error", "resume", "overwrite"]
+
+
+class PyramidInitOptions(PyramidOptions, InitStoreOptions, total=False):
+    """Options to build a pyramid and initialise its store in one go.
+
+    Those of [`PyramidOptions`][grid_doctor.types.PyramidOptions] and of
+    [`InitStoreOptions`][grid_doctor.types.InitStoreOptions] together.
+    """
+
+
+class PyramidTaskOptions(PyramidOptions, total=False):
+    """Options to build a pyramid and write one task of it.
+
+    Those of [`PyramidOptions`][grid_doctor.types.PyramidOptions] plus the
+    S3 options of [`write_pyramid_task`][grid_doctor.write_pyramid_task].
+    """
+
+    s3_options: S3Options | None
 
 
 class ZarrOptions(TypedDict, total=False):

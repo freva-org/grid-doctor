@@ -1,8 +1,10 @@
-# Recipes
+# Choosing a recipe
 
-Worked examples from source data to a published HEALPix pyramid. The
-conversion recipes follow the same steps: open the data, get the weights
-(or bin the samples), build the pyramid and write it.
+Each recipe takes one kind of data from the source files to a published
+HEALPix pyramid, with the choices that matter for it: how the weights are
+made, which remapping fits, how the levels are built and written. Pick
+the one closest to your data; the examples show both the
+[xarray accessor](../accessor.md) and the [function API](../functions.md).
 
 | Recipe | Source data | Examples |
 |--------|-------------|----------|
@@ -10,15 +12,18 @@ conversion recipes follow the same steps: open the data, get the weights
 | [Unstructured grids](icon.md) | Triangular meshes | ICON |
 | [Regional grids](regional.md) | Limited-area and rotated-pole domains | CORDEX |
 | [Point data](point-data.md) | Swaths, stations, trajectories | EarthCARE MSI, station networks |
+| [Large archives](large-archives.md) | Many variables, thousands of files each | An ERA5 or CMIP6 archive, with [reflow](https://reflow-hpc.org) |
 
-Two recipes cover what comes after or around the conversion:
+Two recipes go deeper into topics the others touch:
 
-- [Coarsening and averaging masked fields](averaging.md) computes
-  means and area integrals of fields with missing values consistently
-  across pyramid levels.
-- [Parallel writes](parallel-writes.md) splits the conversion of a large
-  source into independent array-job tasks driven by a manifest, with a
-  complete [reflow](https://reflow-hpc.org) workflow.
+- [Coarsening and averaging masked fields](averaging.md): how coarser
+  levels are built from fields with missing values (ocean-only data,
+  observation gaps), and how to compute unbiased means and area integrals
+  from any level.
+- [Parallel writes](parallel-writes.md): how a conversion too large for
+  one job is split into independent array-job tasks, how the manifest
+  makes that safe to resume and retry, and a complete
+  [reflow](https://reflow-hpc.org) workflow for one dataset.
 
 To read the published data, including stores without coordinate arrays,
 see [Working with the data](../high-level-access.md).

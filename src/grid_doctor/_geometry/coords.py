@@ -159,6 +159,18 @@ def _get_latlon_names(ds: xr.Dataset) -> tuple[str, str]:
     return lat_name, lon_name
 
 
+def _ordered_centres(lat: xr.DataArray, lon: xr.DataArray) -> tuple[xr.DataArray, xr.DataArray]:
+    """Align curvilinear centres in source-column order, using named horizontal axes when available."""
+    if lat.ndim == 2:
+        if lon.ndim != 2 or set(lat.dims) != set(lon.dims):
+            raise ValueError("Curvilinear latitude and longitude must share two spatial dimensions.")
+        first, second = lat.dims
+        if str(first).lower() in _X_CANDIDATES or str(second).lower() in _Y_CANDIDATES:
+            first, second = second, first
+        return lat.transpose(first, second), lon.transpose(first, second)
+    return lat, lon
+
+
 def _get_latlon_arrays(ds: xr.Dataset) -> tuple[FloatArray, FloatArray]:
     """Extract latitude and longitude arrays from *ds*.
 
@@ -180,7 +192,8 @@ def _get_latlon_arrays(ds: xr.Dataset) -> tuple[FloatArray, FloatArray]:
         ValueError: When no recognised coordinate names are found.
     """
     lat_name, lon_name = _get_latlon_names(ds)
-    return _to_float64(ds[lat_name].values), _to_float64(ds[lon_name].values)
+    lat, lon = _ordered_centres(ds[lat_name], ds[lon_name])
+    return _to_float64(lat.values), _to_float64(lon.values)
 
 
 def _is_unstructured(ds: xr.Dataset) -> bool:
@@ -260,7 +273,7 @@ def _get_spatial_dims(ds: xr.Dataset) -> tuple[str, str]:
     """Return the ``(y_dim, x_dim)`` spatial dimension names.
 
     For curvilinear grids where the dimension names are not standard,
-    the function falls back to inspecting 2-D coordinate shapes.
+    the function falls back to the latitude coordinate's dimension order.
 
     Parameters
     -------
@@ -274,6 +287,11 @@ def _get_spatial_dims(ds: xr.Dataset) -> tuple[str, str]:
     -------
         ValueError: When the spatial dimensions cannot be identified.
     """
+    lat_name, lon_name = _get_latlon_names(ds)
+    if ds[lat_name].ndim == 2:
+        lat, _ = _ordered_centres(ds[lat_name], ds[lon_name])
+        return str(lat.dims[0]), str(lat.dims[1])
+
     y_dim: str | None = None
     x_dim: str | None = None
 
@@ -284,15 +302,6 @@ def _get_spatial_dims(ds: xr.Dataset) -> tuple[str, str]:
             y_dim = dim_name
         elif x_dim is None and dim_lower in _X_CANDIDATES:
             x_dim = dim_name
-
-    if y_dim is None or x_dim is None:
-        lat, _ = _get_latlon_arrays(ds)
-        if lat.ndim == 2:
-            for coord in ds.coords.values():
-                if coord.ndim == 2 and coord.shape == lat.shape:
-                    dims = tuple(map(str, coord.dims))
-                    if len(dims) == 2:
-                        return dims[0], dims[1]
 
     if y_dim is None or x_dim is None:
         raise ValueError(f"Could not determine spatial dimensions from {list(ds.dims)}.")
@@ -362,7 +371,9 @@ def get_latlon_resolution(ds: xr.Dataset) -> float:
     ----------
     ds:
         Dataset on a regular lon/lat grid, a curvilinear grid, or an
-        unstructured grid.
+        unstructured grid. Structured coordinates with radian units are
+        converted to degrees. Coordinates without units are assumed to
+        be in degrees.
 
     Returns
     -------
@@ -381,11 +392,20 @@ def get_latlon_resolution(ds: xr.Dataset) -> float:
         n_cells = ds.sizes[cell_dim]
         return float(np.degrees(np.sqrt(4.0 * np.pi / float(n_cells))))
 
-    lat, lon = _get_latlon_arrays(ds)
+    from .normalise import _resolve_pair_units
+
+    lat_name, lon_name = _get_latlon_names(ds)
+    lat_coord, lon_coord = _ordered_centres(ds[lat_name], ds[lon_name])
+    units = _resolve_pair_units(lat_coord, lon_coord, "auto", default="deg")
+    lat, lon = _to_float64(lat_coord.values), _to_float64(lon_coord.values)
+    # A regional grid may straddle the antimeridian after normalisation.
+    period = 2 * np.pi if units == "rad" else 360.0
+    lon_steps = np.abs((np.diff(lon, axis=-1) + period / 2) % period - period / 2)
     if lat.ndim == 1:
         lat_res = float(np.nanmin(np.abs(np.diff(lat))))
-        lon_res = float(np.nanmin(np.abs(np.diff(lon))))
+        lon_res = float(np.nanmin(lon_steps))
     else:
         lat_res = float(np.nanmean(np.abs(np.diff(lat, axis=0))))
-        lon_res = float(np.nanmean(np.abs(np.diff(lon, axis=1))))
-    return min(lat_res, lon_res)
+        lon_res = float(np.nanmean(lon_steps))
+    spacing = min(lat_res, lon_res)
+    return float(np.rad2deg(spacing)) if units == "rad" else spacing

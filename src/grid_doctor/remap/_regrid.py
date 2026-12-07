@@ -25,16 +25,18 @@ from .._geometry.healpix import (
     _ellipsoid_or_config,
     resolution_to_healpix_level,
 )
+from ..metadata._grid import _as_indexing_scheme
 from ..types import (
     ApplyBackend,
     Ellipsoid,
+    IndexingScheme,
     MissingPolicy,
     RemapMethod,
     SourceKind,
     SourceUnits,
     WeightOptions,
 )
-from ..weights import cached_weights
+from ..weights import cached_weights, describe_source
 from ._apply import apply_weight_file
 from ._esmf import (
     OfflineWeightConfig,
@@ -55,7 +57,7 @@ def compute_healpix_weights(
     level: int,
     *,
     method: RemapMethod = "conservative",
-    nest: bool = True,
+    indexing_scheme: IndexingScheme = "nested",
     source_units: SourceUnits = "auto",
     weights_path: str | Path | None = None,
     grid: xr.Dataset | None = None,
@@ -81,8 +83,11 @@ def compute_healpix_weights(
         HEALPix refinement level.  ``nside = 2**level``.
     method:
         ``"nearest"`` or ``"conservative"``.
-    nest:
-        Use nested HEALPix ordering when `True`.
+    indexing_scheme:
+        HEALPix cell order of the weights, ``"nested"`` (default) or
+        ``"ring"``.  Weights for the default path are always stored
+        nested (ring output renumbers their rows); ``"ring"`` writes
+        ring-order rows only to an explicit *weights_path*.
     source_units:
         Unit convention of the source coordinates.
     weights_path:
@@ -133,7 +138,18 @@ def compute_healpix_weights(
     --------
     [`apply_weight_file`][grid_doctor.remap.apply_weight_file]:
         Apply a previously generated weight file.
+
+    Examples
+    --------
+    ```python
+    path = gd.compute_healpix_weights(ds, 9)                     # in Python, with ESMPy
+    path = gd.compute_healpix_weights(ds, 12, prefer_offline=True, nproc=128)   # MPI
+    path = gd.compute_healpix_weights("icon_grid_R02B09.nc", 11, method="nearest")
+
+    hpx = gd.apply_weight_file(ds, path)
+    ```
     """
+    indexing_scheme = _as_indexing_scheme(indexing_scheme)
     offline = OfflineWeightConfig(
         enabled=bool(prefer_offline) if prefer_offline is not None else False,
         nproc=nproc,
@@ -145,7 +161,7 @@ def compute_healpix_weights(
         ds,
         level,
         method=method,
-        nest=nest,
+        indexing_scheme=indexing_scheme,
         source_units=source_units,
         weights_path=weights_path,
         grid=grid,
@@ -168,7 +184,7 @@ def regrid_to_healpix(
     ds: xr.Dataset,
     level: int | None = None,
     *,
-    nest: bool = True,
+    indexing_scheme: IndexingScheme = "nested",
     method: RemapMethod = "conservative",
     source_units: SourceUnits = "auto",
     weights_path: str | Path | None = None,
@@ -194,10 +210,14 @@ def regrid_to_healpix(
     ds:
         Source dataset on a regular, curvilinear, or unstructured grid.
     level:
-        HEALPix refinement level. Derived from the grid resolution when
-        omitted.
-    nest:
-        Use nested HEALPix ordering when ``True``.
+        HEALPix refinement level. With existing weights the file's level
+        or declared target grid size determines it. Supply the level for
+        a raw weight file that records neither. New weights default to the
+        level derived from the source resolution.
+    indexing_scheme:
+        HEALPix cell order of the result, ``"nested"`` (default) or
+        ``"ring"``.  Pyramids, coarsening and the region selection
+        functions need nested ordering.
     method:
         ``"nearest"`` or ``"conservative"``.
     source_units:
@@ -261,7 +281,23 @@ def regrid_to_healpix(
     -------
     xarray.Dataset
         Regridded dataset on the HEALPix grid.
+
+    Examples
+    --------
+    ```python
+    hpx = gd.regrid_to_healpix(ds)                 # level from the source resolution
+    hpx = gd.regrid_to_healpix(ds, 9)              # conservative, to level 9
+    hpx = gd.regrid_to_healpix(landuse, 9, method="nearest")      # categorical data
+    hpx = gd.regrid_to_healpix(ocean, 8, missing_policy="propagate")
+    ```
+
+    Reuse a weight file computed elsewhere:
+
+    ```python
+    hpx = gd.regrid_to_healpix(ds, 10, weights_path="weights/icon_l10.nc")
+    ```
     """
+    indexing_scheme = _as_indexing_scheme(indexing_scheme)
     options: WeightOptions = {
         "grid": grid,
         "source_kind": source_kind,
@@ -281,26 +317,40 @@ def regrid_to_healpix(
     else:
         weight_file = Path(weights_path)
         if not weight_file.exists():
+            description = None
             if level is None:
-                level = resolution_to_healpix_level(get_latlon_resolution(ds))
+                description = describe_source(
+                    ds,
+                    grid=grid,
+                    source_units=source_units,
+                    source_kind=source_kind,
+                    spectral_transform_command=spectral_transform_command,
+                    workdir=Path(workdir) if workdir is not None else None,
+                )
+                level = resolution_to_healpix_level(get_latlon_resolution(description.geometry))
             weight_file = compute_healpix_weights(
                 ds,
                 level,
                 method=method,
-                nest=nest,
+                indexing_scheme=indexing_scheme,
                 source_units=source_units,
                 weights_path=weight_file,
                 ellipsoid=ellipsoid,
+                source_description=description,
                 **options,
             )
     return apply_weight_file(
         ds,
         weight_file,
         missing_policy=missing_policy,
+        grid=grid,
+        source_units=source_units,
         backend=backend,
         cell_chunks=cell_chunks,
         ellipsoid=ellipsoid,
-        nest=nest,
+        indexing_scheme=indexing_scheme,
+        target_level=level if level is not None else "auto",
+        ignore_unmapped=ignore_unmapped is not False,
     )
 
 

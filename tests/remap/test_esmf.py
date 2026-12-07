@@ -113,6 +113,7 @@ class TestBackendExternalWorkflows:
         with xr.open_dataset(path) as ds:
             assert ds.attrs["Conventions"] == "UGRID-1.0"
             assert ds["source_mesh"].attrs["cf_role"] == "mesh_topology"
+            assert ds["source_mesh"].attrs["face_coordinates"].split() == ["face_lon", "face_lat"]
             assert ds["source_mesh_face_nodes"].attrs["start_index"] == 0
 
         mesh = _corner_mesh_from_arrays(
@@ -152,6 +153,8 @@ class TestBackendExternalWorkflows:
         )
         assert result == tmp_path / "weights.nc"
         assert captured[:4] == ["mpirun", "-np", "2", "ESMF_RegridWeightGen"]
+        assert captured[captured.index("--src_loc") + 1] == "center"
+        assert captured[captured.index("--dst_loc") + 1] == "center"
         assert {"--weight_only", "--netcdf4", "--ignore_unmapped", "--src_regional", "--dst_regional"} <= set(captured)
 
     def test_offline_and_spectral_helpers(
@@ -231,7 +234,7 @@ class TestBackendExternalWorkflows:
                 regular_ds,
                 1,
                 method="invalid",  # type: ignore[arg-type]
-                nest=False,
+                indexing_scheme="ring",
                 source_units="deg",
                 weights_path=None,
             )
@@ -266,7 +269,7 @@ class TestBackendExternalWorkflows:
             regular_ds,
             1,
             method="nearest",
-            nest=False,
+            indexing_scheme="ring",
             source_units="deg",
             weights_path=output,
             offline=OfflineWeightConfig(enabled=True),
@@ -295,7 +298,6 @@ class TestBackendExternalWorkflows:
                 target_mesh=target_mesh,
                 target_path=tmp_path / "weights.nc",
                 level=1,
-                nest=False,
                 method="nearest",
                 config=config,
                 ignore_unmapped=True,
@@ -312,7 +314,6 @@ class TestBackendExternalWorkflows:
                 target_mesh=target_mesh,
                 target_path=tmp_path / "weights.nc",
                 level=1,
-                nest=False,
                 method="nearest",
                 config=config,
                 ignore_unmapped=True,
@@ -336,13 +337,12 @@ class TestBackendExternalWorkflows:
             target_mesh=target_mesh,
             target_path=output,
             level=2,
-            nest=True,
             method="conservative",
             config=OfflineWeightConfig(),
             ignore_unmapped=False,
         )
         assert result == output
-        assert [path.name for path in written] == ["source_mesh.nc", "healpix_level_2_nest.nc"]
+        assert [path.name for path in written] == ["source_mesh.nc", "healpix_level_2_nested.nc"]
         assert not written[0].parent.exists()
 
         configured_workdir = tmp_path / "configured-workdir"
@@ -351,7 +351,6 @@ class TestBackendExternalWorkflows:
             target_mesh=target_mesh,
             target_path=output,
             level=1,
-            nest=False,
             method="nearest",
             config=OfflineWeightConfig(workdir=configured_workdir),
             ignore_unmapped=True,

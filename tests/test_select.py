@@ -60,6 +60,19 @@ class TestRangeMachinery:
 
 
 class TestSelectCells:
+    def test_attach_cell_coords_keeps_ring_grid(self) -> None:
+        from healpix_geo import ring
+
+        grid = HealpixGrid(level=2, indexing_scheme="ring", earth_radius=6371000.0)
+        ds = HealpixMetadata(grid).apply(xr.Dataset({"t2m": ("cell", np.arange(grid.npix))}))
+        cells = np.array([0, 1], dtype=np.int64)
+        result = ds.isel(cell=cells).gd.attach_cell_coords(cells, level=grid.level)
+
+        lon, lat = ring.healpix_to_lonlat(cells, grid.level, ellipsoid=grid.ellipsoid)
+        np.testing.assert_allclose(result.longitude, lon)
+        np.testing.assert_allclose(result.latitude, lat)
+        assert HealpixMetadata.from_dataset(result).grid == grid
+
     def test_positional_dense_selection(self, dense_ds: xr.Dataset) -> None:
         cells = np.array([0, 1, 2, 100, 5000], dtype=np.int64)
         result = select_cells(dense_ds, cells)
@@ -105,7 +118,7 @@ class TestSelectCells:
         assert result.sizes["cell"] == 1
 
     def test_ring_ordering_rejected(self, dense_ds: xr.Dataset) -> None:
-        ds = with_healpix_metadata(dense_ds.drop_vars("crs"), LEVEL, nest=False)
+        ds = with_healpix_metadata(dense_ds.drop_vars("crs"), LEVEL, indexing_scheme="ring")
         with pytest.raises(ValueError, match="nested"):
             select_cells(ds, np.array([0]))
 

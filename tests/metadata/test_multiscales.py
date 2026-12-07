@@ -22,19 +22,20 @@ from grid_doctor.metadata import (
     level_group,
 )
 from grid_doctor.metadata._pyramid import pyramid_root_attrs
+from grid_doctor.types import IndexingScheme
 
 SCHEMAS = Path(__file__).parents[1] / "data" / "zarr_conventions"
 FINEST = 3
 
 
-def _finest(level: int = FINEST, *, nest: bool = True, method: str = "conservative") -> xr.Dataset:
+def _finest(level: int = FINEST, *, indexing_scheme: IndexingScheme = "nested", method: str = "conservative") -> xr.Dataset:
     npix = 12 * 4**level
     ds = xr.Dataset(
         {"t": (("time", "cell"), np.random.default_rng(1).random((2, npix)))},
         coords={"time": [0, 1], "cell": np.arange(npix, dtype=np.int64)},
         attrs={"title": "pyramid test", "Conventions": "CF-1.8 ACDD-1.3"},
     )
-    meta = HealpixMetadata(HealpixGrid.from_nest(level, nest=nest), Provenance(method=method))
+    meta = HealpixMetadata(HealpixGrid(level, indexing_scheme=indexing_scheme), Provenance(method=method))
     return meta.apply(ds)
 
 
@@ -74,7 +75,7 @@ class TestFromPyramid:
         assert {level.resampling_method for level in meta.levels[1:]} == {"mode"}
 
     def test_independently_regridded_levels_are_not_derived(self) -> None:
-        pyramid = {level: _finest(level, nest=False) for level in (1, 2)}
+        pyramid = {level: _finest(level, indexing_scheme="ring") for level in (1, 2)}
         meta = PyramidMetadata.from_pyramid(pyramid)
         assert all(level.derived_from is None for level in meta.levels)
         layout = meta.to_attrs()["multiscales"]["layout"]  # type: ignore[index]
@@ -177,7 +178,7 @@ class TestToAttrs:
         [
             pytest.param(_pyramid(), id="mean"),
             pytest.param(_pyramid(method="nearest"), id="mode"),
-            pytest.param({level: _finest(level, nest=False) for level in (1, 2)}, id="ring"),
+            pytest.param({level: _finest(level, indexing_scheme="ring") for level in (1, 2)}, id="ring"),
         ],
     )
     @pytest.mark.parametrize("schema", ["multiscales-v0.1.schema.json", "dggs-pr25.schema.json"])
@@ -197,7 +198,7 @@ class TestFromAttrs:
         "pyramid",
         [
             pytest.param(_pyramid(), id="mean"),
-            pytest.param({level: _finest(level, nest=False) for level in (1, 2)}, id="ring"),
+            pytest.param({level: _finest(level, indexing_scheme="ring") for level in (1, 2)}, id="ring"),
         ],
     )
     def test_round_trip(self, pyramid: dict[int, xr.Dataset]) -> None:

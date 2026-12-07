@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation and recipes
+    url: https://grid-doctor.org
+    about: How to regrid, build pyramids, convert large archives and more.
+  - name: What's new
+    url: https://grid-doctor.org/latest/whats-new/
+    about: Check whether a problem was fixed in a newer release.
