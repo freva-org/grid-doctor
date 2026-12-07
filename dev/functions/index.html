@@ -642,10 +642,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#logging" class="md-nav__link">
+  <a href="#logging-and-bug-reports" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Logging
+        Logging and bug reports
       </span>
     </span>
   </a>
@@ -1579,10 +1579,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#logging" class="md-nav__link">
+  <a href="#logging-and-bug-reports" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Logging
+        Logging and bug reports
       </span>
     </span>
   </a>
@@ -1669,8 +1669,8 @@ binning point data, coarsening, and inspecting stores.</p>
 <td><code>select_bbox</code>, <code>select_cone</code>, <code>select_cells</code>, <code>attach_cell_coords</code></td>
 </tr>
 <tr>
-<td><a href="#logging">Logging</a></td>
-<td><code>setup_logging</code></td>
+<td><a href="#logging-and-bug-reports">Logging and bug reports</a></td>
+<td><code>setup_logging</code>, <code>show_versions</code></td>
 </tr>
 </tbody>
 </table>
@@ -1804,11 +1804,16 @@ and a complete Slurm setup.</p>
 <a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="n">part</span> <span class="o">=</span> <span class="n">level16</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">cell</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1_000_000</span><span class="p">))</span>
 <a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="n">part</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">attach_cell_coords</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1_000_000</span><span class="p">),</span> <span class="n">level</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="logging">Logging<a class="headerlink" href="#logging" title="Permanent link">&para;</a></h2>
+<h2 id="logging-and-bug-reports">Logging and bug reports<a class="headerlink" href="#logging-and-bug-reports" title="Permanent link">&para;</a></h2>
 <p>grid-doctor logs through the standard <code>logging</code> module under the
 <code>grid_doctor</code> logger. For a quick setup in scripts:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">gd</span><span class="o">.</span><span class="n">setup_logging</span><span class="p">(</span><span class="n">verbosity</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>       <span class="c1"># INFO, like one -v</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">gd</span><span class="o">.</span><span class="n">setup_logging</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"DEBUG"</span><span class="p">)</span>     <span class="c1"># an explicit level</span>
+</code></pre></div>
+<p>For a bug report, include the output of
+<a class="autorefs autorefs-internal" title="            show_versions(file=None)" href="../api/cli/#grid_doctor.show_versions"><code>show_versions</code></a>: the versions of grid-doctor
+and its dependencies, the ESMF build and the config files in use.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">gd</span><span class="o">.</span><span class="n">show_versions</span><span class="p">()</span>
 </code></pre></div>
 
 
