@@ -1,5 +1,5 @@
 [build-system]
-requires = ["flit_core>=3.4,<4"]
+requires = ["flit_core>=3.12,<4"]
 build-backend = "flit_core.buildapi"
 
 [project]
@@ -7,7 +7,8 @@ name = "grid-doctor"
 description = "Convert lat/lon xarray datasets to HEALPix pyramids and save to S3. Your lat/lon data goes to rehab and comes out HEALed."
 dynamic = ["version"]
 readme = "README.md"
-license = {file = "LICENSE"}
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 authors = [
     {name = "DKRZ", email = "waterpark@dkrz.de"},
 ]
@@ -24,9 +25,8 @@ keywords = [
     "earth-observation",
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: BSD License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
