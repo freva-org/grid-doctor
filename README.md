@@ -92,4 +92,5 @@ environment, the git hooks, the documentation and how releases are made.
 
 ## License
 
-grid-doctor is licensed under the [GNU Affero General Public License v3](LICENSE).
+grid-doctor is licensed under the [BSD 3-Clause License](LICENSE),
+© Deutsches Klimarechenzentrum (DKRZ).

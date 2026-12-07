@@ -8,7 +8,7 @@ release.
 
 ## v2612.0.0 (2026-12-07)
 
-First public release.
+First public release, under the BSD 3-Clause License.
 
 ### Remapping
 
