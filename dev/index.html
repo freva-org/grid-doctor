@@ -412,11 +412,46 @@
           <a href="./setup/" class="gd-button">Setup</a>
           <a href="./recipes/" class="gd-button">Recipes</a>
         </p>
-        <div class="gd-hero__install">
-          <code id="gd-install">pip install git+https://github.com/freva-org/grid-doctor.git</code>
-          <button type="button" class="gd-hero__copy" data-copy="gd-install" title="Copy to clipboard" aria-label="Copy the install command">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          </button>
+        <div class="gd-install" data-gd-install>
+          <p class="gd-install__label" id="gd-install-label">Choose your install method</p>
+          <div class="gd-install__tabs" role="tablist" aria-labelledby="gd-install-label">
+            <button type="button" role="tab" class="gd-install__tab" id="gd-install-tab-conda"
+              aria-controls="gd-install-box" aria-selected="true"
+              tabindex="0"
+              data-command="conda install -c conda-forge grid-doctor" data-kind="conda">conda</button>
+            <button type="button" role="tab" class="gd-install__tab" id="gd-install-tab-mamba"
+              aria-controls="gd-install-box" aria-selected="false"
+              tabindex="-1"
+              data-command="mamba install -c conda-forge grid-doctor" data-kind="conda">mamba</button>
+            <button type="button" role="tab" class="gd-install__tab" id="gd-install-tab-micromamba"
+              aria-controls="gd-install-box" aria-selected="false"
+              tabindex="-1"
+              data-command="micromamba install -c conda-forge grid-doctor" data-kind="conda">micromamba</button>
+            <button type="button" role="tab" class="gd-install__tab" id="gd-install-tab-pixi"
+              aria-controls="gd-install-box" aria-selected="false"
+              tabindex="-1"
+              data-command="pixi add grid-doctor" data-kind="conda">pixi</button>
+            <button type="button" role="tab" class="gd-install__tab" id="gd-install-tab-pip"
+              aria-controls="gd-install-box" aria-selected="false"
+              tabindex="-1"
+              data-command="pip install grid-doctor" data-kind="pypi">pip</button>
+            <button type="button" role="tab" class="gd-install__tab" id="gd-install-tab-uv"
+              aria-controls="gd-install-box" aria-selected="false"
+              tabindex="-1"
+              data-command="uv pip install grid-doctor" data-kind="pypi">uv</button>
+          </div>
+          <div class="gd-hero__install" id="gd-install-box" role="tabpanel" aria-labelledby="gd-install-tab-conda">
+            <code id="gd-install">conda install -c conda-forge grid-doctor</code>
+            <button type="button" class="gd-hero__copy" data-copy="gd-install" title="Copy to clipboard" aria-label="Copy the install command">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <p class="gd-install__note" data-kind="conda">
+            Installs ESMF with it; on HPC systems pick its MPI build, see <a href="./setup/">Setup</a>.
+          </p>
+          <p class="gd-install__note" data-kind="pypi" hidden>
+            Remapping weights need ESMF from conda-forge; see <a href="./setup/">Setup</a>.
+          </p>
         </div>
       </div>
       <div class="gd-hero__picture">
@@ -1549,7 +1584,7 @@
               <article class="md-content__inner md-typeset">
                 <a id="__skip" tabindex="-1"></a>
                 
-  <p>grid-doctor puts climate and Earth-system data on a
+  <p><code>grid-doctor</code> allows you to put climate and Earth-system data on a
 <a href="https://healpix.sourceforge.io/">HEALPix</a> grid: equal-area cells, a fixed
 hierarchy of resolutions, and no crowding at the poles. It works on any
 source grid (regular like ERA5 and CMIP, curvilinear and rotated like NEMO
@@ -1626,6 +1661,8 @@ array task then reads, regrids and writes only its own time steps.</p>
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1688,7 +1725,7 @@ array task then reads, regrids and writes only its own time steps.</p>
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":".","features":["content.code.copy","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.footer","navigation.path","search.highlight","search.suggest"],"redirect":null,"search":"./assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":["latest","dev"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":".","features":["content.code.copy","content.tabs.link","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.footer","navigation.path","search.highlight","search.suggest"],"redirect":null,"search":"./assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":["latest","dev"],"provider":"mike"}}</script>
     
     
   
@@ -1700,6 +1737,59 @@ array task then reads, regrids and writes only its own time steps.</p>
     
   <script src="./assets/javascripts/cure.js"></script>
   <script>
+    // Install tabs: show the command of the chosen tool and remember the choice.
+    (function () {
+      var root = document.querySelector("[data-gd-install]");
+      if (!root) return;
+      var tabs = Array.prototype.slice.call(root.querySelectorAll("[role=tab]"));
+      var box = document.getElementById("gd-install-box");
+      var code = document.getElementById("gd-install");
+      var key = "grid-doctor:installer";
+
+      function select(tab, focus) {
+        tabs.forEach(function (other) {
+          var chosen = other === tab;
+          other.setAttribute("aria-selected", chosen ? "true" : "false");
+          other.tabIndex = chosen ? 0 : -1;
+        });
+        code.textContent = tab.dataset.command;
+        box.setAttribute("aria-labelledby", tab.id);
+        root.querySelectorAll(".gd-install__note").forEach(function (note) {
+          note.hidden = note.dataset.kind !== tab.dataset.kind;
+        });
+        if (focus) tab.focus();
+        try {
+          localStorage.setItem(key, tab.textContent);
+        } catch (error) {
+          // Storage can be unavailable (private mode, blocked cookies).
+        }
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () {
+          select(tab, false);
+        });
+        tab.addEventListener("keydown", function (event) {
+          var step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+          if (event.key === "Home") step = -index;
+          if (event.key === "End") step = tabs.length - 1 - index;
+          if (step === undefined) return;
+          event.preventDefault();
+          select(tabs[(index + step + tabs.length) % tabs.length], true);
+        });
+      });
+
+      var saved = null;
+      try {
+        saved = localStorage.getItem(key);
+      } catch (error) {
+        saved = null;
+      }
+      tabs.forEach(function (tab) {
+        if (tab.textContent === saved) select(tab, false);
+      });
+    })();
+
     document.addEventListener("click", function (event) {
       var button = event.target.closest(".gd-hero__copy");
       if (!button || !navigator.clipboard) return;

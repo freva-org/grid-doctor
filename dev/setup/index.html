@@ -1568,58 +1568,133 @@
 to a single call. For what grid-doctor does, start with the
 <a href="../">examples</a>.</p>
 <h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
-<p>grid-doctor is installed from GitHub:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="go">python -m pip install git+https://github.com/freva-org/grid-doctor.git</span>
+<p>grid-doctor is on <a href="https://pypi.org/project/grid-doctor/">PyPI</a> and
+<a href="https://anaconda.org/conda-forge/grid-doctor">conda-forge</a>. Remapping
+weights are computed with <a href="#esmf">ESMF</a>, which only conda-forge provides:
+the conda-forge package installs it with grid-doctor, a PyPI install
+needs it from conda-forge separately.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:6"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><input id="__tabbed_1_6" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">conda</label><label for="__tabbed_1_2">mamba</label><label for="__tabbed_1_3">micromamba</label><label for="__tabbed_1_4">pixi</label><label for="__tabbed_1_5">pip</label><label for="__tabbed_1_6">uv</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="go">conda install -c conda-forge grid-doctor</span>
 </code></pre></div>
-<p>For GPU-accelerated weight application, add the <code>gpu</code> extra, which
-installs <a href="https://cupy.dev/">CuPy</a>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="go">python -m pip install "grid-doctor[gpu] @ git+https://github.com/freva-org/grid-doctor.git"</span>
+<p>Includes ESMF. Always name the <code>conda-forge</code> channel: grid-doctor
+is not in Anaconda's <code>defaults</code> channel. GPU support:
+<code>conda install -c conda-forge cupy</code>.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="go">mamba install -c conda-forge grid-doctor</span>
+</code></pre></div>
+<p>Includes ESMF. GPU support: <code>mamba install -c conda-forge cupy</code>.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="go">micromamba install -c conda-forge grid-doctor</span>
+</code></pre></div>
+<p>Includes ESMF. GPU support: <code>micromamba install -c conda-forge cupy</code>.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="go">pixi add grid-doctor</span>
+</code></pre></div>
+<p>In a <a href="https://pixi.sh">pixi</a> project, whose channel is conda-forge.
+Includes ESMF. GPU support: <code>pixi add cupy</code>.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="go">python -m pip install grid-doctor</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="go">mamba install -c conda-forge esmpy   # ESMF, see below</span>
+</code></pre></div>
+<p>GPU-accelerated weight application: <code>pip install "grid-doctor[gpu]"</code>
+(adds <a href="https://cupy.dev/">CuPy</a>).</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="go">uv pip install grid-doctor</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="go">mamba install -c conda-forge esmpy   # ESMF, see below</span>
+</code></pre></div>
+<p>In a uv project, <code>uv add grid-doctor</code> instead. GPU support:
+<code>uv pip install "grid-doctor[gpu]"</code>.</p>
+</div>
+</div>
+</div>
+<p>Release candidates are published to PyPI only. pip and uv install them
+only when asked (<code>pip install --pre grid-doctor</code>). The latest
+development version comes from GitHub:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="go">python -m pip install git+https://github.com/freva-org/grid-doctor.git</span>
 </code></pre></div>
 <h3 id="esmf">ESMF<a class="headerlink" href="#esmf" title="Permanent link">&para;</a></h3>
 <p>Remapping weights are generated with
 <a href="https://earthsystemmodeling.org/regrid/">ESMF</a>: in memory through its
 Python bindings (ESMPy), or for large grids with the parallel
-<code>ESMF_RegridWeightGen</code> command under MPI. ESMF is not available from PyPI;
-install it from conda-forge:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="go">mamba install -c conda-forge "esmf=*=mpi_openmpi_*" esmpy</span>
+<code>ESMF_RegridWeightGen</code> command under MPI. ESMF is not available from
+PyPI, only from conda-forge.</p>
+<p>On an HPC system, pick the ESMF build that matches the system's MPI
+library by adding it to the install command, here for Open MPI:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:6"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><input id="__tabbed_2_4" name="__tabbed_2" type="radio" /><input id="__tabbed_2_5" name="__tabbed_2" type="radio" /><input id="__tabbed_2_6" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">conda</label><label for="__tabbed_2_2">mamba</label><label for="__tabbed_2_3">micromamba</label><label for="__tabbed_2_4">pixi</label><label for="__tabbed_2_5">pip</label><label for="__tabbed_2_6">uv</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="go">conda install -c conda-forge grid-doctor "esmf=*=mpi_openmpi_*"</span>
 </code></pre></div>
-<p>On an HPC system, pick the MPI build that matches the system's MPI
-library. ESMF is only needed to <em>generate</em> weights. Applying existing
-weight files, binning point data, coarsening, selecting regions and
-writing stores work without it.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="go">mamba install -c conda-forge grid-doctor "esmf=*=mpi_openmpi_*"</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="go">micromamba install -c conda-forge grid-doctor "esmf=*=mpi_openmpi_*"</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="go">pixi add grid-doctor "esmf=*=mpi_openmpi_*"</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="go">python -m pip install grid-doctor</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="go">mamba install -c conda-forge esmpy "esmf=*=mpi_openmpi_*"</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="go">uv pip install grid-doctor</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="go">mamba install -c conda-forge esmpy "esmf=*=mpi_openmpi_*"</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>For MPICH, use <code>"esmf=*=mpi_mpich_*"</code>; <code>"esmf=*=nompi_*"</code> is the build
+without MPI, which runs on a single process.</p>
+<p>ESMF is only needed to <em>generate</em> weights. Applying existing weight
+files, binning point data, coarsening, selecting regions and writing
+stores work without it.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p>Some settings belong to your machine rather than to a single call: where
 weights are kept, which <code>ESMF_RegridWeightGen</code> to run, where temporary
 files go, and the ellipsoid of new grids. Set them once in a config file
 instead of passing them every time. Write your config file from a template
 that lists every setting, commented out at its default:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="go">python -m grid_doctor.config.template</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="go">python -m grid_doctor.config.template</span>
 </code></pre></div>
 <p>It lands in your user config directory (<code>~/.config/grid-doctor/config.toml</code>
 on Linux). Uncomment and edit the lines you need, or set them from the
 command line. On an HPC system, where the home directory usually has a small
 quota, that could be:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="go">python -m grid_doctor.config.template \</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="go">    --set weights_store=/work/ab1234/grid-doctor/weights \</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="go">    --set scratch_dir=/scratch/a/ab1234/grid-doctor</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="go">python -m grid_doctor.config.template \</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="go">    --set weights_store=/work/ab1234/grid-doctor/weights \</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="go">    --set scratch_dir=/scratch/a/ab1234/grid-doctor</span>
 </code></pre></div>
 <p>A conda environment shared by a project can carry its own file, which
 applies to everyone using the environment. Your own file overrides it key by
 key:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="go">python -m grid_doctor.config.template -o "$CONDA_PREFIX/etc/grid-doctor"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="go">python -m grid_doctor.config.template -o "$CONDA_PREFIX/etc/grid-doctor"</span>
 </code></pre></div>
 <p>For a single job, environment variables override both files, e.g.
 <code>GRID_DOCTOR_WEIGHTS_STORE=/tmp/weights python convert.py ...</code>. In Python,
 <code>gd.config.set</code> changes settings from a file or one by one, for the rest of
 the session or, with <code>with</code>, only for a block:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"project.toml"</span><span class="p">)</span>            <span class="c1"># until changed</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="k">with</span> <span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">scratch_dir</span><span class="o">=</span><span class="s2">"/tmp/gd"</span><span class="p">):</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="o">...</span>                                  <span class="c1"># restored after the block</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">())</span>                   <span class="c1"># all settings in effect</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">loaded_files</span><span class="p">)</span>            <span class="c1"># the config files in effect</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"project.toml"</span><span class="p">)</span>            <span class="c1"># until changed</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="k">with</span> <span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">scratch_dir</span><span class="o">=</span><span class="s2">"/tmp/gd"</span><span class="p">):</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>    <span class="o">...</span>                                  <span class="c1"># restored after the block</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">())</span>                   <span class="c1"># all settings in effect</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">gd</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">loaded_files</span><span class="p">)</span>            <span class="c1"># the config files in effect</span>
 </code></pre></div>
 <p>All settings and the full order in which they are resolved are listed on
 the <a href="../api/config/">Configuration</a> page.</p>
@@ -1627,11 +1702,11 @@ the <a href="../api/config/">Configuration</a> page.</p>
 <p>Pass an <code>s3://</code> URL and the storage options.
 <a class="autorefs autorefs-internal" title="            get_s3_options(endpoint_url, secrets_file, **kwargs)" href="../api/io/#grid_doctor.get_s3_options"><code>get_s3_options</code></a> reads the access and secret
 key from a JSON file with the fields <code>accessKey</code> and <code>secretKey</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">gd</span><span class="o">.</span><span class="n">save_pyramid</span><span class="p">(</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">pyramid</span><span class="p">,</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="s2">"s3://my-bucket/my-dataset"</span><span class="p">,</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">s3_options</span><span class="o">=</span><span class="n">gd</span><span class="o">.</span><span class="n">get_s3_options</span><span class="p">(</span><span class="s2">"https://s3.example.org"</span><span class="p">,</span> <span class="s2">"~/.s3-credentials.json"</span><span class="p">),</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">gd</span><span class="o">.</span><span class="n">save_pyramid</span><span class="p">(</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>    <span class="n">pyramid</span><span class="p">,</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>    <span class="s2">"s3://my-bucket/my-dataset"</span><span class="p">,</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>    <span class="n">s3_options</span><span class="o">=</span><span class="n">gd</span><span class="o">.</span><span class="n">get_s3_options</span><span class="p">(</span><span class="s2">"https://s3.example.org"</span><span class="p">,</span> <span class="s2">"~/.s3-credentials.json"</span><span class="p">),</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="p">)</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Keep credentials out of scripts</p>
@@ -1642,25 +1717,25 @@ commit them to a repository.</p>
 <p><a class="autorefs autorefs-internal" title="            get_parser(name, description=None)" href="../api/cli/#grid_doctor.cli.get_parser"><code>grid_doctor.cli.get_parser</code></a> returns an
 argument parser with the options <code>--s3-bucket</code>, <code>--s3-endpoint</code>,
 <code>--s3-credentials-file</code> and <code>-v</code> already defined:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor.cli</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd_cli</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">parser</span> <span class="o">=</span> <span class="n">gd_cli</span><span class="o">.</span><span class="n">get_parser</span><span class="p">(</span><span class="s2">"my-dataset"</span><span class="p">,</span> <span class="s2">"Convert my-dataset to HEALPix."</span><span class="p">)</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"files"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"+"</span><span class="p">)</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="n">gd_cli</span><span class="o">.</span><span class="n">setup_logging_from_args</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="n">ds</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_mfdataset</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">files</span><span class="p">)</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="n">pyramid</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">gd</span><span class="o">.</span><span class="n">create_healpix_pyramid</span><span class="p">()</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="n">gd</span><span class="o">.</span><span class="n">save_pyramid</span><span class="p">(</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    <span class="n">pyramid</span><span class="p">,</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>    <span class="sa">f</span><span class="s2">"s3://</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">s3_bucket</span><span class="si">}</span><span class="s2">/my-dataset"</span><span class="p">,</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    <span class="n">s3_options</span><span class="o">=</span><span class="n">gd</span><span class="o">.</span><span class="n">get_s3_options</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">s3_endpoint</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">s3_credentials_file</span><span class="p">),</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor.cli</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd_cli</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="n">parser</span> <span class="o">=</span> <span class="n">gd_cli</span><span class="o">.</span><span class="n">get_parser</span><span class="p">(</span><span class="s2">"my-dataset"</span><span class="p">,</span> <span class="s2">"Convert my-dataset to HEALPix."</span><span class="p">)</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"files"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"+"</span><span class="p">)</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="n">gd_cli</span><span class="o">.</span><span class="n">setup_logging_from_args</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="n">ds</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_mfdataset</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">files</span><span class="p">)</span>
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="n">pyramid</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">gd</span><span class="o">.</span><span class="n">create_healpix_pyramid</span><span class="p">()</span>
+<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="n">gd</span><span class="o">.</span><span class="n">save_pyramid</span><span class="p">(</span>
+<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>    <span class="n">pyramid</span><span class="p">,</span>
+<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>    <span class="sa">f</span><span class="s2">"s3://</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">s3_bucket</span><span class="si">}</span><span class="s2">/my-dataset"</span><span class="p">,</span>
+<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>    <span class="n">s3_options</span><span class="o">=</span><span class="n">gd</span><span class="o">.</span><span class="n">get_s3_options</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">s3_endpoint</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">s3_credentials_file</span><span class="p">),</span>
+<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="go">python convert.py --s3-bucket my-bucket --s3-endpoint https://s3.example.org data/*.nc -vv</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="go">python convert.py --s3-bucket my-bucket --s3-endpoint https://s3.example.org data/*.nc -vv</span>
 </code></pre></div>
 <h2 id="logging">Logging<a class="headerlink" href="#logging" title="Permanent link">&para;</a></h2>
 <p>Each <code>-v</code> on the command line raises the log level:</p>
@@ -1687,9 +1762,9 @@ argument parser with the options <code>--s3-bucket</code>, <code>--s3-endpoint</
 </tbody>
 </table>
 <p>Outside a script, set the level directly:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">gd</span><span class="o">.</span><span class="n">setup_logging</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"DEBUG"</span><span class="p">)</span>  <span class="c1"># or verbosity=2</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="n">gd</span><span class="o">.</span><span class="n">setup_logging</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"DEBUG"</span><span class="p">)</span>  <span class="c1"># or verbosity=2</span>
 </code></pre></div>
 
 
@@ -1710,6 +1785,8 @@ argument parser with the options <code>--s3-bucket</code>, <code>--s3-endpoint</
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1786,7 +1863,7 @@ argument parser with the options <code>--s3-bucket</code>, <code>--s3-endpoint</
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.footer","navigation.path","search.highlight","search.suggest"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":["latest","dev"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","content.tabs.link","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.footer","navigation.path","search.highlight","search.suggest"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":["latest","dev"],"provider":"mike"}}</script>
     
     
       <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>

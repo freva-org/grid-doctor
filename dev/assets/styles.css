@@ -157,13 +157,59 @@
   height: 100%;
 }
 
+/* Install box: a row of tabs (pip, uv, conda, ...) above the command. */
+.gd-install {
+  width: 100%;
+  max-width: 30rem;
+  margin-top: 1.2rem;
+}
+
+.gd-install__label {
+  margin: 0 0 0.3rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--md-default-fg-color--light);
+}
+
+.gd-install__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin-bottom: 0.4rem;
+}
+
+.gd-install__tab {
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.3rem;
+  font-family: var(--md-code-font-family);
+  font-size: 0.6rem;
+  color: var(--md-default-fg-color--light);
+  cursor: pointer;
+}
+
+.gd-install__tab:hover,
+.gd-install__tab:focus-visible {
+  color: var(--md-default-fg-color);
+}
+
+.gd-install__tab[aria-selected="true"] {
+  color: var(--md-primary-fg-color);
+  background-color: var(--md-code-bg-color);
+}
+
+.gd-install__note {
+  margin: 0.5rem 0 0;
+  font-size: 0.6rem;
+  color: var(--md-default-fg-color--light);
+}
+
 .gd-hero__install {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   width: 100%;
-  max-width: 30rem;
-  margin-top: 1.2rem;
   padding: 0.35rem 0.4rem 0.35rem 0.8rem;
   border-radius: 0.4rem;
   background-color: var(--md-code-bg-color);
@@ -217,4 +263,34 @@
 /* Feature cards on the landing page: four per row on wide screens. */
 .md-typeset .grid.cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+}
+
+/* Layout on wide screens (from 76.25em, where the tabs and both side
+   columns are shown; below that the left column is the slide-out menu).
+   The theme caps the layout at 61rem and always keeps a column for the
+   section menu, which squeezes the text into the middle.  Use more of
+   the screen, and drop the left column on pages whose tab is a single
+   page (Working with xarray, Setup, What's new, ...): its menu would be
+   empty.  Tabs with sections (Recipes, API reference) keep it. */
+@media screen and (min-width: 76.25em) {
+  .md-grid {
+    max-width: 72rem;
+  }
+
+  .md-main__inner:has(
+      .md-nav--primary > .md-nav__list > .md-nav__item--active:not(.md-nav__item--nested)
+    )
+    > .md-sidebar--primary {
+    display: none;
+  }
+
+  /* Keep lines readable (about 110 characters). */
+  .md-main__inner:has(> .md-sidebar--secondary:not([hidden])) > .md-content {
+    max-width: 50rem;
+  }
+
+  /* The landing page has neither column; keep its text at the old width. */
+  .md-main__inner:has(> .md-sidebar--secondary[hidden]) > .md-content {
+    max-width: 60rem;
+  }
 }
