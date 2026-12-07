@@ -34,7 +34,7 @@
         ] %}
         {%- set first = installers[0] %}
         <div class="gd-install" data-gd-install>
-          <p class="gd-install__label" id="gd-install-label">Install with</p>
+          <p class="gd-install__label" id="gd-install-label">Choose your install method</p>
           <div class="gd-install__tabs" role="tablist" aria-labelledby="gd-install-label">
             {%- for name, command, kind in installers %}
             <button type="button" role="tab" class="gd-install__tab" id="gd-install-tab-{{ name }}"

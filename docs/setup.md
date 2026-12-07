@@ -83,16 +83,49 @@ Python bindings (ESMPy), or for large grids with the parallel
 `ESMF_RegridWeightGen` command under MPI. ESMF is not available from
 PyPI, only from conda-forge.
 
-On an HPC system, pick the MPI build that matches the system's MPI
-library, e.g. Open MPI, by adding it to the install command (the same
-spec works for conda, mamba, micromamba and pixi):
+On an HPC system, pick the ESMF build that matches the system's MPI
+library by adding it to the install command, here for Open MPI:
 
-```console
-mamba install -c conda-forge grid-doctor "esmf=*=mpi_openmpi_*"
-```
+=== "conda"
 
-With a PyPI install, install ESMF the same way:
-`mamba install -c conda-forge esmpy "esmf=*=mpi_openmpi_*"`.
+    ```console
+    conda install -c conda-forge grid-doctor "esmf=*=mpi_openmpi_*"
+    ```
+
+=== "mamba"
+
+    ```console
+    mamba install -c conda-forge grid-doctor "esmf=*=mpi_openmpi_*"
+    ```
+
+=== "micromamba"
+
+    ```console
+    micromamba install -c conda-forge grid-doctor "esmf=*=mpi_openmpi_*"
+    ```
+
+=== "pixi"
+
+    ```console
+    pixi add grid-doctor "esmf=*=mpi_openmpi_*"
+    ```
+
+=== "pip"
+
+    ```console
+    python -m pip install grid-doctor
+    mamba install -c conda-forge esmpy "esmf=*=mpi_openmpi_*"
+    ```
+
+=== "uv"
+
+    ```console
+    uv pip install grid-doctor
+    mamba install -c conda-forge esmpy "esmf=*=mpi_openmpi_*"
+    ```
+
+For MPICH, use `"esmf=*=mpi_mpich_*"`; `"esmf=*=nompi_*"` is the build
+without MPI, which runs on a single process.
 
 ESMF is only needed to *generate* weights. Applying existing weight
 files, binning point data, coarsening, selecting regions and writing
