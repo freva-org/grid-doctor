@@ -6,17 +6,25 @@ to a single call. For what grid-doctor does, start with the
 
 ## Installation
 
-grid-doctor is installed from GitHub:
+grid-doctor is installed from [PyPI](https://pypi.org/project/grid-doctor/):
 
 ```console
-python -m pip install git+https://github.com/freva-org/grid-doctor.git
+python -m pip install grid-doctor
 ```
 
 For GPU-accelerated weight application, add the `gpu` extra, which
 installs [CuPy](https://cupy.dev/):
 
 ```console
-python -m pip install "grid-doctor[gpu] @ git+https://github.com/freva-org/grid-doctor.git"
+python -m pip install "grid-doctor[gpu]"
+```
+
+Release candidates are on PyPI too, but pip only installs them when asked
+(`pip install --pre grid-doctor`). The latest development version comes
+from GitHub:
+
+```console
+python -m pip install git+https://github.com/freva-org/grid-doctor.git
 ```
 
 ### ESMF

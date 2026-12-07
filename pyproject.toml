@@ -251,6 +251,15 @@ deps =
 commands =
     mike {posargs:list}
 
+[testenv:release]
+description = Tag the version on main and push the tag. Usage: tox -e release [-- --dry-run]
+# Clones main from origin, checks version and changelog there and asks
+# before pushing the tag v<__version__>; see CONTRIBUTING.md.
+skip_install = true
+deps =
+commands =
+    python3 .github/scripts/check_release.py tag {posargs}
+
 [testenv:types]
 description = Run mypy in strict mode
 deps = -e .
