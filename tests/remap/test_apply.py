@@ -392,7 +392,7 @@ class TestApplyWeightFile:
             attrs={"grid_doctor_level": 1, "grid_doctor_source_size": 2},
         ).to_netcdf(path)
         source = xr.Dataset({"t": ("src", [5.0, 9.0])})
-        result = apply_weight_file(source, path, source_dims=("src",), nest=False, backend="scipy")
+        result = apply_weight_file(source, path, source_dims=("src",), indexing_scheme="ring", backend="scipy")
         expected = np.full(48, np.nan)
         expected[nested_to_ring([0], 1)] = 9.0
         np.testing.assert_allclose(result.t.values, expected)
@@ -406,7 +406,7 @@ class TestApplyWeightFile:
         ).to_netcdf(path)
         source = xr.Dataset({"t": ("src", [5.0])})
         with pytest.raises(ValueError, match="address"):
-            apply_weight_file(source, path, source_dims=("src",), nest=False)
+            apply_weight_file(source, path, source_dims=("src",), indexing_scheme="ring")
 
     @staticmethod
     def _unused_trailing_sources(

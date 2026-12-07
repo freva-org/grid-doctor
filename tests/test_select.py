@@ -118,7 +118,7 @@ class TestSelectCells:
         assert result.sizes["cell"] == 1
 
     def test_ring_ordering_rejected(self, dense_ds: xr.Dataset) -> None:
-        ds = with_healpix_metadata(dense_ds.drop_vars("crs"), LEVEL, nest=False)
+        ds = with_healpix_metadata(dense_ds.drop_vars("crs"), LEVEL, indexing_scheme="ring")
         with pytest.raises(ValueError, match="nested"):
             select_cells(ds, np.array([0]))
 

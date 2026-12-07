@@ -151,15 +151,15 @@ class TestPublicRegridding:
 
         if size_dim is None:
             with pytest.raises(ValueError, match="supply a level"):
-                regrid_to_healpix(source, weights_path=path, nest=False)
+                regrid_to_healpix(source, weights_path=path, indexing_scheme="ring")
         else:
             with pytest.raises(ValueError, match="48 destination cells"):
-                regrid_to_healpix(source, 2, weights_path=path, nest=False)
+                regrid_to_healpix(source, 2, weights_path=path, indexing_scheme="ring")
 
         level = 1 if size_dim is None else None
-        out = regrid_to_healpix(source, level, weights_path=path, nest=False, backend="scipy")
+        out = regrid_to_healpix(source, level, weights_path=path, indexing_scheme="ring", backend="scipy")
         grid = HealpixMetadata.from_dataset(out).grid
-        assert grid.level == 1 and not grid.nest
+        assert grid.level == 1 and grid.indexing_scheme == "ring"
         expected = np.full(48, np.nan)
         expected[nested_to_ring(np.array([0]), 1)] = 7.0
         np.testing.assert_equal(out.t.values, expected)
@@ -372,7 +372,7 @@ class TestWeightGeneration:
         )
 
         self._fake_healpix(monkeypatch)
-        out = compute_healpix_weights(regular_ds, 1, method="nearest", nest=False, weights_path=tmp_path / "w.nc")
+        out = compute_healpix_weights(regular_ds, 1, method="nearest", indexing_scheme="ring", weights_path=tmp_path / "w.nc")
         ref = WeightsDescription(describe_source(regular_ds), HealpixGrid(level=1, indexing_scheme="ring"), "nearest").ref
         with xr.open_dataset(out) as ds:
             attrs = ds.attrs
@@ -416,14 +416,14 @@ class TestWeightGeneration:
             monkeypatch.setattr(module, "_require_healpix_geo_module", lambda grid: (_FakeHealpixModule(), {}))
         monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
 
-        result = compute_healpix_weights(regular_ds, 1, method="nearest", nest=False)
+        result = compute_healpix_weights(regular_ds, 1, method="nearest", indexing_scheme="ring")
 
         desc = WeightsDescription(describe_source(regular_ds), HealpixGrid(level=1, indexing_scheme="ring"), "nearest")
         assert result == tmp_path / "grid-doctor" / "weights" / desc.ref.path  # the default layout holds nested weights
         assert result.exists()
         with xr.open_dataset(result) as ds:
             assert ds.attrs["grid_doctor_order"] == "nested"
-        assert compute_healpix_weights(regular_ds, 1, method="nearest", nest=False) == result
+        assert compute_healpix_weights(regular_ds, 1, method="nearest", indexing_scheme="ring") == result
 
     @pytest.mark.parametrize(
         ("argument", "expected"), [(None, "WGS84"), ("sphere", "sphere")], ids=["config", "argument"]

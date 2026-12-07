@@ -45,6 +45,7 @@ from ..metadata import _keys as keys
 from ..types import (
     Ellipsoid,
     FloatArray,
+    IndexingScheme,
     RemapMethod,
     SourceKind,
     SourceUnits,
@@ -463,7 +464,7 @@ def compute_healpix_weights_backend(
     level: int,
     *,
     method: RemapMethod,
-    nest: bool,
+    indexing_scheme: IndexingScheme,
     source_units: SourceUnits,
     weights_path: str | Path | None,
     grid: xr.Dataset | None = None,
@@ -486,9 +487,9 @@ def compute_healpix_weights_backend(
         source: Source dataset or source path.
         level: HEALPix refinement level.
         method: Weight method (``"nearest"`` or ``"conservative"``).
-        nest: Write ring-order rows to an explicit *weights_path* when
-            *False*. ESMF always computes nested weights; ring rows are
-            renumbered (see
+        indexing_scheme: ``"ring"`` writes ring-order rows to an
+            explicit *weights_path*. ESMF always computes nested weights;
+            ring rows are renumbered (see
             [`nested_to_ring`][grid_doctor.weights.nested_to_ring]). Files
             at the default path are always nested.
         source_units: Angular unit convention of the source
@@ -538,10 +539,10 @@ def compute_healpix_weights_backend(
         spectral_transform_command=spectral_transform_command,
         workdir=offline_cfg.workdir,
     )
-    target_grid = HealpixGrid.from_nest(level, nest=nest, ellipsoid=_ellipsoid_or_config(ellipsoid))
+    target_grid = HealpixGrid(level, indexing_scheme=indexing_scheme, ellipsoid=_ellipsoid_or_config(ellipsoid))
     desc = WeightsDescription(source_desc, target_grid, method)
     target = Path(weights_path) if weights_path is not None else local_weights_dir() / desc.ref.path
-    ring = not nest and weights_path is not None  # the default (store) layout holds nested weights
+    ring = target_grid.indexing_scheme == "ring" and weights_path is not None  # the store layout holds nested weights
     target.parent.mkdir(parents=True, exist_ok=True)
     # ring: rows renumbered below
     _, target_mesh = _target_healpix_mesh(HealpixGrid(level=level, ellipsoid=target_grid.ellipsoid))
@@ -578,7 +579,6 @@ def compute_healpix_weights_backend(
                 target_mesh=target_mesh,
                 target_path=raw,
                 level=level,
-                nest=True,
                 method=method,
                 config=offline_cfg,
                 ignore_unmapped=eff_ignore,
@@ -650,7 +650,6 @@ def _run_offline_esmf(
     target_mesh: PolygonMesh,
     target_path: Path,
     level: int,
-    nest: bool,
     method: RemapMethod,
     config: OfflineWeightConfig,
     ignore_unmapped: bool,
@@ -665,8 +664,7 @@ def _run_offline_esmf(
         source_desc: Resolved source description.
         target_mesh: HEALPix target polygon mesh.
         target_path: Output weight file path.
-        level: HEALPix refinement level.
-        nest: Use nested ordering when *True*.
+        level: HEALPix refinement level (nested ordering, as ESMF always computes).
         method: Weight method.
         config: Offline execution configuration.
         ignore_unmapped: Ignore unmapped destination cells.
@@ -689,7 +687,6 @@ def _run_offline_esmf(
         workdir = config.workdir
         workdir.mkdir(parents=True, exist_ok=True)
 
-    order_tag = "nest" if nest else "ring"
     src_file = write_ugrid_mesh_file(
         source_desc.source_mesh,
         workdir / "source_mesh.nc",
@@ -697,7 +694,7 @@ def _run_offline_esmf(
     )
     dst_file = write_ugrid_mesh_file(
         target_mesh,
-        workdir / f"healpix_level_{level}_{order_tag}.nc",
+        workdir / f"healpix_level_{level}_nested.nc",
         mesh_name="target_mesh",
     )
 

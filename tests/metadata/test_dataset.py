@@ -59,8 +59,8 @@ def _sparse(cells: list[int]) -> xr.Dataset:
 class TestHealpixGrid:
     def test_derived_quantities(self) -> None:
         grid = HealpixGrid(level=3)
-        assert (grid.nside, grid.npix, grid.nest) == (8, 768, True)
-        assert HealpixGrid.from_nest(3, nest=False).indexing_scheme == "ring"
+        assert (grid.nside, grid.npix, grid.indexing_scheme) == (8, 768, "nested")
+        assert HealpixGrid(3, indexing_scheme="ring").indexing_scheme == "ring"
 
     def test_level_zero_is_valid(self) -> None:
         assert HealpixGrid(level=0).npix == 12
@@ -97,8 +97,9 @@ class TestHealpixGrid:
     def test_ellipsoid_is_sphere_by_default(self) -> None:
         assert HealpixGrid(level=1).ellipsoid == "sphere"
 
-    def test_from_nest_passes_ellipsoid(self) -> None:
-        assert HealpixGrid.from_nest(1, nest=True, ellipsoid="WGS84").ellipsoid == "WGS84"
+    def test_ring_grid_keeps_ellipsoid(self) -> None:
+        grid = HealpixGrid(1, indexing_scheme="ring", ellipsoid="WGS84")
+        assert (grid.indexing_scheme, grid.ellipsoid) == ("ring", "WGS84")
 
     @pytest.mark.parametrize("ellipsoid", ["", 84, None, "GRS80", "wgs84"])
     def test_rejects_invalid_ellipsoid(self, ellipsoid: object) -> None:

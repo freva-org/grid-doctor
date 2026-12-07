@@ -58,8 +58,8 @@ the HEALPix cells are numbered, so ring order is chosen when the weights
 are applied, and one file serves both:
 
 ```python
-ds_ring = gd.apply_weight_file(ds, weights_file, nest=False)
-pyramid = gd.create_healpix_pyramid(ds, max_level=9, weights_path=weights_file, nest=False)
+ds_ring = gd.apply_weight_file(ds, weights_file, indexing_scheme="ring")
+pyramid = gd.create_healpix_pyramid(ds, max_level=9, weights_path=weights_file, indexing_scheme="ring")
 ```
 
 Renumbering the target rows uses the same weights for either order at

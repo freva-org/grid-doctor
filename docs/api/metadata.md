@@ -46,4 +46,3 @@ HealpixMetadata.from_dataset(ds).grid.level  # 8
 
 ::: grid_doctor.metadata.level_group
 
-::: grid_doctor.metadata.IndexingScheme

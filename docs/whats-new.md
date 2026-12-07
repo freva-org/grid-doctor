@@ -1,0 +1,55 @@
+# What's new
+
+Changes that users of grid-doctor notice, newest release first. A pull
+request that changes behaviour adds a line to the section of the coming
+release at the top; that section says `(unreleased)` until the release
+dates it. Release candidates (`vX.Y.ZrcN`) share the section of their
+release.
+
+## v2612.0.0 (2026-12-07)
+
+First public release.
+
+### Remapping
+
+- [`regrid_to_healpix`][grid_doctor.regrid_to_healpix] puts regular,
+  curvilinear, rotated and unstructured grids (ERA5, CMIP, CORDEX, NEMO,
+  ICON) on a HEALPix grid with ESMF weights, conservative or nearest
+  neighbour, on a sphere or the WGS84 ellipsoid.
+- Missing values are renormalised over the valid part of each cell, or
+  propagated with `missing_policy="propagate"`.
+- Weights are computed once and kept in a [weights store](api/weights.md);
+  [`cached_weights`][grid_doctor.cached_weights] and
+  [`apply_weight_file`][grid_doctor.apply_weight_file] reuse them for
+  every file on the same grid. ESMF and CDO weight files work too.
+- [`bin_to_healpix`][grid_doctor.bin_to_healpix] bins point data such as
+  stations, swaths and trajectories into HEALPix cells.
+
+### Pyramids and stores
+
+- [`create_healpix_pyramid`][grid_doctor.create_healpix_pyramid] builds
+  every level from the finest by coarsening nested cells, with
+  `coarsen_mode` and `valid_fraction` for masked fields.
+- [`save_pyramid`][grid_doctor.save_pyramid] writes a pyramid to Zarr on
+  disk or S3, as one store per level or as a single multiscales store that
+  `xr.open_datatree` opens.
+- [`init_pyramid_store`][grid_doctor.init_pyramid_store] and
+  [`write_pyramid_task`][grid_doctor.write_pyramid_task] split large
+  conversions into independent tasks for Slurm array jobs or
+  [reflow](https://reflow-hpc.org); a manifest tracks them, workers
+  refuse data built from other sources or settings, and
+  [`check_pyramid_store`][grid_doctor.check_pyramid_store] reports what is
+  missing.
+- Stores carry the CF-1.13 `healpix` grid mapping (`indexing_scheme`,
+  `refinement_level`, `healpix_index`) and record how each level was made.
+
+### Working with the data
+
+- Importing grid-doctor adds `ds.gd` and `dt.gd` to xarray datasets and
+  datatrees; see [Working with xarray](accessor.md).
+- [`select_bbox`][grid_doctor.select_bbox],
+  [`select_cone`][grid_doctor.select_cone] and
+  [`select_cells`][grid_doctor.select_cells] cut regions out of HEALPix
+  data, at any level.
+- Settings such as the weights store and the default ellipsoid live in a
+  [config file](api/config.md) per environment and per user.

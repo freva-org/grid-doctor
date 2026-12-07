@@ -98,6 +98,15 @@ SourceKind = Literal["auto", "regular", "curvilinear", "unstructured", "spectral
 Ellipsoid = Literal["sphere", "WGS84"]
 """Reference ellipsoid of the HEALPix geometry, as a ``healpix_geo`` name."""
 
+IndexingScheme = Literal["nested", "ring"]
+"""HEALPix indexing schemes grid-doctor produces.
+
+``"nested"`` numbers the cells so that the four children of cell ``i``
+are ``4i`` to ``4i + 3`` (pyramids, coarsening and the selection
+functions rely on that); ``"ring"`` numbers them along rings of
+constant latitude.  CF also defines ``nuniq`` and ``zuniq``; grid-doctor
+does not write them, so they are rejected rather than half supported."""
+
 CoarsenMode = Literal["mean", "mode", "auto"]
 """Coarsening strategy for HEALPix pyramid construction."""
 
@@ -158,7 +167,7 @@ class RegridOptions(WeightOptions, total=False):
     ``regrid_to_healpix`` for what each one does.
     """
 
-    nest: bool
+    indexing_scheme: IndexingScheme
     method: RemapMethod
     ellipsoid: Ellipsoid | None
     source_units: SourceUnits

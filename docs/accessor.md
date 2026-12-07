@@ -75,7 +75,7 @@ sst = ocean.gd.regrid_to_healpix(8, missing_policy="propagate")
 Ring instead of nested cell order, and source coordinates in radians:
 
 ```python
-hpx = ds.gd.regrid_to_healpix(8, nest=False)
+hpx = ds.gd.regrid_to_healpix(8, indexing_scheme="ring")
 hpx = icon.gd.regrid_to_healpix(10, source_units="rad")   # usually detected
 ```
 

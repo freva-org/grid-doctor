@@ -793,7 +793,7 @@ def cached_weights(
             ds,
             level,
             method=method,
-            nest=True,
+            indexing_scheme="nested",
             source_units=source_units,
             weights_path=path,
             source_description=source,

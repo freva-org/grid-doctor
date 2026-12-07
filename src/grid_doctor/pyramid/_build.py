@@ -8,6 +8,7 @@ from typing import Unpack, cast
 import xarray as xr
 
 from ..metadata import HealpixMetadata
+from ..metadata._grid import _as_indexing_scheme
 from ..remap import regrid_to_healpix
 from ..types import (
     CoarsenMode,
@@ -112,11 +113,11 @@ def coarsen_healpix(
     ```
     """
     grid = HealpixMetadata.from_dataset(ds).grid
-    if not grid.nest:
+    if grid.indexing_scheme != "nested":
         raise ValueError(
             "coarsen_healpix only supports nested HEALPix ordering. "
-            "Use create_healpix_pyramid(..., nest=False) to "
-            "regenerate ring levels directly."
+            'Use create_healpix_pyramid(..., indexing_scheme="ring") to '
+            "regrid every ring level directly."
         )
     current_level = grid.level
     if target_level >= current_level:
@@ -225,9 +226,9 @@ def create_healpix_pyramid(
     sst[3]["sst_valid_fraction"]
     ```
     """
-    is_nested = bool(kwargs.get("nest", True))
-    if not is_nested and valid_fraction is not False:
-        raise ValueError("valid_fraction requires nested ordering (nest=True).")
+    indexing_scheme = _as_indexing_scheme(kwargs.get("indexing_scheme", "nested"))
+    if indexing_scheme != "nested" and valid_fraction is not False:
+        raise ValueError(f"valid_fraction requires nested ordering, not indexing_scheme={indexing_scheme!r}.")
 
     pyramid: dict[int, xr.Dataset] = {}
     finest = regrid_to_healpix(ds, max_level, **kwargs)
@@ -235,7 +236,7 @@ def create_healpix_pyramid(
         max_level = HealpixMetadata.from_dataset(finest).grid.level
     pyramid[max_level] = finest
 
-    if is_nested:
+    if indexing_scheme == "nested":
         fractions = resolve_valid_fraction(valid_fraction, finest)
         pyramid[max_level] = with_finest_fractions(finest, fractions, max_level)
         pyramid.update(

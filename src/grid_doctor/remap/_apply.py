@@ -34,12 +34,14 @@ from .._geometry.coords import (
 )
 from .._geometry.healpix import _attach_healpix_coords
 from .._geometry.normalise import _canonical_lon, _normalise_angle_units, normalise_dataset
-from ..metadata import ELLIPSOID_ATTR, ELLIPSOIDS, HealpixGrid
+from ..metadata import ELLIPSOID_ATTR, ELLIPSOIDS, INDEXING_SCHEMES, HealpixGrid
 from ..metadata import _keys as keys
+from ..metadata._grid import _as_indexing_scheme
 from ..types import (
     ApplyBackend,
     Ellipsoid,
     FloatArray,
+    IndexingScheme,
     MissingPolicy,
     SourceUnits,
 )
@@ -98,7 +100,7 @@ class _WeightFile(NamedTuple):
     n_target: int
     n_source: int
     level: int
-    order: str
+    order: IndexingScheme
     method: str | None
     stored_source_dims: tuple[str, ...] | None
     ellipsoid: str | None
@@ -158,14 +160,15 @@ def _require_coverage(unmapped: int, path: str | Path, *, healpix: bool) -> None
 
 def _read_weight_file(
     weights_path: str | Path,
-    nest: bool | None = None,
+    indexing_scheme: IndexingScheme | None = None,
     target_level: int | Literal["auto"] | None = None,
     ignore_unmapped: bool = True,
 ) -> _WeightFile:
     """Read a weight file and return matrix plus metadata.
 
-    With *nest*, the target rows are renumbered into that HEALPix order
-    when the file is in the other one; ``None`` keeps the file's order.
+    With *indexing_scheme*, the target rows are renumbered into that
+    HEALPix order when the file is in the other one; ``None`` keeps the
+    file's order.
     """
     from ..weights import _NEAREST_CENTRE_VERSION, nested_to_ring, ring_to_nested
 
@@ -192,8 +195,12 @@ def _read_weight_file(
         col_name = "col" if "col" in wds else "src_address"
         val_name = "S" if "S" in wds else "remap_matrix"
 
-        order = str(wds.attrs.get(keys.ORDER_ATTR, "nested"))
-        change_order = nest is not None and nest != (order == "nested")
+        stored_order = str(wds.attrs.get(keys.ORDER_ATTR, "nested"))
+        if stored_order not in INDEXING_SCHEMES:
+            raise ValueError(f"{weights_path} records an unknown HEALPix order {stored_order!r}.")
+        order = cast(IndexingScheme, stored_order)
+        wanted: IndexingScheme = indexing_scheme or order
+        change_order = wanted != order
         # A regional grid may leave the last cells (or every cell) without
         # links. Only infer sizes from the addresses when no size was stored.
         source_size = wds.attrs.get(keys.SOURCE_SIZE_ATTR, dimensions.get("n_a", dimensions.get("src_grid_size")))
@@ -216,7 +223,7 @@ def _read_weight_file(
                     raise ValueError("Weight address outside the grid.")
                 rows = renumber(row_ids, level) + 1
                 columns = col_ids + (1 - base)
-            order = "nested" if nest else "ring"
+            order = wanted
         matrix, n_target, n_source = extract_sparse_weights(
             row=rows,
             col=columns,
@@ -499,7 +506,7 @@ def apply_weight_file(
     backend: ApplyBackend = "auto",
     cell_chunks: int | Literal["auto"] | None = "auto",
     ellipsoid: Ellipsoid | None = None,
-    nest: bool | None = None,
+    indexing_scheme: IndexingScheme | None = None,
     target_level: int | Literal["auto"] | None = None,
     ignore_unmapped: bool = True,
 ) -> xr.Dataset:
@@ -567,11 +574,11 @@ def apply_weight_file(
         (default) takes the one recorded in the weight file (a sphere
         for files that record none); the HEALPix cell centres are
         computed on it.
-    nest:
-        HEALPix order of the output: nested when ``True``, ring when
-        ``False``. ``None`` (default) keeps the order of the weight file.
-        Stored weight files are nested; their rows are renumbered for
-        ring output, so one file serves both orders.
+    indexing_scheme:
+        HEALPix order of the output, ``"nested"`` or ``"ring"``.  ``None``
+        (default) keeps the order of the weight file.  Stored weight
+        files are nested; their rows are renumbered for ring output, so
+        one file serves both orders.
     target_level:
         Required HEALPix target level, or ``"auto"`` to read it from the
         weight file's level or declared destination size. The default
@@ -592,10 +599,14 @@ def apply_weight_file(
     ds_hp = apply_weight_file(ds_icon, "icon_to_healpix_d8.nc")
     ```
     """
+    if indexing_scheme is not None:
+        indexing_scheme = _as_indexing_scheme(indexing_scheme)
     if missing_policy not in {"renormalize", "propagate"}:
         raise ValueError("missing_policy must be 'renormalize' or 'propagate'.")
 
-    weights = _read_weight_file(weights_path, nest=nest, target_level=target_level, ignore_unmapped=ignore_unmapped)
+    weights = _read_weight_file(
+        weights_path, indexing_scheme=indexing_scheme, target_level=target_level, ignore_unmapped=ignore_unmapped
+    )
     matrix, n_target = weights.matrix, weights.n_target
     # Checked before regridding, so a mismatch fails fast.
     ellipsoid = _weights_ellipsoid(ellipsoid, weights.ellipsoid, weights_path)
@@ -670,10 +681,6 @@ def apply_weight_file(
 
     result = xr.Dataset(regridded, attrs=ds.attrs.copy())
     if weights.level >= 0:
-        target_grid = HealpixGrid.from_nest(
-            weights.level,
-            nest=(weights.order == "nested"),
-            ellipsoid=ellipsoid,
-        )
+        target_grid = HealpixGrid(weights.level, indexing_scheme=weights.order, ellipsoid=ellipsoid)
         result = _attach_healpix_coords(result, target_grid, method=weights.method)
     return result

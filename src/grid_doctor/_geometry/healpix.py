@@ -49,7 +49,7 @@ def _require_healpix_geo_module(
         ImportError: When `healpix-geo` is not installed.
     """
     try:
-        if grid.nest:
+        if grid.indexing_scheme == "nested":
             from healpix_geo import nested as module
         else:
             from healpix_geo import ring as module

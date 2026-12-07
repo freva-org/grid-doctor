@@ -37,6 +37,7 @@ nav:
       - Types: api/types.md
       - Command line: api/cli.md
   - Technical decisions: technical-decisions.md
+  - What's new: whats-new.md
 exclude_docs: |
   shared/**
   overrides/

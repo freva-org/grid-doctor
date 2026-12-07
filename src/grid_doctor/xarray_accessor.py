@@ -48,6 +48,7 @@ from .types import (
     ApplyBackend,
     CoarsenMode,
     Ellipsoid,
+    IndexingScheme,
     InitStoreOptions,
     Int64Array,
     MissingPolicy,
@@ -81,7 +82,7 @@ class DatasetAccessor:
         self,
         level: int | None = None,
         *,
-        nest: bool = True,
+        indexing_scheme: IndexingScheme = "nested",
         method: RemapMethod = "conservative",
         source_units: SourceUnits = "auto",
         weights_path: str | Path | None = None,
@@ -107,8 +108,10 @@ class DatasetAccessor:
         level:
             HEALPix refinement level. Derived from the grid resolution when
             omitted.
-        nest:
-            Use nested HEALPix ordering when ``True``.
+        indexing_scheme:
+            HEALPix cell order of the result, ``"nested"`` (default) or
+            ``"ring"``.  Pyramids, coarsening and the region selection
+            methods need nested ordering.
         method:
             ``"nearest"`` or ``"conservative"``.
         source_units:
@@ -180,7 +183,7 @@ class DatasetAccessor:
         return regrid_to_healpix(
             self._ds,
             level,
-            nest=nest,
+            indexing_scheme=indexing_scheme,
             method=method,
             source_units=source_units,
             weights_path=weights_path,
@@ -293,7 +296,7 @@ class DatasetAccessor:
         level: int,
         *,
         method: RemapMethod = "conservative",
-        nest: bool = True,
+        indexing_scheme: IndexingScheme = "nested",
         source_units: SourceUnits = "auto",
         weights_path: str | Path | None = None,
         grid: xr.Dataset | None = None,
@@ -317,8 +320,11 @@ class DatasetAccessor:
             HEALPix refinement level.  ``nside = 2**level``.
         method:
             ``"nearest"`` or ``"conservative"``.
-        nest:
-            Use nested HEALPix ordering when `True`.
+        indexing_scheme:
+            HEALPix cell order of the weights, ``"nested"`` (default) or
+            ``"ring"``.  Weights for the default path are always stored
+            nested; ``"ring"`` writes ring-order rows only to an explicit
+            *weights_path*.
         source_units:
             Unit convention of the source coordinates.
         weights_path:
@@ -377,7 +383,7 @@ class DatasetAccessor:
             self._ds,
             level,
             method=method,
-            nest=nest,
+            indexing_scheme=indexing_scheme,
             source_units=source_units,
             weights_path=weights_path,
             grid=grid,
@@ -405,7 +411,7 @@ class DatasetAccessor:
         backend: ApplyBackend = "auto",
         cell_chunks: int | Literal["auto"] | None = "auto",
         ellipsoid: Ellipsoid | None = None,
-        nest: bool | None = None,
+        indexing_scheme: IndexingScheme | None = None,
         target_level: int | Literal["auto"] | None = None,
         ignore_unmapped: bool = True,
     ) -> xr.Dataset:
@@ -469,11 +475,11 @@ class DatasetAccessor:
             (default) takes the one recorded in the weight file (a sphere
             for files that record none); the HEALPix cell centres are
             computed on it.
-        nest:
-            HEALPix order of the output: nested when ``True``, ring when
-            ``False``. ``None`` (default) keeps the order of the weight file.
-            Stored weight files are nested; their rows are renumbered for
-            ring output, so one file serves both orders.
+        indexing_scheme:
+            HEALPix order of the output, ``"nested"`` or ``"ring"``.
+            ``None`` (default) keeps the order of the weight file.  Stored
+            weight files are nested; their rows are renumbered for ring
+            output, so one file serves both orders.
         target_level:
             Expected HEALPix level. Use ``"auto"`` to resolve it from the
             weight file's metadata or declared target size. The default
@@ -505,7 +511,7 @@ class DatasetAccessor:
             ignore_unmapped=ignore_unmapped,
             cell_chunks=cell_chunks,
             ellipsoid=ellipsoid,
-            nest=nest,
+            indexing_scheme=indexing_scheme,
         )
 
     def init_pyramid_store(
