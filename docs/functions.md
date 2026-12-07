@@ -23,7 +23,7 @@ import grid_doctor as gd
 | [Save](#save) | `save_pyramid`, `chunk_for_target_store_size`, `get_s3_options` |
 | [Convert large data in parallel](#convert-large-data-in-parallel) | `init_pyramid_store`, `write_pyramid_task`, `load_manifest`, `is_task_done`, `is_current`, `check_pyramid_store` |
 | [Select a region](#select-a-region) | `select_bbox`, `select_cone`, `select_cells`, `attach_cell_coords` |
-| [Logging](#logging) | `setup_logging` |
+| [Logging and bug reports](#logging-and-bug-reports) | `setup_logging`, `show_versions` |
 
 ## Find the HEALPix level
 
@@ -203,7 +203,7 @@ part = level16.isel(cell=slice(0, 1_000_000))
 part = gd.attach_cell_coords(part, np.arange(0, 1_000_000), level=16)
 ```
 
-## Logging
+## Logging and bug reports
 
 grid-doctor logs through the standard `logging` module under the
 `grid_doctor` logger. For a quick setup in scripts:
@@ -211,4 +211,12 @@ grid-doctor logs through the standard `logging` module under the
 ```python
 gd.setup_logging(verbosity=1)       # INFO, like one -v
 gd.setup_logging(level="DEBUG")     # an explicit level
+```
+
+For a bug report, include the output of
+[`show_versions`][grid_doctor.show_versions]: the versions of grid-doctor
+and its dependencies, the ESMF build and the config files in use.
+
+```python
+gd.show_versions()
 ```

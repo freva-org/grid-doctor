@@ -52,6 +52,7 @@ _ATTRS: dict[str, str] = {
     "select_cells": ".select",
     "select_cone": ".select",
     "setup_logging": "._log",
+    "show_versions": "._versions",
     "sparse_to_dense": ".swath",
     "write_pyramid_task": ".io",
     "PyramidManifest": ".io",
@@ -81,6 +82,9 @@ if TYPE_CHECKING:
     )
     from ._log import (
         setup_logging,
+    )
+    from ._versions import (
+        show_versions,
     )
     from .io import (
         PyramidManifest,
@@ -179,6 +183,7 @@ __all__ = [
     "select_cells",
     "select_cone",
     "setup_logging",
+    "show_versions",
     "sparse_to_dense",
     "write_pyramid_task",
     "PyramidManifest",

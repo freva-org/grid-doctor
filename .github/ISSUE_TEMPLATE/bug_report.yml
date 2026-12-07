@@ -1,0 +1,114 @@
+name: Bug report
+description: Something in grid-doctor does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. A small example that we can run is
+        the fastest way to a fix. For questions on how to do something, the
+        [documentation](https://grid-doctor.org) and its
+        [recipes](https://grid-doctor.org/latest/recipes/) may already have
+        the answer.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: What you did, what grid-doctor did, and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal example
+      description: |
+        The shortest code that shows the problem. Please make it runnable
+        without your files: a small synthetic dataset or a public file works
+        best, e.g.
+
+        ```python
+        import numpy as np
+        import xarray as xr
+
+        ds = xr.Dataset(
+            {"t2m": (("lat", "lon"), np.random.rand(90, 180))},
+            coords={"lat": np.linspace(-89, 89, 90), "lon": np.linspace(0, 358, 180)},
+        )
+        ```
+      render: python
+    validations:
+      required: true
+
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message
+      description: The full traceback or log output, if there is one.
+      render: text
+
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: |
+        The output of
+
+        ```console
+        python -c "import grid_doctor; grid_doctor.show_versions()"
+        ```
+      render: text
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install grid-doctor?
+      options:
+        - conda
+        - mamba
+        - micromamba
+        - pixi
+        - pip
+        - uv
+        - from source (git clone)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: grid
+    attributes:
+      label: Source data
+      description: The kind of data you were working with.
+      options:
+        - regular lat/lon grid (e.g. ERA5, CMIP)
+        - curvilinear or rotated grid (e.g. NEMO, CORDEX)
+        - unstructured grid (e.g. ICON)
+        - point data (stations, swaths, trajectories)
+        - HEALPix data already
+        - does not apply
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where does it run?
+      options:
+        - laptop or workstation
+        - HPC system (e.g. Levante), interactively
+        - HPC system, in a batch job (Slurm, MPI)
+        - cloud or container
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the [existing issues](https://github.com/freva-org/grid-doctor/issues?q=is%3Aissue) for this problem.
+          required: true
+        - label: The problem is in the latest release (see [what's new](https://grid-doctor.org/latest/whats-new/)).

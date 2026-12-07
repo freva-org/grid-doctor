@@ -53,3 +53,5 @@ First public release, under the BSD 3-Clause License.
   data, at any level.
 - Settings such as the weights store and the default ellipsoid live in a
   [config file](api/config.md) per environment and per user.
+- [`show_versions`][grid_doctor.show_versions] prints the versions of
+  grid-doctor, its dependencies and ESMF for bug reports.
