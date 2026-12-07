@@ -245,14 +245,22 @@ class TestTag:
 
     @pytest.fixture
     def remote(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
-        for variable in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
-            monkeypatch.setenv(variable, "Test")
-        for variable in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
-            monkeypatch.setenv(variable, "test@example.org")
+        # Like a machine without a global git identity: the checkout's own
+        # config is the only place that says who tags.
+        global_config = tmp_path / "gitconfig"
+        global_config.write_text("")
+        monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(global_config))
+        monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+        for who in ("AUTHOR", "COMMITTER"):
+            for what in ("NAME", "EMAIL"):
+                monkeypatch.delenv(f"GIT_{who}_{what}", raising=False)
+        monkeypatch.setenv("EMAIL", "")  # git falls back to it for the email
         origin = tmp_path / "origin.git"
         work = tmp_path / "work"
         _run("init", "--quiet", "--bare", "--initial-branch=main", str(origin), cwd=tmp_path)
         _run("clone", "--quiet", str(origin), str(work), cwd=tmp_path)
+        _run("config", "user.name", "Local Tagger", cwd=work)
+        _run("config", "user.email", "tagger@example.org", cwd=work)
         (work / "src" / "grid_doctor").mkdir(parents=True)
         (work / "docs").mkdir()
         (work / "docs" / "whats-new.md").write_text(CHANGELOG)
@@ -282,6 +290,36 @@ class TestTag:
         assert _run("cat-file", "-t", "v2612.0.0", cwd=origin) == "tag"  # annotated
         assert _run("rev-parse", "v2612.0.0^{commit}", cwd=origin) == _run("rev-parse", "main", cwd=origin)
         assert "Pushed v2612.0.0" in capsys.readouterr().out
+
+    def test_tags_with_the_identity_of_the_checkout(self, remote: tuple[Path, Path]) -> None:
+        origin, _ = remote
+        cr.tag(yes=True)
+        tagger = _run("for-each-ref", "--format=%(taggername) %(taggeremail)", "refs/tags/v2612.0.0", cwd=origin)
+        assert tagger == "Local Tagger <tagger@example.org>"
+
+    def test_without_identity_nothing_is_cloned_or_asked(self, remote: tuple[Path, Path]) -> None:
+        origin, work = remote
+        _run("config", "--unset", "user.email", cwd=work)
+        asked: list[str] = []
+        with pytest.raises(cr.ReleaseError, match=r"user.email is not set.*git config user.email"):
+            cr.tag(ask=lambda question: asked.append(question) or "y")
+        assert asked == []
+        assert self._tags(origin) == []
+
+    def test_signing_setup_is_passed_on(self, remote: tuple[Path, Path]) -> None:
+        _, work = remote
+        _run("config", "gpg.format", "ssh", cwd=work)
+        _run("config", "user.signingkey", "~/.ssh/id_ed25519.pub", cwd=work)
+        assert cr.tagger_options(work) == [
+            "-c",
+            "user.name=Local Tagger",
+            "-c",
+            "user.email=tagger@example.org",
+            "-c",
+            "user.signingkey=~/.ssh/id_ed25519.pub",
+            "-c",
+            "gpg.format=ssh",
+        ]
 
     def test_uses_main_not_the_local_checkout(self, remote: tuple[Path, Path]) -> None:
         origin, work = remote
