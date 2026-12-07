@@ -80,7 +80,6 @@ tox -e docs-deploy -- deploy dev
 tox -e docs-deploy -- serve
 ```
 
-
 ## Quick Start
 Running the example requires ESMF to be installed, see above.
 ```python
@@ -233,6 +232,51 @@ tox -e types     # mypy (strict)
 tox -e docs      # spelling + mkdocs build --strict
 tox -e test      # pytest with coverage
 ```
+
+
+## Releasing
+
+A tag publishes grid-doctor to [PyPI](https://pypi.org/project/grid-doctor/)
+(`.github/workflows/release.yaml`):
+
+* `vX.Y.Z` is a release: PyPI, a GitHub release, and the docs version
+  `X.Y`.
+* `vX.Y.ZrcN` is a release candidate: PyPI installs it only with
+  `pip install --pre grid-doctor` or an exact pin, and GitHub marks it as
+  a pre-release.  The docs are not touched.
+
+Versions are `YYMM.MINOR.PATCH`, e.g. `2612.0.0` for December 2026.  To
+release:
+
+1. Set `__version__` in `src/grid_doctor/__init__.py` to the version,
+   e.g. `"2612.0.0rc1"` or `"2612.0.0"`.
+2. For a release, replace `(unreleased)` in the version's section of
+   `docs/whats-new.md` with the date, e.g. `## v2612.0.0 (2026-12-08)`.
+   A release candidate may keep `(unreleased)`.
+3. Check that tag, version and changelog agree, then tag and push:
+
+   ```console
+   python .github/scripts/check_release.py check v2612.0.0
+   git tag v2612.0.0
+   git push origin v2612.0.0
+   ```
+
+The workflow checks the same again, runs the whole CI pipeline, builds
+the package and publishes it.  The section of `docs/whats-new.md` becomes
+the text of the GitHub release.
+
+After a release, add the section of the next version at the top of
+`docs/whats-new.md`, e.g. `## v2701.0.0 (unreleased)`.
+
+To try the upload without releasing, run the workflow by hand ("Run
+workflow" on the Actions page): it publishes the selected branch to
+[TestPyPI](https://test.pypi.org/project/grid-doctor/) as
+`X.Y.Z.devN`.
+
+PyPI and TestPyPI trust the workflow directly ([trusted
+publishing](https://docs.pypi.org/trusted-publishers/)), so there is no
+token to manage.  Both have a publisher for `freva-org/grid-doctor`,
+workflow `release.yaml`, with the environment `pypi` or `testpypi`.
 
 
 ## Issues
