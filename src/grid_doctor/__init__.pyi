@@ -14,6 +14,7 @@ from ._geometry.healpix import (
     resolution_to_healpix_level as resolution_to_healpix_level,
 )
 from ._log import setup_logging as setup_logging
+from ._versions import show_versions as show_versions
 from .io import PyramidManifest as PyramidManifest
 from .io import StoreReport as StoreReport
 from .io import WriteTask as WriteTask
@@ -74,6 +75,7 @@ __all__ = [
     "select_cells",
     "select_cone",
     "setup_logging",
+    "show_versions",
     "sparse_to_dense",
     "write_pyramid_task",
     "PyramidManifest",

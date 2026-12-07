@@ -1,9 +1,15 @@
 # Contributing to grid-doctor
 
 Bug reports, ideas and pull requests are welcome. For a bug, open an
-[issue](https://github.com/freva-org/grid-doctor/issues) with the
-grid-doctor version (`python -c "import grid_doctor; print(grid_doctor.__version__)"`),
-a short example and the full error message.
+[issue](https://github.com/freva-org/grid-doctor/issues/new/choose); the
+bug report form asks for a short example, the full error message and the
+output of
+
+```console
+python -c "import grid_doctor; grid_doctor.show_versions()"
+```
+
+which lists the versions of grid-doctor, its dependencies and ESMF.
 
 ## Development environment
 
@@ -101,6 +107,7 @@ merged when they pass.
   from that section.
 * Public functions have numpy-style docstrings with an `Examples`
   section; they are rendered in the API reference.
+* The pull request template has a short checklist of these points.
 
 ## Documentation
 

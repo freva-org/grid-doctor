@@ -16,4 +16,4 @@ as gd`), unless the page names a submodule.
 | [Metadata](metadata.md) | `grid_doctor.metadata`: the CF attributes and HEALPix metadata of the outputs |
 | [Configuration](config.md) | `grid_doctor.config`: settings and config files |
 | [Types](types.md) | `grid_doctor.types`: type aliases for annotating your own code |
-| [Command line](cli.md) | `grid_doctor.cli` and `setup_logging` |
+| [Command line](cli.md) | `grid_doctor.cli`, `setup_logging` and `show_versions` |

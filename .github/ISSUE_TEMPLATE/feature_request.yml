@@ -1,0 +1,41 @@
+name: Feature request
+description: Suggest something grid-doctor should be able to do.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. What you are trying to do helps us more than a
+        finished design, so start there.
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to do?
+      description: The task or data behind the request, e.g. "convert hourly ICON output on a regional grid".
+    validations:
+      required: true
+
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: Your current workaround, or why grid-doctor cannot do it yet.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Optional. How it could look, e.g. a function or `ds.gd` method and its arguments.
+      render: python
+
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to work on it?
+      options:
+        - "No"
+        - "Yes, with some guidance"
+        - "Yes, I can open a pull request"
