@@ -78,6 +78,7 @@ theme:
         name: Switch to system preference
   features:
     - content.code.copy
+    - content.tabs.link
     - navigation.tabs
     - navigation.tabs.sticky
     - navigation.sections

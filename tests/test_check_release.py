@@ -1,6 +1,7 @@
 """Tests of .github/scripts/check_release.py, the release workflow's gate."""
 
 import importlib.util
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -233,3 +234,135 @@ class TestCommandLine:
     def test_check_needs_a_tag(self) -> None:
         with pytest.raises(SystemExit):
             cr.main(["check"])
+
+
+def _run(*args: str, cwd: Path) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+class TestTag:
+    """``tag`` against a local bare repository standing in for GitHub."""
+
+    @pytest.fixture
+    def remote(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
+        for variable in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+            monkeypatch.setenv(variable, "Test")
+        for variable in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
+            monkeypatch.setenv(variable, "test@example.org")
+        origin = tmp_path / "origin.git"
+        work = tmp_path / "work"
+        _run("init", "--quiet", "--bare", "--initial-branch=main", str(origin), cwd=tmp_path)
+        _run("clone", "--quiet", str(origin), str(work), cwd=tmp_path)
+        (work / "src" / "grid_doctor").mkdir(parents=True)
+        (work / "docs").mkdir()
+        (work / "docs" / "whats-new.md").write_text(CHANGELOG)
+        self._commit(work, "2612.0.0")
+        monkeypatch.setattr(cr, "ROOT", work)
+        monkeypatch.setattr(cr, "INIT", work / "src" / "grid_doctor" / "__init__.py")
+        monkeypatch.setattr(cr, "CHANGELOG", work / "docs" / "whats-new.md")
+        return origin, work
+
+    @staticmethod
+    def _commit(work: Path, version: str, push: bool = True) -> None:
+        _version(work / "src" / "grid_doctor" / "__init__.py", version)
+        _run("add", "--all", cwd=work)
+        _run("commit", "--quiet", "--message", f"version {version}", cwd=work)
+        if push:
+            _run("push", "--quiet", "origin", "HEAD:main", cwd=work)
+
+    @staticmethod
+    def _tags(origin: Path) -> list[str]:
+        return _run("tag", "--list", cwd=origin).split()
+
+    def test_tags_main_and_pushes_the_tag(self, remote: tuple[Path, Path], capsys: pytest.CaptureFixture[str]) -> None:
+        origin, _ = remote
+        release = cr.tag(yes=True)
+        assert release is not None and release.tag == "v2612.0.0"
+        assert self._tags(origin) == ["v2612.0.0"]
+        assert _run("cat-file", "-t", "v2612.0.0", cwd=origin) == "tag"  # annotated
+        assert _run("rev-parse", "v2612.0.0^{commit}", cwd=origin) == _run("rev-parse", "main", cwd=origin)
+        assert "Pushed v2612.0.0" in capsys.readouterr().out
+
+    def test_uses_main_not_the_local_checkout(self, remote: tuple[Path, Path]) -> None:
+        origin, work = remote
+        self._commit(work, "2701.0.0", push=False)  # local only
+        release = cr.tag(yes=True)
+        assert release is not None and release.version == "2612.0.0"
+        assert self._tags(origin) == ["v2612.0.0"]
+
+    def test_asks_before_pushing(self, remote: tuple[Path, Path]) -> None:
+        origin, _ = remote
+        questions: list[str] = []
+        assert cr.tag(ask=lambda question: questions.append(question) or "n") is None
+        assert questions == ["Create and push tag v2612.0.0? [y/N] "]
+        assert self._tags(origin) == []
+        assert cr.tag(ask=lambda question: "y") is not None
+        assert self._tags(origin) == ["v2612.0.0"]
+
+    def test_dry_run_tags_nothing(self, remote: tuple[Path, Path], capsys: pytest.CaptureFixture[str]) -> None:
+        origin, _ = remote
+        assert cr.tag(dry_run=True) is None
+        assert self._tags(origin) == []
+        assert "v2612.0.0 (release) on main of" in capsys.readouterr().out
+
+    def test_refuses_an_existing_tag(self, remote: tuple[Path, Path]) -> None:
+        cr.tag(yes=True)
+        with pytest.raises(cr.ReleaseError, match="tag v2612.0.0 exists already"):
+            cr.tag(yes=True)
+
+    def test_refuses_an_older_version(self, remote: tuple[Path, Path]) -> None:
+        origin, work = remote
+        cr.tag(yes=True)
+        changelog = CHANGELOG.replace(
+            "## v2611.0.0 (2026-11-01)\n\n### Notes\n", "## v2611.0.0 (2026-11-01)\n\n- Old.\n"
+        )
+        (work / "docs" / "whats-new.md").write_text(changelog)
+        self._commit(work, "2611.0.0")
+        with pytest.raises(cr.ReleaseError, match="2611.0.0 is not newer than the latest tag v2612.0.0"):
+            cr.tag(yes=True)
+
+    def test_release_candidates_before_the_release(self, remote: tuple[Path, Path]) -> None:
+        origin, work = remote
+        self._commit(work, "2612.1.0rc1")
+        cr.tag(yes=True)
+        self._commit(work, "2612.1.0rc2")
+        cr.tag(yes=True)
+        changelog = CHANGELOG.replace("v2612.1.0 (unreleased)", "v2612.1.0 (2026-12-20)")
+        (work / "docs" / "whats-new.md").write_text(changelog)
+        self._commit(work, "2612.1.0")
+        cr.tag(yes=True)
+        assert self._tags(origin) == ["v2612.1.0", "v2612.1.0rc1", "v2612.1.0rc2"]
+        self._commit(work, "2612.1.0rc3")
+        with pytest.raises(cr.ReleaseError, match="2612.1.0rc3 is not newer than the latest tag v2612.1.0"):
+            cr.tag(yes=True)
+
+    def test_checks_the_changelog_of_main(self, remote: tuple[Path, Path]) -> None:
+        _, work = remote
+        self._commit(work, "2612.1.0")  # section still says (unreleased)
+        with pytest.raises(cr.ReleaseError, match="dated 'unreleased'; a release needs its date"):
+            cr.tag(yes=True)
+
+    def test_unknown_branch(self, remote: tuple[Path, Path]) -> None:
+        with pytest.raises(cr.ReleaseError, match="git clone .* failed"):
+            cr.tag(branch="no-such-branch", yes=True)
+
+    def test_command_line(self, remote: tuple[Path, Path], capsys: pytest.CaptureFixture[str]) -> None:
+        origin, _ = remote
+        assert cr.main(["tag", "--dry-run"]) == 0
+        assert cr.main(["tag", "--yes"]) == 0
+        assert self._tags(origin) == ["v2612.0.0"]
+        assert cr.main(["tag", "--yes"]) == 1
+        assert "tag v2612.0.0 exists already" in capsys.readouterr().err
+
+
+class TestNewerThanTags:
+    def test_ignores_other_tags(self) -> None:
+        cr.newer_than_tags(cr.parse_tag("v2612.0.0"), ["nightly", "v1.0", "v2611.0.0"])
+
+    def test_without_tags(self) -> None:
+        cr.newer_than_tags(cr.parse_tag("v2612.0.0rc1"), [])
+
+    def test_missing_git(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(cr.shutil, "which", lambda name: None)
+        with pytest.raises(cr.ReleaseError, match="git is not installed"):
+            cr._git("status", cwd=Path.cwd())

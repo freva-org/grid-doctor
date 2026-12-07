@@ -1,11 +1,12 @@
 """Check that a release tag, the package version and the changelog agree.
 
 Used by ``.github/workflows/release.yaml`` before anything is built or
-uploaded, and runnable locally before tagging::
+uploaded, and by ``tox -e release`` to create the tag::
 
     python .github/scripts/check_release.py check v2612.0.0
     python .github/scripts/check_release.py notes v2612.0.0rc1
     python .github/scripts/check_release.py version
+    python .github/scripts/check_release.py tag [--dry-run] [--yes]
 
 Rules:
 
@@ -21,6 +22,12 @@ Rules:
 when that variable is set.  ``notes`` prints the section, which becomes
 the text of the GitHub release.  ``version`` prints ``__version__``.
 
+``tag`` releases what is on ``main``: it clones the branch from the
+``origin`` remote of this checkout (so local changes do not matter),
+checks the version and changelog there, refuses versions that are not
+newer than every existing release tag, asks, and pushes an annotated tag
+``v<__version__>``.  The push starts the release workflow.
+
 Only the standard library is used, so the script runs before any
 dependency is installed.
 """
@@ -29,9 +36,14 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import math
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -64,6 +76,11 @@ class Release:
     def prerelease(self) -> bool:
         """``True`` for release candidates."""
         return self.rc is not None
+
+    @property
+    def order(self) -> tuple[tuple[int, ...], float]:
+        """Sort key: ``2612.0.0rc1 < 2612.0.0rc2 < 2612.0.0 < 2612.0.1``."""
+        return tuple(int(part) for part in self.release.split(".")), math.inf if self.rc is None else self.rc
 
 
 def parse_tag(tag: str) -> Release:
@@ -159,17 +176,93 @@ def notes(release: Release, changelog: Path | None = None) -> str:
     return text
 
 
+def _git(*args: str, cwd: Path) -> str:
+    """Run git in *cwd* and return its output, or raise `ReleaseError`."""
+    git = shutil.which("git")
+    if git is None:
+        raise ReleaseError("git is not installed")
+    result = subprocess.run([git, *args], cwd=cwd, capture_output=True, text=True, check=False)
+    if result.returncode:
+        raise ReleaseError(f"git {' '.join(args)} failed: {result.stderr.strip() or result.stdout.strip()}")
+    return result.stdout.strip()
+
+
+def newer_than_tags(release: Release, tags: list[str]) -> None:
+    """Raise `ReleaseError` unless *release* is newer than every release tag in *tags*.
+
+    Tags that are not ``vX.Y.Z`` or ``vX.Y.ZrcN`` are ignored.
+    """
+    if release.tag in tags:
+        raise ReleaseError(f"tag {release.tag} exists already; bump __version__ first")
+    releases = []
+    for tag in tags:
+        try:
+            releases.append(parse_tag(tag))
+        except ReleaseError:
+            continue
+    if not releases:
+        return
+    latest = max(releases, key=lambda other: other.order)
+    if release.order <= latest.order:
+        raise ReleaseError(f"{release.version} is not newer than the latest tag {latest.tag}; bump __version__ first")
+
+
+def tag(
+    *,
+    branch: str = "main",
+    remote: str = "origin",
+    dry_run: bool = False,
+    yes: bool = False,
+    ask: Callable[[str], str] = input,
+) -> Release | None:
+    """Tag *branch* of *remote* with its ``__version__`` and push the tag.
+
+    Returns the release, or ``None`` for a dry run or a declined prompt.
+    """
+    url = _git("remote", "get-url", remote, cwd=ROOT)
+    with tempfile.TemporaryDirectory(prefix="grid-doctor-release-") as tmp:
+        clone = Path(tmp) / "repo"
+        _git("clone", "--quiet", "--branch", branch, "--filter=blob:none", url, str(clone), cwd=Path(tmp))
+        init = clone / INIT.relative_to(ROOT)
+        changelog = clone / CHANGELOG.relative_to(ROOT)
+        release = parse_tag(f"v{package_version(init)}")
+        check(release, init, changelog)
+        newer_than_tags(release, _git("tag", "--list", "v*", cwd=clone).split())
+        commit = _git("log", "-1", "--format=%h %s", cwd=clone)
+        kind = f"release candidate {release.rc} of v{release.release}" if release.prerelease else "release"
+        print(f"{release.tag} ({kind}) on {branch} of {url}: {commit}")
+        if dry_run:
+            print("Dry run: nothing was tagged.")
+            return None
+        if not yes and ask(f"Create and push tag {release.tag}? [y/N] ").strip().lower() not in ("y", "yes"):
+            print("Nothing was tagged.")
+            return None
+        _git("tag", "--annotate", release.tag, "--message", f"grid-doctor {release.version}", cwd=clone)
+        _git("push", "--quiet", "origin", f"refs/tags/{release.tag}", cwd=clone)
+    print(f"Pushed {release.tag}; the release workflow publishes it.")
+    return release
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command line interface."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["check", "notes", "version"])
-    parser.add_argument("tag", nargs="?", help="release tag, e.g. v2612.0.0 or v2612.0.0rc1")
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name, text in (("check", "check a tag before publishing"), ("notes", "print the release notes of a tag")):
+        command = commands.add_parser(name, help=text)
+        command.add_argument("tag", help="release tag, e.g. v2612.0.0 or v2612.0.0rc1")
+    commands.add_parser("version", help="print __version__")
+    tagging = commands.add_parser("tag", help="tag the version on main and push the tag")
+    tagging.add_argument("--branch", default="main", help="branch to release (default: main)")
+    tagging.add_argument("--remote", default="origin", help="remote to clone and push to (default: origin)")
+    tagging.add_argument("--dry-run", action="store_true", help="check only, do not tag")
+    tagging.add_argument("-y", "--yes", action="store_true", help="do not ask before pushing the tag")
     args = parser.parse_args(argv)
-    if args.command != "version" and args.tag is None:
-        parser.error(f"{args.command} needs a tag")
     try:
         if args.command == "version":
             print(package_version())
+            return 0
+        if args.command == "tag":
+            tag(branch=args.branch, remote=args.remote, dry_run=args.dry_run, yes=args.yes)
             return 0
         release = parse_tag(args.tag)
         if args.command == "notes":
