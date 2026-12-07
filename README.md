@@ -31,21 +31,23 @@ writes them to Zarr on disk or S3.
 
 ## Installation
 
+From conda-forge, with [ESMF](https://earthsystemmodeling.org/regrid/),
+which computes the remapping weights:
+
 ```console
-python -m pip install grid-doctor
+conda install -c conda-forge grid-doctor   # or mamba, micromamba, pixi add
 ```
 
-Generating remapping weights needs
-[ESMF](https://earthsystemmodeling.org/regrid/), which is not on PyPI;
-install it from conda-forge:
+From PyPI; ESMF is not on PyPI, so it comes from conda-forge:
 
 ```console
-mamba install -c conda-forge "esmf=*=mpi_openmpi_*" esmpy
+python -m pip install grid-doctor          # or uv pip install
+conda install -c conda-forge esmpy
 ```
 
 The `gpu` extra (`grid-doctor[gpu]`) adds [CuPy](https://cupy.dev/) for
 applying weights on a GPU. See [Setup](https://grid-doctor.org/latest/setup/)
-for HPC systems and the configuration file.
+for HPC systems (the MPI build of ESMF) and the configuration file.
 
 ## Quick start
 

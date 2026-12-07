@@ -6,22 +6,70 @@ to a single call. For what grid-doctor does, start with the
 
 ## Installation
 
-grid-doctor is installed from [PyPI](https://pypi.org/project/grid-doctor/):
+grid-doctor is on [PyPI](https://pypi.org/project/grid-doctor/) and
+[conda-forge](https://anaconda.org/conda-forge/grid-doctor). Remapping
+weights are computed with [ESMF](#esmf), which only conda-forge provides:
+the conda-forge package installs it with grid-doctor, a PyPI install
+needs it from conda-forge separately.
 
-```console
-python -m pip install grid-doctor
-```
+=== "conda"
 
-For GPU-accelerated weight application, add the `gpu` extra, which
-installs [CuPy](https://cupy.dev/):
+    ```console
+    conda install -c conda-forge grid-doctor
+    ```
 
-```console
-python -m pip install "grid-doctor[gpu]"
-```
+    Includes ESMF. Always name the `conda-forge` channel: grid-doctor
+    is not in Anaconda's `defaults` channel. GPU support:
+    `conda install -c conda-forge cupy`.
 
-Release candidates are on PyPI too, but pip only installs them when asked
-(`pip install --pre grid-doctor`). The latest development version comes
-from GitHub:
+=== "mamba"
+
+    ```console
+    mamba install -c conda-forge grid-doctor
+    ```
+
+    Includes ESMF. GPU support: `mamba install -c conda-forge cupy`.
+
+=== "micromamba"
+
+    ```console
+    micromamba install -c conda-forge grid-doctor
+    ```
+
+    Includes ESMF. GPU support: `micromamba install -c conda-forge cupy`.
+
+=== "pixi"
+
+    ```console
+    pixi add grid-doctor
+    ```
+
+    In a [pixi](https://pixi.sh) project, whose channel is conda-forge.
+    Includes ESMF. GPU support: `pixi add cupy`.
+
+=== "pip"
+
+    ```console
+    python -m pip install grid-doctor
+    mamba install -c conda-forge esmpy   # ESMF, see below
+    ```
+
+    GPU-accelerated weight application: `pip install "grid-doctor[gpu]"`
+    (adds [CuPy](https://cupy.dev/)).
+
+=== "uv"
+
+    ```console
+    uv pip install grid-doctor
+    mamba install -c conda-forge esmpy   # ESMF, see below
+    ```
+
+    In a uv project, `uv add grid-doctor` instead. GPU support:
+    `uv pip install "grid-doctor[gpu]"`.
+
+Release candidates are published to PyPI only. pip and uv install them
+only when asked (`pip install --pre grid-doctor`). The latest
+development version comes from GitHub:
 
 ```console
 python -m pip install git+https://github.com/freva-org/grid-doctor.git
@@ -32,17 +80,23 @@ python -m pip install git+https://github.com/freva-org/grid-doctor.git
 Remapping weights are generated with
 [ESMF](https://earthsystemmodeling.org/regrid/): in memory through its
 Python bindings (ESMPy), or for large grids with the parallel
-`ESMF_RegridWeightGen` command under MPI. ESMF is not available from PyPI;
-install it from conda-forge:
-
-```console
-mamba install -c conda-forge "esmf=*=mpi_openmpi_*" esmpy
-```
+`ESMF_RegridWeightGen` command under MPI. ESMF is not available from
+PyPI, only from conda-forge.
 
 On an HPC system, pick the MPI build that matches the system's MPI
-library. ESMF is only needed to *generate* weights. Applying existing
-weight files, binning point data, coarsening, selecting regions and
-writing stores work without it.
+library, e.g. Open MPI, by adding it to the install command (the same
+spec works for conda, mamba, micromamba and pixi):
+
+```console
+mamba install -c conda-forge grid-doctor "esmf=*=mpi_openmpi_*"
+```
+
+With a PyPI install, install ESMF the same way:
+`mamba install -c conda-forge esmpy "esmf=*=mpi_openmpi_*"`.
+
+ESMF is only needed to *generate* weights. Applying existing weight
+files, binning point data, coarsening, selecting regions and writing
+stores work without it.
 
 ## Configuration
 

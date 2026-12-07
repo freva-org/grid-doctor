@@ -7,7 +7,7 @@ hide:
   - path
 ---
 
-grid-doctor puts climate and Earth-system data on a
+`grid-doctor` allows you to put climate and Earth-system data on a
 [HEALPix](https://healpix.sourceforge.io/) grid: equal-area cells, a fixed
 hierarchy of resolutions, and no crowding at the poles. It works on any
 source grid (regular like ERA5 and CMIP, curvilinear and rotated like NEMO
