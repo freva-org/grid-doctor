@@ -370,6 +370,22 @@
   
 
       
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../whats-new/" class="md-tabs__link">
+        
+  
+  What's new
+
+      </a>
+    </li>
+  
+
+      
     </ul>
   </div>
 </nav>
@@ -1476,6 +1492,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#grid_doctor.types.IndexingScheme" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;IndexingScheme
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#grid_doctor.types.CoarsenMode" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1710,6 +1737,32 @@
     
   
   Technical decisions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../whats-new/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What's new
 
     
   </span>
@@ -1986,6 +2039,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;Ellipsoid
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#grid_doctor.types.IndexingScheme" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;IndexingScheme
       </span>
     </span>
   </a>
@@ -2734,6 +2798,33 @@ codec-specific keys (<code>compressors</code>, <code>filters</code>, <code>seria
 
 
 
+<h2 id="grid_doctor.types.IndexingScheme" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">IndexingScheme</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">'nested'</span><span class="p">,</span> <span class="s1">'ring'</span><span class="p">]</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#grid_doctor.types.IndexingScheme" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>HEALPix indexing schemes grid-doctor produces.</p>
+<p><code>"nested"</code> numbers the cells so that the four children of cell <code>i</code>
+are <code>4i</code> to <code>4i + 3</code> (pyramids, coarsening and the selection
+functions rely on that); <code>"ring"</code> numbers them along rings of
+constant latitude.  CF also defines <code>nuniq</code> and <code>zuniq</code>; grid-doctor
+does not write them, so they are rejected rather than half supported.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
 <h2 id="grid_doctor.types.CoarsenMode" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">CoarsenMode</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">'mean'</span><span class="p">,</span> <span class="s1">'mode'</span><span class="p">,</span> <span class="s1">'auto'</span><span class="p">]</span></code>
 
@@ -2931,8 +3022,8 @@ along all non-cell dimensions only, for masks that never change.</p>
 
         <p>Options for generating weight files.</p>
 <p>Shared by
-<a class="autorefs autorefs-internal" title="            compute_healpix_weights(ds, level, *, method=&#x27;conservative&#x27;, nest=True, source_units=&#x27;auto&#x27;, weights_path=None, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=None, keep_intermediates=False, workdir=None, spectral_transform_command=None, ellipsoid=None, source_description=None)" href="../remap/#grid_doctor.compute_healpix_weights"><code>compute_healpix_weights</code></a> and
-<a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, nest=True, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=None, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a>.  Functions that pass them through unchanged (e.g.
+<a class="autorefs autorefs-internal" title="            compute_healpix_weights(ds, level, *, method=&#x27;conservative&#x27;, indexing_scheme=&#x27;nested&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=None, keep_intermediates=False, workdir=None, spectral_transform_command=None, ellipsoid=None, source_description=None)" href="../remap/#grid_doctor.compute_healpix_weights"><code>compute_healpix_weights</code></a> and
+<a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, indexing_scheme=&#x27;nested&#x27;, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=None, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a>.  Functions that pass them through unchanged (e.g.
 <a class="autorefs autorefs-internal" title="            cached_weights(ds, level=None, *, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, store=None, ellipsoid=None, **kwargs)" href="../weights/#grid_doctor.cached_weights"><code>cached_weights</code></a>) accept them as
 keyword arguments; see <code>compute_healpix_weights</code> for what each one
 does.</p>
@@ -2983,7 +3074,7 @@ does.</p>
 
 
 
-        <p>Keyword options of <a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, nest=True, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=None, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a>.</p>
+        <p>Keyword options of <a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, indexing_scheme=&#x27;nested&#x27;, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=None, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a>.</p>
 <p>Functions that build pyramids pass them through unchanged; see
 <code>regrid_to_healpix</code> for what each one does.</p>
 

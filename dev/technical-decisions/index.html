@@ -20,6 +20,8 @@
         <link rel="prev" href="../api/cli/">
       
       
+        <link rel="next" href="../whats-new/">
+      
       
         
       
@@ -362,6 +364,22 @@
         
   
   Technical decisions
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../whats-new/" class="md-tabs__link">
+        
+  
+  What's new
 
       </a>
     </li>
@@ -1719,6 +1737,32 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../whats-new/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What's new
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -2273,9 +2317,10 @@ The indices are the actual nested indices: children of parent <em>p</em> are
 </figcaption>
 </figure>
 <p>HEALPix also supports ring ordering, but it does not have contiguous
-parent-child layout. Our remapping software<sup id="fnref3:1"><a class="footnote-ref" href="#fn:1">1</a></sup> supports it, but in
-that mode  every pyramid level is independently remapped from the
-source grid, which is substantially more expensive.</p>
+parent-child layout. Our remapping software<sup id="fnref3:1"><a class="footnote-ref" href="#fn:1">1</a></sup> supports it with
+<code>indexing_scheme="ring"</code>, but in that mode every pyramid level is
+independently remapped from the source grid, which is substantially
+more expensive.</p>
 <h2 id="sphere-or-ellipsoid">Sphere or ellipsoid<a class="headerlink" href="#sphere-or-ellipsoid" title="Permanent link">&para;</a></h2>
 <p>HEALPix can be defined on a perfect sphere, the original
 construction<sup id="fnref:gorski"><a class="footnote-ref" href="#fn:gorski">2</a></sup>, or on the WGS84 ellipsoid<sup id="fnref:wgs84"><a class="footnote-ref" href="#fn:wgs84">7</a></sup>, where the cell
@@ -2727,8 +2772,10 @@ CF-1.13:</p>
 global <code>Conventions</code> attribute names <code>CF-1.13</code> (any other convention in
 the source's <code>Conventions</code>, such as <code>CMIP-6.2</code>, is kept).
 <code>nside = 2**refinement_level</code> is not stored; it follows from the level.
-CF also defines <code>nuniq</code> and <code>`zuniq</code> as possible <code>indexing_scheme</code>; grid-doctor does not write
-them, so they are rejected rather than half supported.</p>
+The functions that produce HEALPix data take the same <code>indexing_scheme</code>
+argument, with the same values, and record it here.  CF also defines
+<code>nuniq</code> and <code>zuniq</code>; grid-doctor does not write them, so they are
+rejected rather than half supported.</p>
 <p>CF identifies the index coordinate by its <code>standard_name</code>, not by its
 name, so the dimension stays <code>cell</code>, the name used across the HEALPix
 tooling of the km-scale hackathons.  The standard name <code>healpix_index</code>
@@ -3004,6 +3051,22 @@ background: <a href="https://healpix-geo.readthedocs.io/en/stable/reference-syst
             </div>
           </a>
         
+        
+          
+          <a href="../whats-new/" class="md-footer__link md-footer__link--next" aria-label="Next: What&#x27;s new">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                What's new
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg>
+            </div>
+          </a>
         
       </nav>
     

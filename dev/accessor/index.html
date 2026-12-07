@@ -370,6 +370,22 @@
   
 
       
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../whats-new/" class="md-tabs__link">
+        
+  
+  What's new
+
+      </a>
+    </li>
+  
+
+      
     </ul>
   </div>
 </nav>
@@ -1397,6 +1413,32 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../whats-new/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What's new
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1638,7 +1680,7 @@ cell. To let any missing source value make the target cell missing:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">sst</span> <span class="o">=</span> <span class="n">ocean</span><span class="o">.</span><span class="n">gd</span><span class="o">.</span><span class="n">regrid_to_healpix</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">missing_policy</span><span class="o">=</span><span class="s2">"propagate"</span><span class="p">)</span>
 </code></pre></div>
 <p>Ring instead of nested cell order, and source coordinates in radians:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">hpx</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">gd</span><span class="o">.</span><span class="n">regrid_to_healpix</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">nest</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">hpx</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">gd</span><span class="o">.</span><span class="n">regrid_to_healpix</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">indexing_scheme</span><span class="o">=</span><span class="s2">"ring"</span><span class="p">)</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">hpx</span> <span class="o">=</span> <span class="n">icon</span><span class="o">.</span><span class="n">gd</span><span class="o">.</span><span class="n">regrid_to_healpix</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">source_units</span><span class="o">=</span><span class="s2">"rad"</span><span class="p">)</span>   <span class="c1"># usually detected</span>
 </code></pre></div>
 <h2 id="build-a-pyramid">Build a pyramid<a class="headerlink" href="#build-a-pyramid" title="Permanent link">&para;</a></h2>
