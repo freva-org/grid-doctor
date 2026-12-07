@@ -66,11 +66,13 @@ def _source_centre_arrays(
 ) -> tuple[FloatArray, FloatArray, tuple[str, ...]]:
     """Extract flattened source-centre coordinates and dimension names.
 
-    Args:
+    Parameters
+    -------
         ds: Source dataset.
         source_units: Angular unit convention.
 
-    Returns:
+    Returns
+    -------
         ``(lat, lon, source_dims)``.
     """
     lat, lon = _get_latlon_arrays(ds)

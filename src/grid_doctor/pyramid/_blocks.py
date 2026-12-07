@@ -87,7 +87,8 @@ def map_cells(
 class MeanPartials:
     """Running totals that make chained NaN-aware means exact.
 
-    Attributes:
+    Attributes
+    -------
         sums: Sum of valid finest-level values under each cell.
         counts: Number of valid finest-level values under each cell.
         n_fine: Finest-level cells under each cell (``4**steps``).

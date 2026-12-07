@@ -52,16 +52,19 @@ def _find_coord_name(
 ) -> str:
     """Return the name of a coordinate variable in *ds*.
 
-    Args:
+    Parameters
+    -------
         ds: Source dataset.
         candidates: Priority-ordered candidate names.
         explicit: Explicit name that overrides auto-detection.
         kind: ``"latitude"`` or ``"longitude"`` (for error messages).
 
-    Returns:
+    Returns
+    -------
         The resolved variable name.
 
-    Raises:
+    Raises
+    -------
         KeyError: When an explicit name is not present in *ds*.
         ValueError: When no candidate name is found.
     """
@@ -85,10 +88,12 @@ def _declared_fill_value(da: xr.DataArray) -> float | None:
     ``missing_value``.  No dtype-based guessing is performed: a fill
     value is only honoured when the producer declared one.
 
-    Args:
+    Parameters
+    -------
         da: Data variable.
 
-    Returns:
+    Returns
+    -------
         The declared fill value, or *None*.
     """
     for source in (da.attrs, da.encoding):
@@ -136,16 +141,19 @@ def bin_mode(
     class loop runs over sorted unique values and a later class only wins
     with a strictly greater count).
 
-    Args:
+    Parameters
+    -------
         group_idx: Compact cell index per sample (last axis).
         values: Sample values with NaN marking invalid samples.
         n_cells: Number of cells.
         max_classes: Guard against accidentally binning continuous data.
 
-    Returns:
+    Returns
+    -------
         Mode per cell; NaN where no valid sample exists.
 
-    Raises:
+    Raises
+    -------
         ValueError: When the number of distinct classes exceeds
             *max_classes*.
     """
@@ -207,13 +215,15 @@ def masked_float64(
     *fill_value* argument, falling back to a declared ``_FillValue`` /
     ``missing_value``) and, for floating-point input, non-finite values.
 
-    Args:
+    Parameters
+    -------
         da: Data variable.
         fill_value: Explicit fill value overriding declared attributes.
             Note that ``0`` is a perfectly valid fill value here: the
             check is ``is None``, never truthiness.
 
-    Returns:
+    Returns
+    -------
         Float64 array of the same shape with NaN at invalid samples.
     """
     fill = fill_value if fill_value is not None else _declared_fill_value(da)
@@ -281,18 +291,21 @@ def resolve_point_coords(
 ) -> tuple[FloatArray, FloatArray, tuple[str, ...]]:
     """Extract per-sample coordinates and the sample dimensions.
 
-    Args:
+    Parameters
+    -------
         ds: Source dataset.
         lat_name: Explicit latitude variable name or *None*.
         lon_name: Explicit longitude variable name or *None*.
         source_units: Angular unit convention.
 
-    Returns:
+    Returns
+    -------
         ``(lat, lon, sample_dims)`` where *lat* and *lon* are flattened
         float64 arrays and *sample_dims* are the dimensions of the
         coordinate variables (e.g. ``("along_track", "across_track")``).
 
-    Raises:
+    Raises
+    -------
         ValueError: When latitude and longitude disagree in dims/shape.
     """
     lat_var = ds[_find_coord_name(ds, _LAT_NAMES, lat_name, "latitude")]

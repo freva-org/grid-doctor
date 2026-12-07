@@ -39,15 +39,18 @@ def _require_healpix_geo_module(
     WGS84 geodetic coordinates is ~0.19° at 45° latitude, which is
     well within the tolerance of conservative remapping.
 
-    Args:
+    Parameters
+    -------
         grid: Grid whose indexing scheme selects `healpix_geo.nested`
             or `healpix_geo.ring` and whose ellipsoid is used.
 
-    Returns:
+    Returns
+    -------
         ``(module, kwargs)`` where *kwargs* should be forwarded to
         ``module.vertices`` and ``module.healpix_to_lonlat``.
 
-    Raises:
+    Raises
+    -------
         ImportError: When `healpix-geo` is not installed.
     """
     supported = get_args(IndexingScheme)
@@ -70,10 +73,12 @@ def _require_healpix_geo_module(
 def _healpix_centres(grid: HealpixGrid) -> tuple[FloatArray, FloatArray]:
     """Return HEALPix cell-centre coordinates in degrees.
 
-    Args:
+    Parameters
+    -------
         grid: HEALPix grid; its ellipsoid sets the geometry.
 
-    Returns:
+    Returns
+    -------
         ``(lat_deg, lon_deg)`` arrays.
     """
     module, kwargs = _require_healpix_geo_module(grid)

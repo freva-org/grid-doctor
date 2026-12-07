@@ -129,12 +129,15 @@ def _get_latlon_names(ds: xr.Dataset) -> tuple[str, str]:
     [`_LAT_NAMES`][grid_doctor._geometry.coords._LAT_NAMES] and
     [`_LON_NAMES`][grid_doctor._geometry.coords._LON_NAMES].
 
-    Args:
+    Parameters
+    -------
         ds: Source dataset.
 
-    Returns:
+    Returns
+    -------
         ``(lat_name, lon_name)`` as strings.
-    Raises:
+    Raises
+    -------
         ValueError: When no latitude/longitude coordinates are present.
     """
     lat_name: str | None = None
@@ -176,13 +179,16 @@ def _get_latlon_arrays(ds: xr.Dataset) -> tuple[FloatArray, FloatArray]:
     [`_LAT_NAMES`][grid_doctor._geometry.coords._LAT_NAMES] and
     [`_LON_NAMES`][grid_doctor._geometry.coords._LON_NAMES].
 
-    Args:
+    Parameters
+    -------
         ds: Source dataset.
 
-    Returns:
+    Returns
+    -------
         ``(lat, lon)`` as float64 NumPy arrays.
 
-    Raises:
+    Raises
+    -------
         ValueError: When no recognised coordinate names are found.
     """
     lat_name, lon_name = _get_latlon_names(ds)
@@ -198,10 +204,12 @@ def _is_unstructured(ds: xr.Dataset) -> bool:
     or when any variable carries the ``CDI_grid_type=unstructured``
     attribute.
 
-    Args:
+    Parameters
+    -------
         ds: Dataset to test.
 
-    Returns:
+    Returns
+    -------
         *True* when the dataset appears to be unstructured.
     """
     if _UNSTRUCTURED_DIMS & {str(dim) for dim in ds.dims}:
@@ -238,13 +246,16 @@ def _get_unstructured_vertices(ds: xr.Dataset) -> tuple[str | None, str | None]:
 def _get_unstructured_dim(ds: xr.Dataset) -> str:
     """Return the name of the unstructured cell dimension in *ds*.
 
-    Args:
+    Parameters
+    -------
         ds: Unstructured dataset.
 
-    Returns:
+    Returns
+    -------
         Dimension name.
 
-    Raises:
+    Raises
+    -------
         ValueError: When the cell dimension cannot be determined.
     """
     for dim in _UNSTRUCTURED_DIMS:
@@ -264,13 +275,16 @@ def _get_spatial_dims(ds: xr.Dataset) -> tuple[str, str]:
     For curvilinear grids where the dimension names are not standard,
     the function falls back to the latitude coordinate's dimension order.
 
-    Args:
+    Parameters
+    -------
         ds: Source dataset.
 
-    Returns:
+    Returns
+    -------
         ``(y_dim, x_dim)`` names.
 
-    Raises:
+    Raises
+    -------
         ValueError: When the spatial dimensions cannot be identified.
     """
     lat_name, lon_name = _get_latlon_names(ds)
@@ -301,7 +315,8 @@ def _get_vertex_names(ds: xr.Dataset) -> tuple[str, str]:
     variables referenced from the cell-centre coordinates. Names are
     always returned as a matching pair.
 
-    Raises:
+    Raises
+    -------
         ValueError: When no vertex coordinates are present.
     """
     for lat_name, lon_name in (
@@ -333,10 +348,12 @@ def _get_vertex_names(ds: xr.Dataset) -> tuple[str, str]:
 def _to_float64(values: npt.ArrayLike) -> FloatArray:
     """Cast *values* to a contiguous float64 array.
 
-    Args:
+    Parameters
+    -------
         values: Anything accepted by :func:`numpy.asarray`.
 
-    Returns:
+    Returns
+    -------
         Float64 NumPy array.
     """
     return np.asarray(values, dtype=np.float64)
@@ -360,7 +377,7 @@ def get_latlon_resolution(ds: xr.Dataset) -> float:
 
     Returns
     -------
-    float
+    float:
         Approximate grid spacing in degrees.
 
     Examples

@@ -34,11 +34,13 @@ def _canonical_lon(lon_deg: FloatArray, *, scale: int | None = None) -> FloatArr
     ``350``, ``-180`` and ``180``) give bit-identical results. NaN is
     kept in both cases; with *scale* Inf raises.
 
-    Args:
+    Parameters
+    -------
         lon_deg: Longitude values in degrees.
         scale: Rounding resolution, e.g. ``1_000_000`` for micro-degrees.
 
-    Returns:
+    Returns
+    -------
         Canonicalised longitude array (same shape as input).
     """
     if scale is None:
@@ -55,10 +57,12 @@ def _looks_like_radians(values: FloatArray) -> bool:
     The check passes when the maximum absolute finite value is at most
     ``2 * pi + 1e-6``.
 
-    Args:
+    Parameters
+    -------
         values: Coordinate array to inspect.
 
-    Returns:
+    Returns
+    -------
         *True* when the values appear to be in radians.
     """
     finite = values[np.isfinite(values)]
@@ -77,11 +81,13 @@ def _normalise_angle_units(
     [`_looks_like_radians`][grid_doctor._geometry.normalise._looks_like_radians]
     and converts if the heuristic fires.
 
-    Args:
+    Parameters
+    -------
         values: Coordinate array.
         units: Unit convention (``"deg"``, ``"rad"``, or ``"auto"``).
 
-    Returns:
+    Returns
+    -------
         Coordinate array guaranteed to be in degrees.
     """
     if units == "deg":
@@ -138,11 +144,13 @@ def normalise_lon(lon: xr.DataArray, *, allow_nan: bool = False) -> xr.DataArray
 
     Values are expected in degrees (see ``normalise_degrees``).
 
-    Args:
+    Parameters
+    -------
         lon: xr.DataArray - longitude coordinate in degree
         allow_nan: Accept NaN values (e.g. padding vertices). Inf is always
             rejected.
-    Raises:
+    Raises
+    -------
         ValueError: When *lon* is empty or holds invalid values.
     Return:
         xr.DataArray with values and `unit` attribute adjusted (`degrees_east`)
@@ -167,11 +175,13 @@ def normalise_lat(lat: xr.DataArray, *, allow_nan: bool = False) -> xr.DataArray
 
     Values are expected in degrees (see ``normalise_degrees``).
 
-    Args:
+    Parameters
+    -------
         lat: xr.DataArray - latitude coordinate in degree
         allow_nan: Accept NaN values (e.g. padding vertices). Inf is always
             rejected.
-    Raises:
+    Raises
+    -------
         ValueError: When *lat* is empty, holds invalid values or lies
             outside ``[-90, 90]``.
     Return:
@@ -189,14 +199,16 @@ def normalise_lat(lat: xr.DataArray, *, allow_nan: bool = False) -> xr.DataArray
 def normalise_degrees(array: xr.DataArray, source_units: SourceUnits = "auto") -> xr.DataArray:
     """Return a copy of *array* in degrees.
 
-    Args:
+    Parameters
+    -------
         array: Angular coordinate.
         source_units: Angular unit convention of *array*. With ``"auto"``
             the ``units`` attribute decides: values are converted only when
             it says radians. Missing or unrecognised units are assumed to be
             degrees, with a warning.
 
-    Returns:
+    Returns
+    -------
         ``xr.DataArray`` in degrees.
     """
     if source_units == "auto":
@@ -243,7 +255,8 @@ def _resolve_pair_units(
     their vertices) and, failing that, to a value check: the pair is taken
     as radians only when both lie within ``[-2*pi, 2*pi]``.
 
-    Raises:
+    Raises
+    -------
         ValueError: When the ``units`` attributes of *lat* and *lon* disagree.
     """
     if source_units != "auto":
@@ -279,7 +292,8 @@ def normalise_dataset(ds: xr.Dataset, source_units: SourceUnits = "auto") -> xr.
     normalised. On unstructured grids, the cell vertices are normalised
     as well when present.
 
-    Args:
+    Parameters
+    -------
         ds: Source geometry dataset.
         source_units: Angular unit convention of the coordinates. With
             ``"auto"`` the ``units`` attributes decide per latitude/longitude
@@ -287,10 +301,12 @@ def normalise_dataset(ds: xr.Dataset, source_units: SourceUnits = "auto") -> xr.
             centres are taken as radians only when both lie within
             ``[-2*pi, 2*pi]`` (with a warning).
 
-    Returns:
+    Returns
+    -------
         Normalised copy of *ds*.
 
-    Raises:
+    Raises
+    -------
         ValueError: When no latitude/longitude coordinates are present,
             a coordinate is empty, the cell centres contain NaN or Inf
             (masked grids are not supported), the vertices contain Inf,

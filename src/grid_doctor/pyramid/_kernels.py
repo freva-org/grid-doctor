@@ -66,7 +66,8 @@ def finalize_mean(
 ) -> FloatArray:
     """Turn partials into means; mask cells below the valid fraction.
 
-    Args:
+    Parameters
+    -------
         sums: Sum of valid finest-level values per cell.
         counts: Number of valid finest-level values per cell.
         n_fine: Number of finest-level cells under each cell.
@@ -92,13 +93,15 @@ def coarsen_mean(
     weight every valid parent equally. Chain partials instead
     (see [`MeanPartials`][grid_doctor.pyramid._blocks.MeanPartials]).
 
-    Args:
+    Parameters
+    -------
         values: Input array with shape ``(*batch, n_cells)``.
         factor: Number of children per parent (``4**delta_level``).
         min_valid_fraction: Minimum fraction of valid (finite)
             children for a parent to be valid.
 
-    Returns:
+    Returns
+    -------
         Array with shape ``(*batch, n_cells // factor)``.
     """
     return finalize_mean(
@@ -129,7 +132,8 @@ def _coarsen_array(
     [`coarsen_mean`][grid_doctor.pyramid._kernels.coarsen_mean], which
     is exact only when ``values`` is the finest level.
 
-    Args:
+    Parameters
+    -------
         values: Input array with shape ``(*batch, n_cells)``.
         factor: Number of child cells per parent (``4**delta_level``).
         min_valid_fraction: Minimum fraction of valid (non-NaN)
@@ -137,7 +141,8 @@ def _coarsen_array(
             children are set to NaN.  Default ``0.5`` (at least
             half of the children must be valid).
 
-    Returns:
+    Returns
+    -------
         Array with shape ``(*batch, n_cells // factor)``.
     """
     return coarsen_mean(values, factor=factor, min_valid_fraction=min_valid_fraction)
@@ -160,12 +165,14 @@ def _coarsen_array_mode(
     ``min_valid_fraction * factor`` children are valid, the parent is
     set to NaN.
 
-    Args:
+    Parameters
+    -------
         values: Input array with shape ``(*batch, n_cells)``.
         factor: Number of child cells per parent (``4**delta_level``).
         min_valid_fraction: Minimum fraction of valid children.
 
-    Returns:
+    Returns
+    -------
         Array with shape ``(*batch, n_cells // factor)``.
     """
     arr = np.asarray(values, dtype=np.float64)

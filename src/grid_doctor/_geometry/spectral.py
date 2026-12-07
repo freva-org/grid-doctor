@@ -27,10 +27,12 @@ class SpectralTransformError(RuntimeError):
 def _run_subprocess(cmd: list[str]) -> None:
     """Run *cmd* and raise on non-zero exit.
 
-    Args:
+    Parameters
+    -------
         cmd: Command and arguments.
 
-    Raises:
+    Raises
+    -------
         RuntimeError: When the command exits with a non-zero code.
     """
     logger.info("Running command: %s", " ".join(cmd))
@@ -57,16 +59,19 @@ def _materialise_spectral_source(
 ) -> xr.Dataset:
     """Run an external spectral-to-gridpoint transform.
 
-    Args:
+    Parameters
+    -------
         source: Source dataset or path to the spectral input file.
         transform_command: External command with ``{input}`` and
             ``{output}`` placeholders.
         workdir: Working directory for intermediate files.
 
-    Returns:
+    Returns
+    -------
         The transformed gridpoint dataset.
 
-    Raises:
+    Raises
+    -------
         ValueError: When *transform_command* is ``None``.
         SpectralTransformError: When the external command fails.
     """
