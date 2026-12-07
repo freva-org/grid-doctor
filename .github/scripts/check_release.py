@@ -26,7 +26,9 @@ the text of the GitHub release.  ``version`` prints ``__version__``.
 ``origin`` remote of this checkout (so local changes do not matter),
 checks the version and changelog there, refuses versions that are not
 newer than every existing release tag, asks, and pushes an annotated tag
-``v<__version__>``.  The push starts the release workflow.
+``v<__version__>``.  The tag is made with the ``user.name`` and
+``user.email`` (and signing setup) of this checkout, so they need not be
+set globally.  The push starts the release workflow.
 
 Only the standard library is used, so the script runs before any
 dependency is installed.
@@ -187,6 +189,35 @@ def _git(*args: str, cwd: Path) -> str:
     return result.stdout.strip()
 
 
+#: Settings of the checkout that the tag needs: who tags, and how tags are
+#: signed.  The tag is made in a fresh clone, which would only see the
+#: global git config.
+IDENTITY = ("user.name", "user.email")
+SIGNING = ("user.signingkey", "tag.gpgSign", "gpg.format", "gpg.program", "gpg.ssh.program")
+
+
+def tagger_options(cwd: Path) -> list[str]:
+    """Return ``-c key=value`` options with the tagger identity and signing setup of *cwd*.
+
+    Values are resolved like git does in *cwd*: repository config first,
+    then the global and the system config.
+    """
+    options: list[str] = []
+    for key in (*IDENTITY, *SIGNING):
+        try:
+            value = _git("config", "--get", key, cwd=cwd)
+        except ReleaseError:
+            value = ""
+        if not value and key in IDENTITY:
+            raise ReleaseError(
+                f"git does not know who you are ({key} is not set); set it for this repository with "
+                f'`git config {key} "..."` in {cwd}'
+            )
+        if value:
+            options += ["-c", f"{key}={value}"]
+    return options
+
+
 def newer_than_tags(release: Release, tags: list[str]) -> None:
     """Raise `ReleaseError` unless *release* is newer than every release tag in *tags*.
 
@@ -220,6 +251,7 @@ def tag(
     Returns the release, or ``None`` for a dry run or a declined prompt.
     """
     url = _git("remote", "get-url", remote, cwd=ROOT)
+    tagger = tagger_options(ROOT)
     with tempfile.TemporaryDirectory(prefix="grid-doctor-release-") as tmp:
         clone = Path(tmp) / "repo"
         _git("clone", "--quiet", "--branch", branch, "--filter=blob:none", url, str(clone), cwd=Path(tmp))
@@ -237,7 +269,7 @@ def tag(
         if not yes and ask(f"Create and push tag {release.tag}? [y/N] ").strip().lower() not in ("y", "yes"):
             print("Nothing was tagged.")
             return None
-        _git("tag", "--annotate", release.tag, "--message", f"grid-doctor {release.version}", cwd=clone)
+        _git(*tagger, "tag", "--annotate", release.tag, "--message", f"grid-doctor {release.version}", cwd=clone)
         _git("push", "--quiet", "origin", f"refs/tags/{release.tag}", cwd=clone)
     print(f"Pushed {release.tag}; the release workflow publishes it.")
     return release
