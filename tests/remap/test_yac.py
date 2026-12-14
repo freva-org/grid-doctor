@@ -170,6 +170,18 @@ class TestYacWeights:
         with xr.open_dataset(path) as w:
             assert 0 < w.attrs[keys.UNMAPPED_CELLS_ATTR] < 12 * 4**LEVEL
 
+    def test_weight_file_text_attributes_are_char(self, tmp_path: Path) -> None:
+        """YAC reads weight files (``user_file``) only with NetCDF ``char`` text attributes."""
+        import h5py
+
+        path = compute_healpix_weights(_global_5deg(), LEVEL, weights_path=tmp_path / "w.nc")
+        with h5py.File(path, "r") as f:
+            for name in f.attrs:
+                string = h5py.check_string_dtype(f.attrs.get_id(name).dtype)
+                assert string is None or string.length is not None, name
+        with xr.open_dataset(path) as w:
+            assert w.attrs[keys.BACKEND_ATTR] == "yac"
+
     def test_ring_order(self) -> None:
         ds = _global_5deg()
         nested = regrid_to_healpix(ds, LEVEL, indexing_scheme="nested")["t"].values

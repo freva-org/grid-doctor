@@ -30,6 +30,8 @@ release.
 - [`apply_weight_file`][grid_doctor.apply_weight_file] rejects YAC weight
   files it cannot apply as one sparse matrix (fixed target values, several
   weights per link or several source fields) instead of misreading them.
+- YAC weight files keep their text attributes as NetCDF `char` attributes,
+  so YAC itself can read them back from the weights store.
 
 ## v2612.0.0 (2026-12-07)
 

@@ -643,7 +643,12 @@ def compute_healpix_weights_backend(
             )
         if ring:
             weights = _renumber_to_ring(weights, level)
-        weights.assign_attrs(meta).to_netcdf(annotated)
+        weights = weights.assign_attrs(meta)
+        if use_yac:
+            # YAC reads a weight file (``user_file``) only if its text attributes
+            # are NetCDF ``char`` attributes; xarray writes NetCDF-4 strings.
+            weights.attrs = {k: np.bytes_(v.encode()) if isinstance(v, str) else v for k, v in weights.attrs.items()}
+        weights.to_netcdf(annotated)
         os.replace(annotated, target)
     return target
 
