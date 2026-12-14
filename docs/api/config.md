@@ -23,6 +23,7 @@ optional.
 | `ellipsoid` | `"sphere"` | `"sphere"`, `"WGS84"` | `GRID_DOCTOR_ELLIPSOID` |
 | `weights_store` | `None` (`~/.cache/grid-doctor/weights` on Linux) | local path, `file://` or `memory://` URL | `GRID_DOCTOR_WEIGHTS_STORE` |
 | `esmf_regrid_weightgen` | `None` (`ESMF_RegridWeightGen` from `PATH`) | name or path of the executable | `GRID_DOCTOR_ESMF_REGRID_WEIGHTGEN` |
+| `weights_backend` | `"esmf"` | `"esmf"`, `"yac"` | `GRID_DOCTOR_WEIGHTS_BACKEND` |
 | `scratch_dir` | `None` (`$TMPDIR`, usually `/tmp`) | directory | `GRID_DOCTOR_SCRATCH_DIR` |
 
 ## Changing settings at runtime
@@ -123,5 +124,5 @@ directory that is kept.
     options:
       show_root_full_path: true
       members_order: source
-      members: [ellipsoid, weights_store, esmf_regrid_weightgen, scratch_dir, set, get, refresh, loaded_files, user_config_file, environment_config_file, config_files, env_var, SETTINGS, CONFIG_ENV_VAR, ConfigWarning]
+      members: [ellipsoid, weights_store, esmf_regrid_weightgen, weights_backend, scratch_dir, set, get, refresh, loaded_files, user_config_file, environment_config_file, config_files, env_var, SETTINGS, CONFIG_ENV_VAR, ConfigWarning]
       filters: ["!^_"]

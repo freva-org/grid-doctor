@@ -789,7 +789,8 @@ def cached_weights(
 
     Weights are identified by their
     [`WeightsDescription`][grid_doctor.weights.WeightsDescription]: the
-    normalised source geometry, the HEALPix target and the method. The
+    normalised source geometry, the HEALPix target, the method and the
+    backend ([`grid_doctor.config.weights_backend`][grid_doctor.config.weights_backend]). The
     lookup is done by
     [`WeightsStore.fetch_or_compute`][grid_doctor.weights.WeightsStore.fetch_or_compute].
 
@@ -838,7 +839,7 @@ def cached_weights(
     if level is None:
         level = resolution_to_healpix_level(get_latlon_resolution(source.geometry))
     target = HealpixGrid(level=level, ellipsoid=ellipsoid)  # stored weights are nested
-    desc = WeightsDescription(source, target, method)
+    desc = WeightsDescription(source, target, method, config.weights_backend)
 
     def compute(path: Path) -> Path:  # the store holds nested weights; ring is derived from them
         return compute_healpix_weights(

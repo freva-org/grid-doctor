@@ -49,7 +49,9 @@ from ..types import (
     RemapMethod,
     SourceKind,
     SourceUnits,
+    WeightsBackend,
 )
+from ._yac import compute_weights_yac, yac_version
 
 logger = logging.getLogger(__name__)
 
@@ -487,13 +489,14 @@ def compute_healpix_weights_backend(
     spectral_transform_command: (list[str] | tuple[str, ...] | None) = None,
     ellipsoid: Ellipsoid | None = None,
     source_description: SourceDescription | None = None,
+    backend: WeightsBackend | None = None,
 ) -> Path:
     """Compute reusable HEALPix weights.
 
     This is the main backend entry point.  It resolves the source
     description, builds the HEALPix target mesh, and dispatches to
-    either the in-memory ESMPy workflow or the offline
-    ``ESMF_RegridWeightGen`` path.
+    the in-memory ESMPy workflow, the offline ``ESMF_RegridWeightGen``
+    path, or YAC.
 
     Parameters
     -------
@@ -525,6 +528,9 @@ def compute_healpix_weights_backend(
         source_description: Description of *source* from
             [`describe_source`][grid_doctor.weights.describe_source];
             skips describing the source again.
+        backend: ``"esmf"`` or ``"yac"``; ``None`` uses
+            ``grid_doctor.config.weights_backend``. With ``"yac"`` the
+            offline and ESMPy options are ignored.
 
     Returns
     -------
@@ -555,19 +561,28 @@ def compute_healpix_weights_backend(
         workdir=offline_cfg.workdir,
     )
     target_grid = HealpixGrid(level, indexing_scheme=indexing_scheme, ellipsoid=_ellipsoid_or_config(ellipsoid))
-    desc = WeightsDescription(source_desc, target_grid, method)
+    backend = backend or _settings.weights_backend
+    desc = WeightsDescription(source_desc, target_grid, method, backend)
     target = Path(weights_path) if weights_path is not None else local_weights_dir() / desc.ref.path
     ring = target_grid.indexing_scheme == "ring" and weights_path is not None  # the store layout holds nested weights
     target.parent.mkdir(parents=True, exist_ok=True)
     # ring: rows renumbered below
     _, target_mesh = _target_healpix_mesh(HealpixGrid(level=level, ellipsoid=target_grid.ellipsoid))
 
-    use_offline = _default_offline_enabled(
+    use_yac = backend == "yac"
+    use_offline = not use_yac and _default_offline_enabled(
         method=method,
         source_cell_count=source_desc.source_mesh.face_count,
         target_cell_count=target_mesh.face_count,
         config=offline_cfg,
     )
+    if use_yac:
+        backend_attrs: dict[str, str] = {keys.BACKEND_ATTR: "yac", keys.YAC_VERSION_ATTR: yac_version()}
+    else:
+        backend_attrs = {
+            keys.BACKEND_ATTR: "offline-esmf" if use_offline else "esmpy",
+            keys.ESMF_VERSION_ATTR: _esmf_version(use_offline, offline_cfg),
+        }
     eff_ignore = source_desc.ignore_unmapped if ignore_unmapped is None else ignore_unmapped
 
     # Provenance: every part of the weights' identity, so a store can be
@@ -579,8 +594,7 @@ def compute_healpix_weights_backend(
         keys.LEVEL_ATTR: level,
         keys.ORDER_ATTR: "ring" if ring else "nested",
         keys.ELLIPSOID_ATTR: target_grid.ellipsoid,  # as spelled in ELLIPSOIDS (the ref is lowercase)
-        keys.BACKEND_ATTR: "offline-esmf" if use_offline else "esmpy",
-        keys.ESMF_VERSION_ATTR: _esmf_version(use_offline, offline_cfg),
+        **backend_attrs,
         keys.IGNORE_UNMAPPED_ATTR: int(bool(eff_ignore)),
         **source_desc.metadata,
     }
@@ -588,7 +602,14 @@ def compute_healpix_weights_backend(
     # see a partial weight file, and the scratch dir is always removed.
     with tempfile.TemporaryDirectory(dir=target.parent, prefix=f".{target.name}.") as scratch:
         raw, annotated = Path(scratch) / "raw.nc", Path(scratch) / "annotated.nc"
-        if use_offline:
+        if use_yac:
+            compute_weights_yac(
+                source_mesh=source_desc.source_mesh,
+                target_mesh=target_mesh,
+                weights_path=raw,
+                method=method,
+            )
+        elif use_offline:
             _run_offline_esmf(
                 source_desc=source_desc,
                 target_mesh=target_mesh,
@@ -611,6 +632,12 @@ def compute_healpix_weights_backend(
             weights = weights.load()
         rows = weights["row" if "row" in weights else "dst_address"].values
         meta[keys.UNMAPPED_CELLS_ATTR] = target_mesh.face_count - np.unique(rows).size
+        if use_yac and not eff_ignore and meta[keys.UNMAPPED_CELLS_ATTR]:
+            # ESMF raises for unmapped cells unless they are ignored; YAC leaves them without links.
+            raise ValueError(
+                f"{meta[keys.UNMAPPED_CELLS_ATTR]} HEALPix target cells are not covered by the source grid; "
+                "pass ignore_unmapped=True to accept them as missing values."
+            )
         if ring:
             weights = _renumber_to_ring(weights, level)
         weights.assign_attrs(meta).to_netcdf(annotated)
