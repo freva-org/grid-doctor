@@ -30,6 +30,11 @@ release.
 - [`apply_weight_file`][grid_doctor.apply_weight_file] rejects YAC weight
   files it cannot apply as one sparse matrix (fixed target values, several
   weights per link or several source fields) instead of misreading them.
+- New command `batch-grid-doctor` (`pip install 'grid-doctor[batch]'`)
+  converts a dataset into a flat pyramid store as one MPI job. YAC computes
+  the weights in memory, distributed over all ranks, and applies them on the
+  writer ranks, so no weight file is needed. See the
+  [MPI batch conversion](recipes/batch.md) recipe.
 - YAC weight files keep their text attributes as NetCDF `char` attributes,
   so YAC itself can read them back from the weights store.
 

@@ -60,6 +60,7 @@ dependencies = [
 [project.optional-dependencies]
 gpu = ["cupy"]
 yac = ["yac>=3.23"]
+batch = ["yac>=3.23", "mpi4py"]
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
@@ -95,6 +96,9 @@ docs = [
 all = [
     "grid-doctor[dev,tests,docs]",
 ]
+
+[project.scripts]
+batch-grid-doctor = "grid_doctor.batch.cli:main"
 
 [project.urls]
 Homepage = "https://grid-doctor.org"

@@ -18,6 +18,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -29,7 +30,7 @@ import xarray as xr
 if TYPE_CHECKING:
     from esmpy import Mesh
 
-    from ..weights import SourceDescription
+    from ..weights import SourceDescription, WeightsDescription
 
 from .. import config as _settings
 from .._geometry.healpix import _ellipsoid_or_config
@@ -578,27 +579,14 @@ def compute_healpix_weights_backend(
         config=offline_cfg,
     )
     if use_yac:
-        backend_attrs: dict[str, str] = {keys.BACKEND_ATTR: "yac", keys.YAC_VERSION_ATTR: yac_version()}
+        backend_attrs = yac_backend_attrs()
     else:
         backend_attrs = {
             keys.BACKEND_ATTR: "offline-esmf" if use_offline else "esmpy",
             keys.ESMF_VERSION_ATTR: _esmf_version(use_offline, offline_cfg),
         }
     eff_ignore = source_desc.ignore_unmapped if ignore_unmapped is None else ignore_unmapped
-
-    # Provenance: every part of the weights' identity, so a store can be
-    # re-verified from the files alone.
-    meta: dict[str, str | int | float | bool] = {
-        **Provenance(method=method).to_attrs(),
-        keys.WEIGHTS_VERSION_ATTR: desc.ref.version,
-        keys.SOURCE_HASH_ATTR: source_desc.digest,
-        keys.LEVEL_ATTR: level,
-        keys.ORDER_ATTR: "ring" if ring else "nested",
-        keys.ELLIPSOID_ATTR: target_grid.ellipsoid,  # as spelled in ELLIPSOIDS (the ref is lowercase)
-        **backend_attrs,
-        keys.IGNORE_UNMAPPED_ATTR: int(bool(eff_ignore)),
-        **source_desc.metadata,
-    }
+    meta = weights_attrs(desc, ring=ring, backend_attrs=backend_attrs, ignore_unmapped=eff_ignore)
     # Generate and annotate next to *target*, then rename: readers never
     # see a partial weight file, and the scratch dir is always removed.
     with tempfile.TemporaryDirectory(dir=target.parent, prefix=f".{target.name}.") as scratch:
@@ -631,26 +619,88 @@ def compute_healpix_weights_backend(
                 ignore_unmapped=eff_ignore,
                 large_file=large_file,
             )
-        with xr.open_dataset(raw) as weights:
-            weights = weights.load()
-        rows = weights["row" if "row" in weights else "dst_address"].values
-        meta[keys.UNMAPPED_CELLS_ATTR] = target_mesh.face_count - np.unique(rows).size
-        if use_yac and not eff_ignore and meta[keys.UNMAPPED_CELLS_ATTR]:
-            # ESMF raises for unmapped cells unless they are ignored; YAC leaves them without links.
-            raise ValueError(
-                f"{meta[keys.UNMAPPED_CELLS_ATTR]} HEALPix target cells are not covered by the source grid; "
-                "pass ignore_unmapped=True to accept them as missing values."
-            )
-        if ring:
-            weights = _renumber_to_ring(weights, level)
-        weights = weights.assign_attrs(meta)
-        if use_yac:
-            # YAC reads a weight file (``user_file``) only if its text attributes
-            # are NetCDF ``char`` attributes; xarray writes NetCDF-4 strings.
-            weights.attrs = {k: np.bytes_(v.encode()) if isinstance(v, str) else v for k, v in weights.attrs.items()}
-        weights.to_netcdf(annotated)
+        annotate_weights(
+            raw,
+            annotated,
+            meta,
+            n_target=target_mesh.face_count,
+            ring_level=level if ring else None,
+            yac=use_yac,
+            ignore_unmapped=eff_ignore,
+        )
         os.replace(annotated, target)
     return target
+
+
+def yac_backend_attrs() -> dict[str, str]:
+    """Weight-file attributes that record YAC and its version as the backend."""
+    return {keys.BACKEND_ATTR: "yac", keys.YAC_VERSION_ATTR: yac_version()}
+
+
+def weights_attrs(
+    desc: WeightsDescription,
+    *,
+    ring: bool,
+    backend_attrs: Mapping[str, str],
+    ignore_unmapped: bool,
+) -> dict[str, str | int | float | bool]:
+    """Return the grid-doctor provenance attributes of the weight file of *desc*.
+
+    They record every part of the weights' identity, so a store can be
+    re-verified from the files alone.
+    """
+    target = desc.target
+    return {
+        **Provenance(method=desc.method).to_attrs(),
+        keys.WEIGHTS_VERSION_ATTR: desc.ref.version,
+        keys.SOURCE_HASH_ATTR: desc.source.digest,
+        keys.LEVEL_ATTR: target.level,
+        keys.ORDER_ATTR: "ring" if ring else "nested",
+        keys.ELLIPSOID_ATTR: target.ellipsoid,  # as spelled in ELLIPSOIDS (the ref is lowercase)
+        **backend_attrs,
+        keys.IGNORE_UNMAPPED_ATTR: int(bool(ignore_unmapped)),
+        **desc.source.metadata,
+    }
+
+
+def annotate_weights(
+    raw: Path,
+    annotated: Path,
+    meta: Mapping[str, str | int | float | bool],
+    *,
+    n_target: int,
+    ring_level: int | None,
+    yac: bool,
+    ignore_unmapped: bool,
+) -> None:
+    """Write *raw* with the attributes *meta* (and the unmapped-cell count) to *annotated*.
+
+    Rows are renumbered to ring order on level *ring_level* unless it is
+    ``None``.  YAC weight files keep their text attributes as NetCDF
+    ``char`` attributes: YAC cannot read a weight file (``user_file``)
+    whose attributes are NetCDF-4 strings, which is what xarray writes.
+
+    Raises
+    -------
+        ValueError: For YAC weights with unmapped target cells unless
+            *ignore_unmapped*.
+    """
+    with xr.open_dataset(raw) as weights:
+        weights = weights.load()
+    rows = weights["row" if "row" in weights else "dst_address"].values
+    attrs: dict[str, object] = {**meta, keys.UNMAPPED_CELLS_ATTR: n_target - np.unique(rows).size}
+    if yac and not ignore_unmapped and attrs[keys.UNMAPPED_CELLS_ATTR]:
+        # ESMF raises for unmapped cells unless they are ignored; YAC leaves them without links.
+        raise ValueError(
+            f"{attrs[keys.UNMAPPED_CELLS_ATTR]} HEALPix target cells are not covered by the source grid; "
+            "pass ignore_unmapped=True to accept them as missing values."
+        )
+    if ring_level is not None:
+        weights = _renumber_to_ring(weights, ring_level)
+    weights = weights.assign_attrs(attrs)
+    if yac:
+        weights.attrs = {k: np.bytes_(v.encode()) if isinstance(v, str) else v for k, v in weights.attrs.items()}
+    weights.to_netcdf(annotated)
 
 
 def _renumber_to_ring(weights: xr.Dataset, level: int) -> xr.Dataset:

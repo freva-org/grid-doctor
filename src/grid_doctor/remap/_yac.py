@@ -36,7 +36,7 @@ import numpy as np
 
 from .._geometry.mesh import PolygonMesh
 from .._geometry.spectral import _run_subprocess
-from ..types import RemapMethod
+from ..types import Int64Array, RemapMethod
 
 MIN_YAC_VERSION: tuple[int, int] = (3, 23)
 """Oldest supported YAC; older ones abort the interpreter at exit unless ``mpi4py`` is imported first."""
@@ -114,13 +114,14 @@ def _check_mesh(mesh: PolygonMesh, name: str) -> None:
         raise ValueError(f"The {name} mesh has non-finite node coordinates; YAC cannot use it.")
 
 
-def _basic_grid(yac_core: ModuleType, name: str, mesh: PolygonMesh) -> object:
+def _basic_grid(yac_core: ModuleType, name: str, mesh: PolygonMesh, global_ids: Int64Array | None = None) -> object:
     """Build a ``yac.core.BasicGrid`` with great-circle edges from *mesh*.
 
     Node latitudes are clipped to ``[-90, 90]``: bounds inferred for grids
     with cell centres on a pole reach past it, which ESMF tolerates and
-    YAC rejects.  Cell global ids are the mesh face numbers, so the weight
-    file addresses are ``face + 1``.
+    YAC rejects.  Cell global ids are *global_ids*, by default the mesh
+    face numbers, so the weight file addresses are ``id + 1``.  A rank
+    that holds part of a grid passes the ids of its cells in the whole one.
     """
     _check_mesh(mesh, name)
     valid = mesh.face_nodes >= 0
@@ -131,7 +132,8 @@ def _basic_grid(yac_core: ModuleType, name: str, mesh: PolygonMesh) -> object:
         np.deg2rad(np.clip(mesh.node_lat, -90.0, 90.0)),
         mesh.face_nodes[valid],
     )
-    grid.set_global_index(yac_core.yac_location.YAC_LOC_CELL, np.arange(mesh.face_count))
+    ids = np.arange(mesh.face_count) if global_ids is None else global_ids
+    grid.set_global_index(yac_core.yac_location.YAC_LOC_CELL, ids)
     return grid
 
 

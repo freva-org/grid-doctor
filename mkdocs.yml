@@ -21,6 +21,7 @@ nav:
       - Large archives: recipes/large-archives.md
       - Coarsening and averaging masked fields: recipes/averaging.md
       - Parallel writes: recipes/parallel-writes.md
+      - MPI batch conversion (YAC): recipes/batch.md
       - Working with the data: high-level-access.md
   - API reference:
       - Overview: api/index.md

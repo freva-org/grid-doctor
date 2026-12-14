@@ -890,10 +890,22 @@ def write_pyramid_task(
             )
 
     store_all(writes)
+    mark_task_done(task, s3_options, elapsed_s=time.monotonic() - started)
+    return task
+
+
+def mark_task_done(task: WriteTask, s3_options: S3Options | None = None, *, elapsed_s: float) -> None:
+    """Write the completion marker of *task*, whose data has been written.
+
+    Raises
+    ------
+    StaleTaskError
+        The store was re-initialised after *task* was planned.
+    """
     # The manifest was checked before writing.  If the store was
     # re-initialised meanwhile (an overwrite while this task ran), the
-    # data above may have landed in the new stores: fail loudly instead
-    # of reporting success, and never write a marker for it.
+    # data may have landed in the new stores: fail loudly instead of
+    # reporting success, and never write a marker for it.
     if not is_current(task, s3_options):
         raise StaleTaskError(
             f"{task.path} was re-initialised while {task.task_id} was writing; "
@@ -904,13 +916,13 @@ def write_pyramid_task(
         "manifest_id": task.manifest_id,
         "task_id": task.task_id,
         "finished": datetime.now(UTC).isoformat(timespec="seconds"),
-        "elapsed_s": round(time.monotonic() - started, 3),
+        "elapsed_s": round(elapsed_s, 3),
         "host": socket.gethostname(),
         "variables": list(task.variables),
         "levels": list(task.levels),
         "region": {d: [a, b] for d, a, b in task.region},
     }
-    target.write_text(json.dumps(marker, indent=2), STATE_DIR, DONE_DIR, f"{task.task_id}.json")
+    _Target(task.path, s3_options).write_text(json.dumps(marker, indent=2), STATE_DIR, DONE_DIR, f"{task.task_id}.json")
     logger.info(
         "%s done (%s, %d level(s)) in %.1fs",
         task.task_id,
@@ -918,7 +930,6 @@ def write_pyramid_task(
         len(task.levels),
         marker["elapsed_s"],
     )
-    return task
 
 
 _COMPARED_PROVENANCE = (
