@@ -18,6 +18,12 @@ release.
   not change, so delete conservative weights cached for it before
   this release to have them recomputed.
 
+### Remapping
+
+- [`apply_weight_file`][grid_doctor.apply_weight_file] rejects YAC weight
+  files it cannot apply as one sparse matrix (fixed target values, several
+  weights per link or several source fields) instead of misreading them.
+
 ## v2612.0.0 (2026-12-07)
 
 First public release, under the BSD 3-Clause License.
