@@ -89,6 +89,9 @@ JSONValue: TypeAlias = "None | bool | int | float | str | list[JSONValue] | dict
 RemapMethod = Literal["nearest", "conservative"]
 """Supported weight-generation methods."""
 
+WeightsBackend = Literal["esmf", "yac"]
+"""Library that computes weight files: ESMF (ESMPy or ``ESMF_RegridWeightGen``) or YAC (``yac.core``)."""
+
 SourceUnits = Literal["auto", "deg", "rad"]
 """Angular unit convention for source coordinates."""
 

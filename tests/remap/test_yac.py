@@ -1,4 +1,4 @@
-"""Reading YAC weight files."""
+"""YAC weight files and backend-specific weight references."""
 
 from __future__ import annotations
 
@@ -9,6 +9,26 @@ import pytest
 import xarray as xr
 
 from grid_doctor.remap import apply_weight_file
+from grid_doctor.weights import WeightsRef
+
+KEY = "0" * 64
+
+
+class TestWeightsRefBackend:
+    def test_esmf_path_unchanged(self) -> None:
+        ref = WeightsRef("conservative", 4, KEY)
+        assert ref.backend == "esmf"
+        assert ref.path == f"version=1/grid=healpix/ellipsoid=sphere/level=4/method=conservative/{KEY}.nc"
+
+    def test_yac_path_round_trip(self) -> None:
+        ref = WeightsRef("nearest", 4, KEY, backend="YAC")
+        assert ref.path.startswith("backend=yac/version=2/")
+        assert WeightsRef.parse(ref.path) == ref
+
+    @pytest.mark.parametrize("prefix", ["backend=esmf/", "backend=cdo/"])
+    def test_parse_rejects_backend_dirs(self, prefix: str) -> None:
+        with pytest.raises(ValueError, match="Not a weight reference"):
+            WeightsRef.parse(prefix + WeightsRef("conservative", 4, KEY).path)
 
 
 class TestYacFileGuards:
