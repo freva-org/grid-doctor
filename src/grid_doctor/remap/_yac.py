@@ -16,26 +16,37 @@ The methods match the ESMF ones grid-doctor uses:
   (ESMF ``NEAREST_STOD``).
 
 Cell edges are great circles, as in ESMF, so both backends see the same
-geometry.  The weights are computed on a single process.
+geometry.  The weights are computed in this process, or under MPI with
+``nproc`` processes: the first one provides both grids, the others empty
+ones, and YAC distributes the work over all of them.
 """
 
 from __future__ import annotations
 
 import importlib
 import importlib.metadata
+import os
 import re
+import shutil
+import sys
 from pathlib import Path
 from types import ModuleType
 
 import numpy as np
 
 from .._geometry.mesh import PolygonMesh
+from .._geometry.spectral import _run_subprocess
 from ..types import RemapMethod
 
 MIN_YAC_VERSION: tuple[int, int] = (3, 23)
 """Oldest supported YAC; older ones abort the interpreter at exit unless ``mpi4py`` is imported first."""
 
 _INSTALL_HINT = "pip install 'yac>=3.23'"
+
+_SOURCE, _TARGET = "grid_doctor_source", "grid_doctor_target"
+_MESH_FIELDS = ("node_lon", "node_lat", "face_nodes", "face_lon", "face_lat")
+_RANK_VARIABLES = ("OMPI_COMM_WORLD_RANK", "PMIX_RANK", "PMI_RANK", "SLURM_PROCID", "MV2_COMM_WORLD_RANK")
+"""Environment variables in which MPI launchers (Open MPI, PMIx, MPICH/Intel MPI, Slurm, MVAPICH) pass the rank."""
 
 
 def _parse_version(version: str) -> tuple[int, int] | None:
@@ -44,8 +55,8 @@ def _parse_version(version: str) -> tuple[int, int] | None:
     return (int(match[1]), int(match[2])) if match else None
 
 
-def _require_yac() -> ModuleType:
-    """Import and return ``yac.core``, checking the installed version first.
+def _check_yac_version() -> None:
+    """Raise when YAC is missing or too old, without importing it.
 
     The version is read from the package metadata, so an unsupported YAC
     is never imported (importing ``yac.core`` initialises MPI).
@@ -64,6 +75,17 @@ def _require_yac() -> ModuleType:
         raise ImportError(
             f"weights_backend='yac' needs YAC {minimum} or newer, found {version}. Upgrade with:\n  {_INSTALL_HINT}"
         )
+
+
+def _require_yac() -> ModuleType:
+    """Import and return ``yac.core``, checking the installed version first.
+
+    Raises
+    -------
+        ImportError: When YAC is not installed or older than
+            ``MIN_YAC_VERSION``.
+    """
+    _check_yac_version()
     return importlib.import_module("yac.core")
 
 
@@ -141,14 +163,76 @@ def _interpolation_stack(yac_core: ModuleType, method: RemapMethod) -> object:
     return yac_core.InterpolationStack.from_list([("nnn", {"n": 1, "nnn_type": "YAC_INTERP_NNN_AVG"})])
 
 
+def _empty_field(yac_core: ModuleType, name: str, *, centres: bool) -> object:
+    """Return a cell field of an empty grid, for a rank that holds no part of a grid.
+
+    Every rank must refer to the same coordinate set as the root.  Empty
+    grids cannot hold coordinates, so the index the root's centres get
+    (the grid's first coordinate set, 0) is given by hand.
+    """
+    grid = yac_core.BasicGrid.empty(name)
+    cell = yac_core.yac_location.YAC_LOC_CELL
+    coords = (
+        yac_core.Coordinates(basic_grid=grid, location=cell, coord_idx=0) if centres else grid.add_coordinates(cell)
+    )
+    return yac_core.InterpField(coords)
+
+
+def _write_weights(
+    yac_core: ModuleType,
+    *,
+    source_mesh: PolygonMesh | None,
+    target_mesh: PolygonMesh | None,
+    weights_path: Path,
+    method: RemapMethod,
+) -> None:
+    """Compute the weights and write them to *weights_path* (collective over ``MPI_COMM_WORLD``).
+
+    The rank that passes the meshes provides the whole grids; ranks that
+    pass ``None`` provide empty ones and YAC spreads the work over all of
+    them.
+    """
+    centres = method == "nearest"
+    # Every YAC object lives in this frame only: destroying them after
+    # YAC finalised MPI at interpreter exit fails.
+    if source_mesh is not None and target_mesh is not None:
+        src_grid = _basic_grid(yac_core, _SOURCE, source_mesh)
+        tgt_grid = _basic_grid(yac_core, _TARGET, target_mesh)
+        src_field = _interp_field(yac_core, src_grid, source_mesh, centres=centres)
+        tgt_field = _interp_field(yac_core, tgt_grid, target_mesh, centres=centres)
+        sizes = (source_mesh.face_count, target_mesh.face_count)
+        del src_grid, tgt_grid  # the fields keep their grids
+    else:
+        src_field = _empty_field(yac_core, _SOURCE, centres=centres)
+        tgt_field = _empty_field(yac_core, _TARGET, centres=centres)
+        sizes = (0, 0)  # only written for OASIS; grid-doctor does not read them
+    stack = _interpolation_stack(yac_core, method)
+    weights = yac_core.compute_weights(stack, src_field, tgt_field)
+    weights.write_to_file(
+        str(weights_path),
+        _SOURCE,
+        _TARGET,
+        *sizes,
+        on_existing=yac_core.yac_weight_file_on_existing.YAC_WEIGHT_FILE_OVERWRITE,
+    )
+    del weights, stack, src_field, tgt_field
+
+
 def compute_weights_yac(
     *,
     source_mesh: PolygonMesh,
     target_mesh: PolygonMesh,
     weights_path: Path,
     method: RemapMethod,
+    nproc: int = 1,
+    mpirun: str = "mpirun",
 ) -> Path:
     """Compute weights with YAC and write them to *weights_path*.
+
+    With *nproc* 1 the weights are computed in this process.  Otherwise
+    *mpirun* starts *nproc* Python processes: the first gets both meshes
+    from a file next to *weights_path*, the others start with empty grids,
+    and YAC distributes the work over all of them.
 
     Parameters
     -------
@@ -156,6 +240,9 @@ def compute_weights_yac(
         target_mesh: Target polygon mesh (HEALPix, nested order).
         weights_path: Output YAC weight file.
         method: ``"nearest"`` or ``"conservative"``.
+        nproc: Number of MPI processes.
+        mpirun: MPI launcher (``mpirun`` or ``srun``) used when
+            *nproc* > 1.
 
     Returns
     -------
@@ -164,26 +251,79 @@ def compute_weights_yac(
     Raises
     -------
         ValueError: When *method* is not supported or a mesh is invalid.
+        FileNotFoundError: When *nproc* > 1 and *mpirun* is not found.
+        RuntimeError: When the MPI run fails.
     """
     if method not in {"nearest", "conservative"}:
         raise ValueError("Only 'nearest' and 'conservative' are supported.")
-    yac_core = _require_yac()
-    centres = method == "nearest"
-    # Every YAC object lives in this frame only: destroying them after
-    # YAC finalised MPI at interpreter exit fails.
-    src_grid = _basic_grid(yac_core, "grid_doctor_source", source_mesh)
-    tgt_grid = _basic_grid(yac_core, "grid_doctor_target", target_mesh)
-    src_field = _interp_field(yac_core, src_grid, source_mesh, centres=centres)
-    tgt_field = _interp_field(yac_core, tgt_grid, target_mesh, centres=centres)
-    stack = _interpolation_stack(yac_core, method)
-    weights = yac_core.compute_weights(stack, src_field, tgt_field)
-    weights.write_to_file(
-        str(weights_path),
-        "grid_doctor_source",
-        "grid_doctor_target",
-        source_mesh.face_count,
-        target_mesh.face_count,
-        on_existing=yac_core.yac_weight_file_on_existing.YAC_WEIGHT_FILE_OVERWRITE,
+    _check_mesh(source_mesh, "source")
+    _check_mesh(target_mesh, "target")
+    if nproc <= 1:
+        _write_weights(
+            _require_yac(), source_mesh=source_mesh, target_mesh=target_mesh, weights_path=weights_path, method=method
+        )
+        return weights_path
+
+    _check_yac_version()  # fail here, not in every MPI process
+    if shutil.which(mpirun) is None:
+        raise FileNotFoundError(f"Could not find MPI launcher {mpirun!r} in PATH.")
+    meshes = weights_path.with_name(f"{weights_path.name}.meshes.npz")
+    np.savez(
+        meshes,
+        **{f"source_{k}": getattr(source_mesh, k) for k in _MESH_FIELDS},
+        **{f"target_{k}": getattr(target_mesh, k) for k in _MESH_FIELDS},
     )
-    del weights, stack, src_field, tgt_field, src_grid, tgt_grid
+    try:
+        flag = "-n" if Path(mpirun).name == "srun" else "-np"
+        # os.environ, not the inherited C environment: once this process
+        # imported yac.core, MPI has added variables there that make the
+        # launcher fail.
+        _run_subprocess(
+            [mpirun, flag, str(nproc), sys.executable, "-m", __name__, str(meshes), str(weights_path), method],
+            env=dict(os.environ),
+        )
+    finally:
+        meshes.unlink(missing_ok=True)
     return weights_path
+
+
+def _mpi_rank() -> int:
+    """Return this process's rank in ``MPI_COMM_WORLD``, read from the launcher's environment.
+
+    Raises
+    -------
+        RuntimeError: When no known launcher variable is set.
+    """
+    for name in _RANK_VARIABLES:
+        value = os.environ.get(name)
+        if value is not None:
+            return int(value)
+    raise RuntimeError(f"Cannot tell this process's MPI rank: none of {', '.join(_RANK_VARIABLES)} is set.")
+
+
+def _load_meshes(path: Path) -> tuple[PolygonMesh, PolygonMesh]:
+    """Read the source and target meshes written by `compute_weights_yac`."""
+    with np.load(path) as data:
+        source, target = (
+            PolygonMesh(**{k: data[f"{side}_{k}"] for k in _MESH_FIELDS}) for side in ("source", "target")
+        )
+    return source, target
+
+
+def _main(argv: list[str]) -> None:
+    """Run one MPI process of `compute_weights_yac`: ``MESHES WEIGHTS METHOD``."""
+    meshes, weights_path, method = argv
+    if method not in {"nearest", "conservative"}:
+        raise ValueError("Only 'nearest' and 'conservative' are supported.")
+    source_mesh, target_mesh = _load_meshes(Path(meshes)) if _mpi_rank() == 0 else (None, None)
+    _write_weights(
+        _require_yac(),
+        source_mesh=source_mesh,
+        target_mesh=target_mesh,
+        weights_path=Path(weights_path),
+        method=method,  # type: ignore[arg-type]
+    )
+
+
+if __name__ == "__main__":
+    _main(sys.argv[1:])

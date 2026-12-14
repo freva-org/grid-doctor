@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -175,3 +176,53 @@ class TestYacWeights:
         ring = regrid_to_healpix(ds, LEVEL, indexing_scheme="ring")["t"].values
         order = nested_to_ring(np.arange(12 * 4**LEVEL), LEVEL)
         np.testing.assert_allclose(ring[order], nested)
+
+
+class TestMpiRank:
+    def test_first_known_variable_wins(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        for name in yac_module._RANK_VARIABLES:
+            monkeypatch.delenv(name, raising=False)
+        monkeypatch.setenv("SLURM_PROCID", "3")
+        monkeypatch.setenv("PMI_RANK", "2")
+        assert yac_module._mpi_rank() == 2
+
+    def test_no_launcher(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        for name in yac_module._RANK_VARIABLES:
+            monkeypatch.delenv(name, raising=False)
+        with pytest.raises(RuntimeError, match="MPI rank"):
+            yac_module._mpi_rank()
+
+
+def _links(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Return the weight file's (row, column, weight) triplets in a fixed order."""
+    with xr.open_dataset(path) as w:
+        dst, src, wgt = w["dst_address"].values, w["src_address"].values, w["remap_matrix"].values[:, 0]
+    order = np.lexsort((src, dst))
+    return dst[order], src[order], wgt[order]
+
+
+@pytest.mark.usefixtures("use_yac")
+class TestYacMpi:
+    @pytest.mark.parametrize("method", ["conservative", "nearest"])
+    def test_matches_serial(self, method: str, tmp_path: Path) -> None:
+        if shutil.which("mpirun") is None:
+            pytest.skip("mpirun is not installed")
+        ds = _global_5deg()
+        serial = compute_healpix_weights(ds, LEVEL, method=method, weights_path=tmp_path / "serial.nc")
+        parallel = compute_healpix_weights(ds, LEVEL, method=method, weights_path=tmp_path / "mpi.nc", nproc=3)
+        for a, b in zip(_links(serial), _links(parallel), strict=True):
+            np.testing.assert_allclose(a, b, rtol=1e-12)
+        assert not list(tmp_path.glob("*.npz")) and not list(tmp_path.glob(".*"))
+
+    def test_missing_launcher(self, tmp_path: Path) -> None:
+        source = describe_source(_global_5deg()).source_mesh
+        _, target = _target_healpix_mesh(HealpixGrid(level=1))
+        with pytest.raises(FileNotFoundError, match="MPI launcher"):
+            yac_module.compute_weights_yac(
+                source_mesh=source,
+                target_mesh=target,
+                weights_path=tmp_path / "w.nc",
+                method="conservative",
+                nproc=2,
+                mpirun="no-such-mpirun",
+            )

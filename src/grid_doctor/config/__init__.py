@@ -83,7 +83,7 @@ weights_backend: WeightsBackend = "esmf"
 """Library that computes new weight files: ``"esmf"`` (ESMPy, or
 ``ESMF_RegridWeightGen`` for large conservative jobs) or ``"yac"`` (the
 ``yac.core`` Python interface of the YAC coupler, version 3.23 or newer:
-``pip install 'grid-doctor[yac]'``).
+``pip install 'grid-doctor[yac]'``), under MPI when ``nproc`` > 1.
 Weights of each backend are cached separately.  Environment variable:
 ``GRID_DOCTOR_WEIGHTS_BACKEND``."""
 

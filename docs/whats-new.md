@@ -25,6 +25,8 @@ release.
   coupler (`pip install 'grid-doctor[yac]'`, YAC 3.23 or newer) instead of ESMF, conservative or
   nearest neighbour as before. YAC weights are cached under their own
   `backend=yac/` directory of the weights store; ESMF paths are unchanged.
+  With `nproc` > 1 YAC runs under MPI (`mpirun` or `srun`) on that many
+  processes.
 - [`apply_weight_file`][grid_doctor.apply_weight_file] rejects YAC weight
   files it cannot apply as one sparse matrix (fixed target values, several
   weights per link or several source fields) instead of misreading them.

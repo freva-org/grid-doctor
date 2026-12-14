@@ -529,7 +529,8 @@ def compute_healpix_weights_backend(
             [`describe_source`][grid_doctor.weights.describe_source];
             skips describing the source again.
         backend: ``"esmf"`` or ``"yac"``; ``None`` uses
-            ``grid_doctor.config.weights_backend``. With ``"yac"`` the
+            ``grid_doctor.config.weights_backend``. With ``"yac"`` only
+            ``offline.nproc`` is used (MPI processes for YAC); the other
             offline and ESMPy options are ignored.
 
     Returns
@@ -608,6 +609,8 @@ def compute_healpix_weights_backend(
                 target_mesh=target_mesh,
                 weights_path=raw,
                 method=method,
+                nproc=offline_cfg.nproc,
+                mpirun=offline_cfg.mpirun,
             )
         elif use_offline:
             _run_offline_esmf(

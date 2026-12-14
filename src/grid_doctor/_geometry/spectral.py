@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
 
 import xarray as xr
@@ -24,19 +25,20 @@ class SpectralTransformError(RuntimeError):
 # ===================================================================
 
 
-def _run_subprocess(cmd: list[str]) -> None:
+def _run_subprocess(cmd: list[str], env: Mapping[str, str] | None = None) -> None:
     """Run *cmd* and raise on non-zero exit.
 
     Parameters
     -------
         cmd: Command and arguments.
+        env: Environment of the command; ``None`` inherits this process's.
 
     Raises
     -------
         RuntimeError: When the command exits with a non-zero code.
     """
     logger.info("Running command: %s", " ".join(cmd))
-    completed = subprocess.run(cmd, check=False, capture_output=True, text=True)
+    completed = subprocess.run(cmd, check=False, capture_output=True, text=True, env=env)
     if completed.returncode != 0:
         raise RuntimeError(
             f"Command failed (exit {completed.returncode}): "
