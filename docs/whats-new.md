@@ -6,6 +6,18 @@ release at the top; that section says `(unreleased)` until the release
 dates it. Release candidates (`vX.Y.ZrcN`) share the section of their
 release.
 
+## v2612.0.1 (unreleased)
+
+### Fixes
+
+- The cells inferred for a regular latitude/longitude grid without bounds
+  end at the poles. When the outermost row was less than half a grid step
+  from a pole (ERA5 has its rows on the poles), the polar cells reached
+  past it and folded over it: ESMF computed conservative weights on that
+  geometry and YAC refused the mesh. The source digest of such a grid does
+  not change, so delete conservative weights cached for it before
+  this release to have them recomputed.
+
 ## v2612.0.0 (2026-12-07)
 
 First public release, under the BSD 3-Clause License.
