@@ -96,7 +96,9 @@ class TestSetup:
 
     def test_yac_readable_rewrites_string_attributes(self, tmp_path: Path) -> None:
         path = tmp_path / "w.nc"
-        xr.Dataset({"x": ("n", [1.0])}, attrs={"version": "yac weight file 1.0", "level": 3}).to_netcdf(path)
+        xr.Dataset({"x": ("n", [1.0])}, attrs={"version": "yac weight file 1.0", "level": 3}).to_netcdf(
+            path, engine="h5netcdf"  # netCDF4 would write char attributes
+        )
         assert _has_string_attrs(path)
         work = tmp_path / "work"
         work.mkdir()

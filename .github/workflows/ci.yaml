@@ -97,8 +97,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: pyproject.toml
+      # YAC and mpi4py link against the system MPI.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends openmpi-bin libopenmpi-dev
       - run: python -m pip install "tox>=4"
-      - run: tox -e test
+      - run: tox -e test-mpi
       - name: Upload coverage to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@v7
