@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
+import atexit
 import os
+import shutil
+import tempfile
 
 # Keep the tester's own config file out of the tests; set before grid_doctor
 # is imported, because the config is read at import.
 os.environ["GRID_DOCTOR_CONFIG"] = ""
+
+_xdg_root = tempfile.mkdtemp(
+    prefix=f"grid-doctor-xdg-{os.environ.get('PYTEST_XDIST_WORKER', 'main')}-"
+)
+os.environ["XDG_CONFIG_HOME"] = os.path.join(_xdg_root, "config")
+os.environ["XDG_CACHE_HOME"] = os.path.join(_xdg_root, "cache")
+atexit.register(shutil.rmtree, _xdg_root, ignore_errors=True)
 
 from pathlib import Path
 from typing import Literal
