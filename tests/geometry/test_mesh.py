@@ -232,6 +232,43 @@ class TestRegularGridMesh:
         assert np.all(np.diff(first_row_lons) > 0), (
             f"Node longitudes are not monotonic: {first_row_lons}"
         )
+
+
+class TestRegularGridMeshPoles:
+    """Inferred latitude bounds end at the poles (#147)."""
+
+    @pytest.mark.parametrize(
+        "lat",
+        [
+            pytest.param(np.linspace(90.0, -90.0, 721), id="era5-points-on-the-poles"),
+            pytest.param(np.linspace(-88.0, 88.0, 8), id="8-rows-centres-at-88"),
+            pytest.param(np.arange(-89.5, 90.0, 1.0), id="1deg-half-a-step-from-the-poles"),
+        ],
+    )
+    def test_node_latitudes_stay_within_the_poles(self, lat: np.ndarray) -> None:
+        lon = np.arange(0.0, 360.0, 1.0)
+        mesh = _regular_grid_mesh(lat, lon)
+        assert mesh.node_lat.min() >= -90.0
+        assert mesh.node_lat.max() <= 90.0
+
+    def test_polar_cells_of_points_on_the_poles_have_an_edge_at_the_pole(self) -> None:
+        lat = np.linspace(90.0, -90.0, 181)
+        lon = np.arange(0.0, 360.0, 1.0)
+        mesh = _regular_grid_mesh(lat, lon)
+        corner_lat = mesh.node_lat[mesh.face_nodes]
+        nx = lon.size
+        north_row, south_row = corner_lat[:nx], corner_lat[-nx:]
+        np.testing.assert_array_equal(north_row.max(axis=1), 90.0)
+        np.testing.assert_array_equal(south_row.min(axis=1), -90.0)
+
+    def test_longitude_bounds_are_not_clipped(self) -> None:
+        lat = np.linspace(-80.0, 80.0, 5)
+        lon = np.arange(100.0, 145.0, 5.0)
+        mesh = _regular_grid_mesh(lat, lon)
+        assert mesh.node_lon.min() == pytest.approx(97.5)
+        assert mesh.node_lon.max() == pytest.approx(142.5)
+
+
 # ===================================================================
 # Global coverage
 # ===================================================================

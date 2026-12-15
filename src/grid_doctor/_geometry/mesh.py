@@ -321,7 +321,9 @@ def _regular_grid_mesh(
 
     The cell boundaries are inferred from the 1-D centre arrays using
     [`_infer_bounds_1d`][grid_doctor._geometry.mesh._infer_bounds_1d].
-    No Python-level cell loops are used.
+    The latitude bounds are clipped to ``[-90, 90]``, so the polar cells
+    end at the pole instead of folding over it. No Python-level cell
+    loops are used.
 
     *lon* may be wrapped, e.g. a ``0..360`` axis normalised to
     ``[-180, 180)`` jumps from ``179`` to ``-179``.  It is unwrapped to a
@@ -338,7 +340,9 @@ def _regular_grid_mesh(
         Compact polygon mesh.
     """
     lon = np.unwrap(lon.astype(np.float64, copy=False), period=360.0)
-    lat_bounds = _infer_bounds_1d(lat)
+    # The half-step extrapolation can put the outer bounds beyond a pole,
+    # where the polar cells would fold over it; they end at the pole.
+    lat_bounds = np.clip(_infer_bounds_1d(lat), -90.0, 90.0)
     lon_bounds = _infer_bounds_1d(lon)
     ny, nx = lat.size, lon.size
     lon_cov = _lon_coverage_from_centres(lon)
