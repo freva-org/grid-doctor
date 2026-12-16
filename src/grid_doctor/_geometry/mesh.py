@@ -15,7 +15,7 @@ import numpy as np
 import xarray as xr
 
 from ..metadata import HealpixGrid
-from ..types import FloatArray, Int64Array, IntArray, SourceKind, SourceUnits
+from ..types import FloatArray, Int64Array, IntArray, MeshBuilder, SourceKind, SourceUnits
 from .coords import (
     _get_latlon_arrays,
     _get_spatial_dims,
@@ -634,6 +634,32 @@ def _polygons_to_corner_arrays(
 # ===================================================================
 
 
+def _mesh_builder(ds: xr.Dataset) -> MeshBuilder:
+    """Name the builder that [`_source_mesh`][grid_doctor._geometry.mesh._source_mesh] uses.
+
+    Parameters
+    -------
+        ds: Source geometry dataset.
+
+    Returns
+    -------
+        ``"unstructured"`` for per-cell vertex grids, else ``"regular"``
+        for 1-D and ``"curvilinear"`` for 2-D latitude/longitude.
+
+    Raises
+    -------
+        ValueError: When the latitude/longitude are neither 1-D nor 2-D.
+    """
+    if _is_unstructured(ds):
+        return "unstructured"
+    lat, _ = _get_latlon_arrays(ds)
+    if lat.ndim == 1:
+        return "regular"
+    if lat.ndim == 2:
+        return "curvilinear"
+    raise ValueError("Latitude/longitude coordinates must be 1-D or 2-D.")
+
+
 def _source_mesh(
     ds: xr.Dataset,
     *,
@@ -663,7 +689,8 @@ def _source_mesh(
         ValueError: When the grid type cannot be handled or required
             vertex coordinates are missing.
     """
-    if _is_unstructured(ds):
+    builder = _mesh_builder(ds)
+    if builder == "unstructured":
         lon_name, lat_name = _get_unstructured_vertices(ds)
         if lon_name is None or lat_name is None:
             raise ValueError(
@@ -683,11 +710,9 @@ def _source_mesh(
     lon = _normalise_angle_units(lon, source_units)
     y_dim, x_dim = _get_spatial_dims(ds)
 
-    if lat.ndim == 1:
+    if builder == "regular":
         return _regular_grid_mesh(lat, lon), (y_dim, x_dim)
-    if lat.ndim == 2:
-        return _curvilinear_grid_mesh(lat, _canonical_lon(lon)), (y_dim, x_dim)
-    raise ValueError("Latitude/longitude coordinates must be 1-D or 2-D.")
+    return _curvilinear_grid_mesh(lat, _canonical_lon(lon)), (y_dim, x_dim)
 
 
 # ===================================================================

@@ -14,9 +14,19 @@ release.
   end at the poles. When the outermost row was less than half a grid step
   from a pole (ERA5 has its rows on the poles), the polar cells reached
   past it and folded over it: ESMF computed conservative weights on that
-  geometry and YAC refused the mesh. The source digest of such a grid does
-  not change, so delete conservative weights cached for it before
-  this release to have them recomputed.
+  geometry and YAC refused the mesh. Weights cached for such grids are
+  recomputed automatically: see the next entry.
+
+### Weights
+
+- The source digest of a grid now includes the version of the mesh builder
+  for its type ([`MESH_POLICY`][grid_doctor.weights.MESH_POLICY]), so a
+  change in how grid-doctor builds the cells of a grid type makes weights
+  cached from the old cells stop matching, and they are recomputed. Regular
+  latitude/longitude grids are at version 2 (the clip above), so their
+  digest, and the name of their weight files, changes once. Curvilinear and
+  unstructured grids keep their digest, and old curvilinear weight files
+  are still found. (#150)
 
 ## v2612.0.0 (2026-12-07)
 
