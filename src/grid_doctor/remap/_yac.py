@@ -2,10 +2,14 @@
 
 Turns the source and target [`PolygonMesh`][grid_doctor._geometry.mesh.PolygonMesh]
 objects into YAC grids and computes the weights with the ``yac.core``
-Python interface (``pip install yac``), writing a YAC weight file
-(SCRIP-like ``src_address``/``dst_address``/``remap_matrix``) that
-[`apply_weight_file`][grid_doctor.remap.apply_weight_file] reads like an
-ESMF one.
+Python interface (``pip install yac``).  YAC writes its weight files in
+the SCRIP-style layout (``src_address``/``dst_address``/``remap_matrix``);
+grid-doctor stores every weight file in the ESMF layout (``row``/``col``/``S``),
+whichever backend computed it, so [`yac_to_esmf`][grid_doctor.remap._yac.yac_to_esmf]
+converts YAC's files before they are stored and
+[`esmf_to_yac`][grid_doctor.remap._yac.esmf_to_yac] converts stored files
+back for YAC's ``user_file`` interpolation.  Both are 1-based sparse
+matrices, so the conversion only renames and reshapes.
 
 The methods match the ESMF ones grid-doctor uses:
 
@@ -33,9 +37,11 @@ from pathlib import Path
 from types import ModuleType
 
 import numpy as np
+import xarray as xr
 
 from .._geometry.mesh import PolygonMesh
 from .._geometry.spectral import _run_subprocess
+from ..metadata import _keys as keys
 from ..types import Int64Array, RemapMethod
 
 MIN_YAC_VERSION: tuple[int, int] = (3, 23)
@@ -44,6 +50,12 @@ MIN_YAC_VERSION: tuple[int, int] = (3, 23)
 _INSTALL_HINT = "pip install 'yac>=3.23'"
 
 _SOURCE, _TARGET = "grid_doctor_source", "grid_doctor_target"
+_WEIGHT_FILE_VERSION = "yac weight file 1.0"
+"""Value of the ``version`` attribute YAC requires in a weight file it reads."""
+_MAX_LOC_STR_LEN = 10
+"""Length of YAC's location strings (``YAC_MAX_LOC_STR_LEN``)."""
+_YAC_ATTRS = ("version", "src_grid_name", "dst_grid_name", "contains_links", "contains_fixed_dst")
+"""Global attributes of a YAC weight file that describe YAC's own layout."""
 _MESH_FIELDS = ("node_lon", "node_lat", "face_nodes", "face_lon", "face_lat")
 _RANK_VARIABLES = ("OMPI_COMM_WORLD_RANK", "PMIX_RANK", "PMI_RANK", "SLURM_PROCID", "MV2_COMM_WORLD_RANK")
 """Environment variables in which MPI launchers (Open MPI, PMIx, MPICH/Intel MPI, Slurm, MVAPICH) pass the rank."""
@@ -98,6 +110,92 @@ def yac_version() -> str:
         return importlib.metadata.version("yac")
     except importlib.metadata.PackageNotFoundError:
         return "unknown"
+
+
+def yac_backend_attrs() -> dict[str, str]:
+    """Weight-file attributes that record YAC and its version as the backend."""
+    return {keys.BACKEND_ATTR: "yac", keys.YAC_VERSION_ATTR: yac_version()}
+
+
+def yac_to_esmf(weights: xr.Dataset) -> xr.Dataset:
+    """Return the YAC weight file *weights* in the ESMF layout grid-doctor stores.
+
+    ``dst_address``/``src_address``/``remap_matrix`` become ``row``/``col``/``S``
+    along ``n_s``; YAC's location variables and layout attributes are
+    dropped (other attributes are kept).
+
+    Raises
+    -------
+        ValueError: When the file is more than one sparse matrix: several
+            weights per link, several source fields or fixed target values.
+    """
+    if weights.sizes.get("num_wgts", 1) > 1:
+        raise ValueError(f"The YAC weights have {weights.sizes['num_wgts']} weights per link; only one is supported.")
+    if weights.sizes.get("num_src_fields", 1) > 1:
+        raise ValueError(
+            f"The YAC weights interpolate from {weights.sizes['num_src_fields']} source fields; only one is supported."
+        )
+    if "fixed_values" in weights and weights["fixed_values"].size:
+        raise ValueError("The YAC weights give target cells fixed values, which are not supported.")
+    if "dst_address" in weights:
+        row, col = weights["dst_address"].values, weights["src_address"].values
+        values = weights["remap_matrix"].values.reshape(-1)
+    else:  # no links: contains_links = "FALSE"
+        row = col = np.empty(0, dtype=np.int32)
+        values = np.empty(0, dtype=np.float64)
+    attrs = {k: v for k, v in weights.attrs.items() if k not in _YAC_ATTRS}
+    return xr.Dataset(
+        {
+            "row": ("n_s", row.astype(np.int32)),
+            "col": ("n_s", col.astype(np.int32)),
+            "S": ("n_s", values.astype(np.float64)),
+        },
+        attrs=attrs,
+    )
+
+
+def esmf_to_yac(weights: xr.Dataset, *, src_grid_name: str = _SOURCE, dst_grid_name: str = _TARGET) -> xr.Dataset:
+    """Return the ESMF-layout weight file *weights* as a weight file YAC can read (``user_file``).
+
+    The links of every target cell are read from ``row``/``col``/``S``;
+    YAC's grid names must be those of the YAC grids the file is used
+    with.  Text attributes are NetCDF ``char`` attributes (``bytes``):
+    YAC cannot read NetCDF-4 string attributes.  YAC reads the links in
+    any order, so they are kept as they are.
+
+    Raises
+    -------
+        ValueError: When *weights* has no ESMF ``row``/``col``/``S`` links.
+    """
+    if not {"row", "col", "S"} <= set(map(str, weights.variables)):
+        raise ValueError("Not an ESMF weight file: it needs row, col and S.")
+    n_links = weights["row"].size
+    location = np.array(b"CELL", dtype=f"S{_MAX_LOC_STR_LEN}")  # grid-doctor weights are always cell to cell
+    data_vars: dict[str, tuple[tuple[str, ...], np.ndarray]] = {
+        "src_locations": (("num_src_fields",), location[np.newaxis]),
+        "dst_location": ((), location),
+    }
+    if n_links:
+        data_vars |= {
+            "src_address": (("num_links",), weights["col"].values.astype(np.int32)),
+            "dst_address": (("num_links",), weights["row"].values.astype(np.int32)),
+            "remap_matrix": (("num_links", "num_wgts"), weights["S"].values.astype(np.float64)[:, np.newaxis]),
+            "num_links_per_src_field": (("num_src_fields",), np.array([n_links], dtype=np.int32)),
+        }
+    attrs: dict[str, object] = {
+        **{k: v for k, v in weights.attrs.items() if k not in _YAC_ATTRS},
+        "version": _WEIGHT_FILE_VERSION,
+        "src_grid_name": src_grid_name,
+        "dst_grid_name": dst_grid_name,
+        "contains_links": "TRUE" if n_links else "FALSE",
+        "contains_fixed_dst": "FALSE",
+    }
+    yac = xr.Dataset(data_vars, attrs={k: np.bytes_(v.encode()) if isinstance(v, str) else v for k, v in attrs.items()})
+    for name in yac.variables:
+        yac[name].encoding = {"_FillValue": None}
+    for name in ("src_locations", "dst_location"):  # char arrays padded with NULs to YAC_MAX_LOC_STR_LEN
+        yac[name].encoding["char_dim_name"] = "max_loc_str_len"
+    return yac
 
 
 def _check_mesh(mesh: PolygonMesh, name: str) -> None:

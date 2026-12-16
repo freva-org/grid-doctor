@@ -15,27 +15,68 @@ from grid_doctor.metadata import HealpixGrid
 from grid_doctor.metadata import _keys as keys
 from grid_doctor.remap import _yac as yac_module
 from grid_doctor.remap import apply_weight_file, compute_healpix_weights, regrid_to_healpix
-from grid_doctor.weights import WeightsRef, WeightsStore, cached_weights, describe_source, nested_to_ring
+from grid_doctor.weights import WeightsStore, cached_weights, describe_source, nested_to_ring
 
 LEVEL = 3
-KEY = "0" * 64
 
 
-class TestWeightsRefBackend:
-    def test_esmf_path_unchanged(self) -> None:
-        ref = WeightsRef("conservative", 4, KEY)
-        assert ref.backend == "esmf"
-        assert ref.path == f"version=1/grid=healpix/ellipsoid=sphere/level=4/method=conservative/{KEY}.nc"
+def _esmf_weights() -> xr.Dataset:
+    return xr.Dataset(
+        {
+            "row": ("n_s", np.array([1, 2, 2, 4], dtype=np.int32)),
+            "col": ("n_s", np.array([3, 1, 2, 2], dtype=np.int32)),
+            "S": ("n_s", np.array([1.0, 0.25, 0.75, 1.0])),
+        },
+        attrs={keys.BACKEND_ATTR: "esmpy", keys.LEVEL_ATTR: 3},
+    )
 
-    def test_yac_path_round_trip(self) -> None:
-        ref = WeightsRef("nearest", 4, KEY, backend="YAC")
-        assert ref.path.startswith("backend=yac/version=2/")
-        assert WeightsRef.parse(ref.path) == ref
 
-    @pytest.mark.parametrize("prefix", ["backend=esmf/", "backend=cdo/"])
-    def test_parse_rejects_backend_dirs(self, prefix: str) -> None:
-        with pytest.raises(ValueError, match="Not a weight reference"):
-            WeightsRef.parse(prefix + WeightsRef("conservative", 4, KEY).path)
+class TestLayoutConversion:
+    def test_round_trip(self, tmp_path: Path) -> None:
+        esmf = _esmf_weights()
+        yac_module.esmf_to_yac(esmf).to_netcdf(tmp_path / "yac.nc")
+        with xr.open_dataset(tmp_path / "yac.nc") as yac:
+            back = yac_module.yac_to_esmf(yac.load())
+        xr.testing.assert_identical(back, esmf)
+
+    def test_yac_file_layout(self, tmp_path: Path) -> None:
+        """The file has what YAC's weight-file reader (``interp_method_file.c``) requires."""
+        import h5py
+
+        path = tmp_path / "w.nc"
+        yac_module.esmf_to_yac(_esmf_weights(), src_grid_name="src", dst_grid_name="dst").to_netcdf(path)
+        with h5py.File(path, "r") as f:
+            for name in f.attrs:  # YAC reads text attributes with nc_get_att_text: no NetCDF-4 strings
+                string = h5py.check_string_dtype(f.attrs.get_id(name).dtype)
+                assert string is None or string.length is not None, name
+        with xr.open_dataset(path) as w:
+            assert w.attrs["version"] == "yac weight file 1.0"
+            assert (w.attrs["src_grid_name"], w.attrs["dst_grid_name"]) == ("src", "dst")
+            assert (w.attrs["contains_links"], w.attrs["contains_fixed_dst"]) == ("TRUE", "FALSE")
+            assert w.attrs[keys.BACKEND_ATTR] == "esmpy"
+            assert dict(w.sizes) == {"num_links": 4, "num_wgts": 1, "num_src_fields": 1}
+            assert w["num_links_per_src_field"].values.tolist() == [4]
+            assert w["dst_location"].values.item() == b"CELL"
+            assert w["src_locations"].values.tolist() == [b"CELL"]
+        with h5py.File(path, "r") as f:
+            assert f["dst_location"].shape == (10,) and f["src_locations"].shape == (1, 10)
+            np.testing.assert_array_equal(w["remap_matrix"].values[:, 0], [1.0, 0.25, 0.75, 1.0])
+
+    def test_no_links(self) -> None:
+        empty = _esmf_weights().isel(n_s=slice(0, 0))
+        yac = yac_module.esmf_to_yac(empty)
+        assert yac.attrs["contains_links"] == b"FALSE" and "src_address" not in yac
+        assert yac_module.yac_to_esmf(yac).sizes["n_s"] == 0
+
+    def test_several_weights_per_link_rejected(self) -> None:
+        yac = yac_module.esmf_to_yac(_esmf_weights())
+        yac = yac.assign(remap_matrix=(("num_links", "num_wgts"), np.ones((4, 2))))
+        with pytest.raises(ValueError, match="2 weights per link"):
+            yac_module.yac_to_esmf(yac)
+
+    def test_esmf_to_yac_needs_esmf_layout(self) -> None:
+        with pytest.raises(ValueError, match="row, col and S"):
+            yac_module.esmf_to_yac(xr.Dataset({"x": ("n", [1.0])}))
 
 
 class TestYacFileGuards:
@@ -119,16 +160,18 @@ def _polygon_areas(mesh: PolygonMesh) -> np.ndarray:
 
 @pytest.mark.usefixtures("use_yac")
 class TestYacWeights:
-    def test_metadata_and_cache_path(self, regular_ds: xr.Dataset, _isolated_weights_store: Path) -> None:
+    def test_stored_like_esmf_weights(self, regular_ds: xr.Dataset, _isolated_weights_store: Path) -> None:
         path = cached_weights(regular_ds, LEVEL)
-        assert "/backend=yac/" in path.as_posix()
+        (ref,) = WeightsStore().find()
+        assert path.as_posix().endswith(ref.path)  # the same path as ESMF weights
+        assert "backend=" not in ref.path
         with xr.open_dataset(path) as w:
+            assert {"row", "col", "S"} <= set(map(str, w.variables))
+            assert not {"src_address", "dst_address", "remap_matrix", "src_locations"} & set(map(str, w.variables))
             assert w.attrs[keys.BACKEND_ATTR] == "yac"
             assert w.attrs[keys.YAC_VERSION_ATTR] != "unknown"
             assert keys.ESMF_VERSION_ATTR not in w.attrs
-        store = WeightsStore()
-        assert [r.backend for r in store.find(backend="yac")] == ["yac"]
-        assert store.find() == []  # ESMF weights are listed separately
+            assert "src_grid_name" not in w.attrs and "version" not in w.attrs
 
     @pytest.mark.parametrize("test_ds", ["regular_ds", "era5_ds", "curvilinear_ds"], indirect=True)
     def test_conservative_keeps_constants(self, test_ds: xr.Dataset) -> None:
@@ -159,9 +202,9 @@ class TestYacWeights:
 
         expected = np.argmax(xyz(tgt.face_lon, tgt.face_lat) @ xyz(src.face_lon, src.face_lat).T, axis=1)
         with xr.open_dataset(path) as w:
-            order = np.argsort(w["dst_address"].values)
-            np.testing.assert_array_equal(w["dst_address"].values[order], np.arange(1, tgt.face_count + 1))
-            np.testing.assert_array_equal(w["src_address"].values[order] - 1, expected)
+            order = np.argsort(w["row"].values)
+            np.testing.assert_array_equal(w["row"].values[order], np.arange(1, tgt.face_count + 1))
+            np.testing.assert_array_equal(w["col"].values[order] - 1, expected)
 
     def test_unmapped_cells_raise_unless_ignored(self, limited_area_ds: xr.Dataset, tmp_path: Path) -> None:
         with pytest.raises(ValueError, match="not covered"):
@@ -169,18 +212,6 @@ class TestYacWeights:
         path = compute_healpix_weights(limited_area_ds, LEVEL, weights_path=tmp_path / "b.nc", ignore_unmapped=True)
         with xr.open_dataset(path) as w:
             assert 0 < w.attrs[keys.UNMAPPED_CELLS_ATTR] < 12 * 4**LEVEL
-
-    def test_weight_file_text_attributes_are_char(self, tmp_path: Path) -> None:
-        """YAC reads weight files (``user_file``) only with NetCDF ``char`` text attributes."""
-        import h5py
-
-        path = compute_healpix_weights(_global_5deg(), LEVEL, weights_path=tmp_path / "w.nc")
-        with h5py.File(path, "r") as f:
-            for name in f.attrs:
-                string = h5py.check_string_dtype(f.attrs.get_id(name).dtype)
-                assert string is None or string.length is not None, name
-        with xr.open_dataset(path) as w:
-            assert w.attrs[keys.BACKEND_ATTR] == "yac"
 
     def test_ring_order(self) -> None:
         ds = _global_5deg()
@@ -208,7 +239,7 @@ class TestMpiRank:
 def _links(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Return the weight file's (row, column, weight) triplets in a fixed order."""
     with xr.open_dataset(path) as w:
-        dst, src, wgt = w["dst_address"].values, w["src_address"].values, w["remap_matrix"].values[:, 0]
+        dst, src, wgt = w["row"].values, w["col"].values, w["S"].values
     order = np.lexsort((src, dst))
     return dst[order], src[order], wgt[order]
 
@@ -238,3 +269,61 @@ class TestYacMpi:
                 nproc=2,
                 mpirun="no-such-mpirun",
             )
+
+
+def _matrix(path: Path, shape: tuple[int, int]) -> np.ndarray:
+    """The weight file's dense (target, source) matrix."""
+    with xr.open_dataset(path) as w:
+        matrix = np.zeros(shape)
+        np.add.at(matrix, (w["row"].values - 1, w["col"].values - 1), w["S"].values)
+    return matrix
+
+
+def _unit_vectors(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
+    lon, lat = np.deg2rad(lon), np.deg2rad(lat)
+    return np.stack([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], axis=-1)
+
+
+class TestAgreesWithEsmf:
+    """ESMF and YAC weights are interchangeable, which is why they share one store key."""
+
+    @pytest.fixture(autouse=True)
+    def _backends(self) -> None:
+        pytest.importorskip("esmpy", reason="ESMPy is not installed")
+        pytest.importorskip("yac", reason="YAC (pip install yac) is not installed")
+
+    def _both(self, ds: xr.Dataset, method: str, tmp_path: Path) -> tuple[Path, Path]:
+        paths = []
+        for backend in ("esmf", "yac"):
+            with config.set(weights_backend=backend):
+                paths.append(
+                    compute_healpix_weights(
+                        ds, LEVEL, method=method, weights_path=tmp_path / f"{backend}.nc", ignore_unmapped=True
+                    )
+                )
+        return paths[0], paths[1]
+
+    @pytest.mark.parametrize("test_ds", ["regular_ds", "curvilinear_ds", "unstructured_ds"], indirect=True)
+    def test_conservative(self, test_ds: xr.Dataset, tmp_path: Path) -> None:
+        esmf, yac = self._both(test_ds, "conservative", tmp_path)
+        shape = (12 * 4**LEVEL, describe_source(test_ds).source_mesh.face_count)
+        np.testing.assert_allclose(_matrix(yac, shape), _matrix(esmf, shape), rtol=0, atol=1e-6)
+
+    @pytest.mark.parametrize("test_ds", ["regular_ds", "curvilinear_ds", "unstructured_ds"], indirect=True)
+    def test_nearest_up_to_ties(self, test_ds: xr.Dataset, tmp_path: Path) -> None:
+        """Both pick a nearest source centre; on equidistant ties they may pick different ones."""
+        esmf, yac = self._both(test_ds, "nearest", tmp_path)
+        src = describe_source(test_ds).source_mesh
+        _, tgt = _target_healpix_mesh(HealpixGrid(level=LEVEL))
+        centres = _unit_vectors(tgt.face_lon, tgt.face_lat)
+        sources = _unit_vectors(src.face_lon, src.face_lat)
+        chosen = {}
+        for name, path in (("esmf", esmf), ("yac", yac)):
+            with xr.open_dataset(path) as w:
+                assert np.all(w["S"].values == 1.0)
+                chosen[name] = dict(zip(w["row"].values - 1, w["col"].values - 1, strict=True))
+        assert chosen["esmf"].keys() == chosen["yac"].keys()
+        rows = np.array(sorted(chosen["esmf"]))
+        cos_esmf = np.einsum("ij,ij->i", centres[rows], sources[[chosen["esmf"][r] for r in rows]])
+        cos_yac = np.einsum("ij,ij->i", centres[rows], sources[[chosen["yac"][r] for r in rows]])
+        np.testing.assert_allclose(cos_yac, cos_esmf, rtol=0, atol=1e-9)

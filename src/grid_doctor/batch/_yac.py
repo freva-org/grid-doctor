@@ -4,8 +4,10 @@ Rank 0 provides the whole source grid and an empty target grid; every
 writer provides an empty source grid and its own range of HEALPix cells,
 whose global ids are their nested cell indices.  The weights are either
 computed by YAC over all ranks or read from a weight file (YAC
-``user_file``); weight files are decomposition-independent, so a file
-computed by grid-doctor's YAC backend is reused unchanged.
+``user_file``); weight files are decomposition-independent, so every
+stored weight file is reused, whichever backend computed it, once rank 0
+has converted it to YAC's layout
+([`yac_readable`][grid_doctor.batch._setup.yac_readable]).
 """
 
 from __future__ import annotations

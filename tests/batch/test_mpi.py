@@ -105,6 +105,20 @@ def test_unstructured_nearest_stores_weights_for_reuse(tmp_path: Path) -> None:
     assert stored.stat().st_mtime_ns == written
 
 
+def test_reads_stored_esmf_layout_weights(tmp_path: Path) -> None:
+    """Weights stored by ``regrid_to_healpix`` (ESMF layout) are converted for YAC and reused."""
+    ds = _regular()[["t"]]
+    ds.to_netcdf(tmp_path / "in.nc")
+    with gd.config.set(weights_backend="yac"):
+        gd.cached_weights(ds, 3)
+    (stored,) = (Path(os.environ["XDG_CACHE_HOME"]) / "grid-doctor" / "weights").rglob("*.nc")
+    written = stored.stat().st_mtime_ns
+    out = tmp_path / "out"
+    _run(3, tmp_path / "in.nc", out, "--level", "3", "--cell-chunk", "64")
+    assert stored.stat().st_mtime_ns == written
+    _compare(ds, out, 3, "conservative", ["t"])
+
+
 def test_resume_writes_only_missing_tasks(tmp_path: Path) -> None:
     ds = _regular()[["t"]]
     ds.to_netcdf(tmp_path / "in.nc")

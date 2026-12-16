@@ -107,7 +107,7 @@ def _prepare(args: argparse.Namespace, s3: S3Options | None) -> tuple[_setup.Job
     workdir = Path(tempfile.mkdtemp(prefix="batch-grid-doctor-", dir=base)) if own_workdir else Path(base)
     workdir.mkdir(parents=True, exist_ok=True)
     store = WeightsStore(args.weights_store)
-    desc = WeightsDescription(source, grid, args.method, "yac")
+    desc = WeightsDescription(source, grid, args.method)
     weights_file = _setup.stored_weights(desc, store, workdir)
     new_weights = None
     if weights_file is None and args.store_weights:

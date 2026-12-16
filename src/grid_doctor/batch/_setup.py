@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import dask.array as da
-import h5py
 import numpy as np
 import xarray as xr
 
@@ -19,7 +18,8 @@ from ..io._fanout import IfExists
 from ..metadata import CELL_DIM, HealpixGrid
 from ..pyramid._kernels import _coarsen_array_mode
 from ..pyramid._levels import coarse_levels, resolve_coarsen_mode
-from ..remap._esmf import annotate_weights, weights_attrs, yac_backend_attrs
+from ..remap._compute import annotate_weights, weights_attrs
+from ..remap._yac import esmf_to_yac, yac_backend_attrs, yac_to_esmf
 from ..types import CoarsenMode, Ellipsoid, RemapMethod, S3Options, SourceUnits
 from ..weights import SourceDescription, WeightsDescription, WeightsStore, describe_source
 
@@ -186,30 +186,20 @@ def init_store(
     return manifest.to_json()
 
 
-def _has_string_attrs(path: Path) -> bool:
-    """Whether the NetCDF file *path* has NetCDF-4 string (variable-length) global attributes."""
-    with h5py.File(path, "r") as f:
-        for name in f.attrs:
-            dtype = f.attrs.get_id(name).dtype
-            if h5py.check_string_dtype(dtype) is not None and h5py.check_string_dtype(dtype).length is None:
-                return True
-    return False
-
-
 def yac_readable(path: Path, workdir: Path) -> Path:
-    """Return *path*, or a copy in *workdir* with ``char`` attributes if YAC could not read it.
+    """Return a copy of the stored weight file *path* in *workdir* that YAC can read (``user_file``).
 
-    Weight files written by older grid-doctor versions store their text
-    attributes as NetCDF-4 strings, which YAC's weight-file reader rejects.
+    Stored weight files have the ESMF layout, whichever backend computed
+    them; the copy has YAC's layout, with the grid names of the batch run's
+    YAC grids.
     """
-    if not _has_string_attrs(path):
-        return path
-    copy = workdir / path.name
+    copy = workdir / f"yac-{path.name}"
     with xr.open_dataset(path) as weights:
         weights = weights.load()
-    weights.attrs = {k: np.bytes_(v.encode()) if isinstance(v, str) else v for k, v in weights.attrs.items()}
-    weights.to_netcdf(copy)
-    logger.info("Rewrote the attributes of %s for YAC in %s", path, copy)
+    if "row" not in weights:  # a YAC-layout file, e.g. one written by hand
+        weights = yac_to_esmf(weights)
+    esmf_to_yac(weights).to_netcdf(copy)
+    logger.info("Converted %s to YAC's weight-file layout in %s", path, copy)
     return copy
 
 
@@ -224,7 +214,7 @@ def stored_weights(desc: WeightsDescription, store: WeightsStore, workdir: Path)
 
 
 def publish_weights(desc: WeightsDescription, store: WeightsStore, raw: Path) -> None:
-    """Annotate the YAC weight file *raw* like grid-doctor's YAC backend does and publish it to *store*.
+    """Convert the YAC weight file *raw* to the stored ESMF layout, annotate it and publish it to *store*.
 
     Failures are logged, not raised: the run does not depend on them.
     """

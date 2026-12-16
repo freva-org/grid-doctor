@@ -65,7 +65,6 @@ from .types import (
     SourceKind,
     SourceUnits,
     WeightOptions,
-    WeightsBackend,
 )
 
 if TYPE_CHECKING:
@@ -226,20 +225,18 @@ class WeightsDescription:
 
     Two descriptions are equal when they describe the same source
     geometry (by [`digest`][grid_doctor.weights.SourceDescription.digest]),
-    target, method and backend.
+    target and method.
 
     Attributes
     -------
         source: Source description.
         target: HEALPix target grid.
         method: Remapping method.
-        backend: Library that computes the weights.
     """
 
     source: SourceDescription
     target: HealpixGrid
     method: RemapMethod
-    backend: WeightsBackend = "esmf"
 
     @property
     def ref(self) -> WeightsRef:
@@ -250,16 +247,10 @@ class WeightsDescription:
         [`apply_weight_file`][grid_doctor.remap.apply_weight_file]), so
         both indexing schemes share one reference.
         """
-        return WeightsRef(
-            self.method,
-            self.target.level,
-            self.source.digest,
-            ellipsoid=self.target.ellipsoid,
-            backend=self.backend,
-        )
+        return WeightsRef(self.method, self.target.level, self.source.digest, ellipsoid=self.target.ellipsoid)
 
-    def _identity(self) -> tuple[str, HealpixGrid, RemapMethod, WeightsBackend]:
-        return (self.source.digest, self.target, self.method, self.backend)
+    def _identity(self) -> tuple[str, HealpixGrid, RemapMethod]:
+        return (self.source.digest, self.target, self.method)
 
     def __hash__(self) -> int:  # noqa: D105
         return hash(self._identity())
@@ -354,13 +345,7 @@ class WeightsRef:
 
     Every part that changes the weights is a directory, so the path is
     unique per weight file and the fields used for searching can be read
-    from a listing without opening files. Weights computed by a backend
-    other than ESMF live under an extra outermost ``backend=<name>``
-    directory, so ESMF paths are unchanged::
-
-        backend=yac/version=1/grid=healpix/ellipsoid=sphere/level=10/method=conservative/<key>.nc
-
-    ``version`` identifies the path
+    from a listing without opening files. ``version`` identifies the path
     scheme and the weight computation. Files hold nested-order weights; ring order is a
     renumbering of their rows when they are applied, so it needs no file
     of its own.
@@ -376,8 +361,6 @@ class WeightsRef:
             (``"sphere"`` or ``"wgs84"``).
         version: Defaults to 2 for nearest weights and 1 for conservative.
             An explicit 1 can also address historical nearest weights.
-        backend: Library that computed the weights; ``"esmf"`` (the
-            default) adds no directory.
     """
 
     HIERARCHY: ClassVar[tuple[str, ...]] = (
@@ -387,10 +370,7 @@ class WeightsRef:
         "level",
         "method",
     )
-    """Directory levels, outermost first (after the optional ``backend``)."""
-
-    DEFAULT_BACKEND: ClassVar[str] = "esmf"
-    """Backend whose weights have no ``backend=`` directory."""
+    """Directory levels, outermost first."""
 
     method: RemapMethod
     level: int
@@ -398,7 +378,6 @@ class WeightsRef:
     grid: str
     ellipsoid: str
     version: int
-    backend: str
 
     def __init__(
         self,
@@ -408,7 +387,6 @@ class WeightsRef:
         grid: str = GRID_MAPPING_NAME,
         ellipsoid: str = "sphere",
         version: int | None = None,
-        backend: str = "esmf",
     ) -> None:
         """Normalise the reference and resolve the default version for the method.
 
@@ -422,7 +400,6 @@ class WeightsRef:
             ("key", key),
             ("grid", grid),
             ("ellipsoid", ellipsoid),
-            ("backend", backend),
         ):
             object.__setattr__(self, name, value.lower() if isinstance(value, str) else value)
         current = _NEAREST_CENTRE_VERSION if self.method == "nearest" else WEIGHTS_VERSION
@@ -434,7 +411,6 @@ class WeightsRef:
             "grid": self.grid == GRID_MAPPING_NAME,
             "ellipsoid": self.ellipsoid in _REF_ELLIPSOIDS,
             "version": type(self.version) is int and self.version in (WEIGHTS_VERSION, current),
-            "backend": self.backend in get_args(WeightsBackend),
         }
         for name, ok in valid.items():
             if not ok:
@@ -443,9 +419,7 @@ class WeightsRef:
     @property
     def path(self) -> str:
         """Relative (store-root) path of the weight file."""
-        dirs = [f"{name}={getattr(self, name)}" for name in self.HIERARCHY]
-        if self.backend != self.DEFAULT_BACKEND:
-            dirs.insert(0, f"backend={self.backend}")
+        dirs = (f"{name}={getattr(self, name)}" for name in self.HIERARCHY)
         return "/".join((*dirs, f"{self.key}.nc"))
 
     @classmethod
@@ -457,11 +431,6 @@ class WeightsRef:
         ValueError: If *path* does not follow the layout.
         """
         *dirs, file = path.strip("/").split("/")
-        backend = cls.DEFAULT_BACKEND
-        if dirs and dirs[0].startswith("backend="):
-            backend = dirs.pop(0).removeprefix("backend=")
-            if backend == cls.DEFAULT_BACKEND:  # the default backend has no directory
-                raise ValueError(f"Not a weight reference: {path!r}")
         pairs = [d.partition("=") for d in dirs]
         values = {name: value for name, _, value in pairs}
         if (
@@ -479,7 +448,6 @@ class WeightsRef:
                 grid=values["grid"],
                 ellipsoid=values["ellipsoid"],
                 version=int(values["version"]),
-                backend=backend,
             )
         except ValueError as exc:
             raise ValueError(f"Not a weight reference: {path!r} ({exc})") from None
@@ -687,8 +655,7 @@ class WeightsStore:
         Parameters
         -------
         **filters: Field values of [`WeightsRef`][grid_doctor.weights.WeightsRef],
-                e.g. ``level``, ``method`` or ``key``. ``backend``
-                defaults to ``"esmf"``; one backend is listed at a time.
+                e.g. ``level``, ``method`` or ``key``.
 
         Raises
         -------
@@ -705,10 +672,7 @@ class WeightsStore:
         if unknown:
             raise TypeError(f"Unknown filters: {sorted(unknown)}; expected {sorted(fields)}")
         filters = {k: v.lower() if isinstance(v, str) else v for k, v in filters.items()}
-        dirs = [f"{name}={filters.get(name, '*')}" for name in WeightsRef.HIERARCHY]
-        backend = filters.get("backend", WeightsRef.DEFAULT_BACKEND)
-        if backend != WeightsRef.DEFAULT_BACKEND:
-            dirs.insert(0, f"backend={backend}")
+        dirs = (f"{name}={filters.get(name, '*')}" for name in WeightsRef.HIERARCHY)
         pattern = "/".join((*dirs, f"{filters.get('key', '*')}.nc"))
         found = []
         for path in sorted(self.fs.glob(f"{self.root}/{pattern}")):
@@ -789,8 +753,7 @@ def cached_weights(
 
     Weights are identified by their
     [`WeightsDescription`][grid_doctor.weights.WeightsDescription]: the
-    normalised source geometry, the HEALPix target, the method and the
-    backend ([`grid_doctor.config.weights_backend`][grid_doctor.config.weights_backend]). The
+    normalised source geometry, the HEALPix target and the method. The
     lookup is done by
     [`WeightsStore.fetch_or_compute`][grid_doctor.weights.WeightsStore.fetch_or_compute].
 
@@ -839,7 +802,7 @@ def cached_weights(
     if level is None:
         level = resolution_to_healpix_level(get_latlon_resolution(source.geometry))
     target = HealpixGrid(level=level, ellipsoid=ellipsoid)  # stored weights are nested
-    desc = WeightsDescription(source, target, method, config.weights_backend)
+    desc = WeightsDescription(source, target, method)
 
     def compute(path: Path) -> Path:  # the store holds nested weights; ring is derived from them
         return compute_healpix_weights(

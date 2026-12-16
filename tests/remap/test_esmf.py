@@ -28,13 +28,14 @@ from grid_doctor._geometry.sphere import (
     _xyz_to_lonlat,
 )
 from grid_doctor.metadata import HealpixGrid
+from grid_doctor.remap import _compute as compute_module
 from grid_doctor.remap import _esmf as esmf_module
+from grid_doctor.remap._compute import compute_healpix_weights_backend
 from grid_doctor.remap._esmf import (
     OfflineWeightConfig,
     _default_offline_enabled,
     _require_esmpy,
     _run_offline_esmf,
-    compute_healpix_weights_backend,
     run_esmf_regrid_weightgen,
     write_ugrid_mesh_file,
 )
@@ -253,7 +254,7 @@ class TestBackendExternalWorkflows:
             weights_module, "describe_source", lambda *args, **kwargs: description
         )
         monkeypatch.setattr(
-            esmf_module,
+            compute_module,
             "_target_healpix_mesh",
             lambda grid: (np.array([0], dtype=np.int64), target_mesh),
         )

@@ -38,11 +38,8 @@ from ..types import (
 )
 from ..weights import cached_weights, describe_source
 from ._apply import apply_weight_file
-from ._esmf import (
-    OfflineWeightConfig,
-    compute_healpix_weights_backend,
-    resolve_esmf_regrid_weightgen,
-)
+from ._compute import compute_healpix_weights_backend
+from ._esmf import OfflineWeightConfig, resolve_esmf_regrid_weightgen
 
 logger = logging.getLogger(__name__)
 

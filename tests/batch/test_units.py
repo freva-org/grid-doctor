@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import h5py
 import numpy as np
 import pytest
 import xarray as xr
 
 import grid_doctor as gd
-from grid_doctor.batch._setup import _has_string_attrs, drop_geometry, remapped_variables, yac_readable
+from grid_doctor.batch._setup import drop_geometry, remapped_variables, yac_readable
 from grid_doctor.batch._tasks import FieldBlock, TaskLayout, prefetched, source_exchanges
 from grid_doctor.batch._writer import Chain
 from grid_doctor.batch.cli import get_parser
@@ -94,25 +93,26 @@ class TestSetup:
         assert "clon_vertices" not in dropped and "clat_vertices" not in dropped
         assert remapped_variables(dropped, ("cell",)) == ["temperature", "pressure"]
 
-    def test_yac_readable_rewrites_string_attributes(self, tmp_path: Path) -> None:
-        path = tmp_path / "w.nc"
-        xr.Dataset({"x": ("n", [1.0])}, attrs={"version": "yac weight file 1.0", "level": 3}).to_netcdf(
-            path, engine="h5netcdf"  # netCDF4 would write char attributes
+    @pytest.mark.parametrize("layout", ["esmf", "yac"])
+    def test_yac_readable_converts_stored_weights(self, layout: str, tmp_path: Path) -> None:
+        from grid_doctor.remap._yac import esmf_to_yac
+
+        esmf = xr.Dataset(
+            {"row": ("n_s", [1, 2, 2]), "col": ("n_s", [3, 1, 2]), "S": ("n_s", [1.0, 0.25, 0.75])},
+            attrs={"grid_doctor_backend": "esmpy", "grid_doctor_level": 3},
         )
-        assert _has_string_attrs(path)
+        path = tmp_path / "w.nc"
+        (esmf if layout == "esmf" else esmf_to_yac(esmf, src_grid_name="a", dst_grid_name="b")).to_netcdf(path)
         work = tmp_path / "work"
         work.mkdir()
         copy = yac_readable(path, work)
-        assert copy != path and not _has_string_attrs(copy)
+        assert copy.parent == work
         with xr.open_dataset(copy) as ds:
-            assert ds.attrs["version"] == "yac weight file 1.0" and ds.attrs["level"] == 3
-        assert yac_readable(copy, work) == copy
-
-    def test_string_attr_check_reads_char_attributes(self, tmp_path: Path) -> None:
-        path = tmp_path / "c.nc"
-        with h5py.File(path, "w") as f:
-            f.attrs["version"] = np.bytes_(b"yac weight file 1.0")
-        assert not _has_string_attrs(path)
+            assert ds.attrs["src_grid_name"] == "grid_doctor_source"
+            assert ds.attrs["dst_grid_name"] == "grid_doctor_target"
+            assert ds.attrs["grid_doctor_backend"] == "esmpy" and ds.attrs["grid_doctor_level"] == 3
+            np.testing.assert_array_equal(ds["src_address"].values, [3, 1, 2])
+            np.testing.assert_array_equal(ds["dst_address"].values, [1, 2, 2])
 
 
 class TestCli:

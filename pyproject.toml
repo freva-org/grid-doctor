@@ -175,7 +175,7 @@ exclude_lines = [
 ]
 
 [tool.codespell]
-ignore-words-list = "te,nd,fo,ist,orcestra,cdo,COO"
+ignore-words-list = "te,nd,fo,ist,orcestra,cdo,COO,scrip"
 skip = "docs/assets/logos/*.svg"
 dictionary = ".codespell-dictionary,-"
 

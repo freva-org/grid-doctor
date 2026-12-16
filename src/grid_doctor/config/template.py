@@ -61,7 +61,7 @@ _HELP: dict[str, tuple[str, str]] = {
     ),
     "weights_backend": (
         'Library that computes new weight files: "esmf" or "yac" (YAC >= 3.23).\n'
-        "Weights of each backend are cached separately.",
+        "Both write the same weight files, so stored weights are shared.",
         '"esmf"',
     ),
     "scratch_dir": (

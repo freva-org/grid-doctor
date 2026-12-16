@@ -58,8 +58,10 @@ flowchart LR
    chunk.
 3. YAC computes the weights distributed over all ranks and keeps them in
    memory. Weights already in the [weights store](../api/weights.md) are
-   read instead. Newly computed weights are added to the store, so later
-   runs (and `regrid_to_healpix` with `weights_backend="yac"`) reuse them.
+   read instead, whether ESMF or YAC computed them: rank 0 converts the
+   stored ESMF-style file to YAC's weight-file layout. Newly computed
+   weights are converted to the ESMF layout and added to the store, so later
+   runs and `regrid_to_healpix` (with either backend) reuse them.
 4. For every task, rank 0 reads the fields and sends the raw values with a
    fractional mask of the valid ones. The writers apply the weights
    (`YAC_MAPPING_ON_TGT`), so missing values are renormalised as with
