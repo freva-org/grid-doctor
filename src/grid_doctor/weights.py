@@ -15,9 +15,11 @@ import os
 import re
 import shutil
 import tempfile
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
+from types import MappingProxyType
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -48,6 +50,7 @@ from ._geometry.mesh import (
     PolygonMesh,
     _classify_source_kind,
     _looks_global,
+    _mesh_builder,
     _source_mesh,
 )
 from ._geometry.normalise import _MICRO_SCALE, normalise_dataset
@@ -61,6 +64,7 @@ from .metadata import (
 from .metadata import _keys as keys
 from .types import (
     Ellipsoid,
+    MeshBuilder,
     RemapMethod,
     SourceKind,
     SourceUnits,
@@ -72,6 +76,21 @@ if TYPE_CHECKING:
     from fsspec.mapping import FSMap
 
 logger = logging.getLogger(__name__)
+
+
+MESH_POLICY: Final[Mapping[MeshBuilder, int]] = MappingProxyType(
+    {
+        "regular": 2,  # 2: inferred latitude bounds clipped to the poles (#149)
+        "curvilinear": 1,
+        "unstructured": 1,
+    }
+)
+"""Version of each mesh builder, part of the source digest.
+
+Bump a builder's version when a change alters the mesh it builds for the
+same coordinates, so weight files cached for the old mesh stop matching and
+are recomputed. Version 1 leaves the digest as the plain geometry hash.
+"""
 
 
 @dataclass(frozen=True, eq=False, repr=False)
@@ -149,13 +168,31 @@ class SourceDescription:
         return attrs
 
     @cached_property
-    def digest(self) -> str:
-        """Hash (sha256 hex digest) of the normalised source geometry.
+    def geometry_digest(self) -> str:
+        """Hash (sha256 hex digest) of the normalised source geometry alone."""
+        return _source_hash(self.geometry)
 
+    @cached_property
+    def mesh_policy(self) -> tuple[MeshBuilder, int]:
+        """The mesh builder of this grid and its [`MESH_POLICY`][grid_doctor.weights.MESH_POLICY] version."""
+        builder = _mesh_builder(self.geometry)
+        return builder, MESH_POLICY[builder]
+
+    @cached_property
+    def digest(self) -> str:
+        """Hash (sha256 hex digest) naming this grid's weight files.
+
+        The geometry digest, salted with the mesh builder's
+        [`MESH_POLICY`][grid_doctor.weights.MESH_POLICY] version when that
+        is above 1, so weights computed from an older mesh are not reused.
         Independent of the target and the method, so one grid has one
         digest at every level, indexing scheme and method.
         """
-        return _source_hash(self.geometry)
+        builder, version = self.mesh_policy
+        if version == 1:  # baseline: identical to the pre-policy digest
+            return self.geometry_digest
+        salt = f"{self.geometry_digest};mesh={builder}:{version}"
+        return hashlib.sha256(salt.encode()).hexdigest()
 
     def __hash__(self) -> int:  # noqa: D105
         return hash(self.digest)
@@ -824,6 +861,7 @@ def cached_weights(
 
 
 __all__ = [
+    "MESH_POLICY",
     "WEIGHTS_VERSION",
     "SourceDescription",
     "WeightsDescription",
