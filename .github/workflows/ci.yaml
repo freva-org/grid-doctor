@@ -97,8 +97,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: pyproject.toml
+      # YAC and mpi4py link against the system MPI.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends openmpi-bin libopenmpi-dev
       - run: python -m pip install "tox>=4"
-      - run: tox -e test
+      - run: tox -e test-mpi
       - name: Upload coverage to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@v7
@@ -106,6 +108,41 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage.xml
           flags: py${{ matrix.python-version }}
+          fail_ci_if_error: false
+
+  # ESMPy only comes from conda-forge: this job runs the tests that compare
+  # ESMF with YAC weights (skipped in `tests`). ESMF is the nompi build so it
+  # cannot clash with the system Open MPI that YAC and mpi4py link against.
+  tests-esmf:
+    needs: changes
+    if: ${{ !cancelled() && (inputs.full || needs.changes.outputs.code == 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          channels: conda-forge
+          conda-remove-defaults: true
+          python-version: "3.12"
+          activate-environment: grid-doctor
+      - run: conda install -y "esmpy" "esmf=*=nompi*"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends openmpi-bin libopenmpi-dev
+      - run: python -m pip install "tox>=4"
+      - run: python -c "import esmpy; print('ESMPy', esmpy.__version__)"
+      # The tox env inherits the conda site-packages, so it sees ESMPy.
+      - run: tox -e test-mpi
+      - name: Upload coverage to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage.xml
+          flags: esmf
           fail_ci_if_error: false
 
   docs:
@@ -117,7 +154,7 @@ jobs:
   # as success; failed or cancelled jobs fail the gate.
   ci-ok:
     if: always()
-    needs: [changes, lint, types, tests, docs]
+    needs: [changes, lint, types, tests, tests-esmf, docs]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

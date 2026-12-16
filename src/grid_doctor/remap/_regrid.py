@@ -38,11 +38,8 @@ from ..types import (
 )
 from ..weights import cached_weights, describe_source
 from ._apply import apply_weight_file
-from ._esmf import (
-    OfflineWeightConfig,
-    compute_healpix_weights_backend,
-    resolve_esmf_regrid_weightgen,
-)
+from ._compute import compute_healpix_weights_backend
+from ._esmf import OfflineWeightConfig, resolve_esmf_regrid_weightgen
 
 logger = logging.getLogger(__name__)
 
@@ -106,7 +103,8 @@ def compute_healpix_weights(
     prefer_offline:
         Force or disable the offline ESMF path.
     nproc:
-        Number of MPI ranks for the offline path.
+        Number of MPI ranks for the offline ESMF path, or for YAC
+        when ``grid_doctor.config.weights_backend`` is ``"yac"``.
     esmf_regrid_weightgen:
         Name or path of the offline ESMF executable.  Defaults to
         ``grid_doctor.config.esmf_regrid_weightgen``, or
@@ -252,7 +250,8 @@ def regrid_to_healpix(
     prefer_offline:
         Force or disable the offline ESMF path.
     nproc:
-        Number of MPI ranks for the offline path.
+        Number of MPI ranks for the offline ESMF path, or for YAC
+        when ``grid_doctor.config.weights_backend`` is ``"yac"``.
     esmf_regrid_weightgen:
         Name or path of the offline ESMF executable.  Defaults to
         ``grid_doctor.config.esmf_regrid_weightgen``, or

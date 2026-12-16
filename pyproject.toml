@@ -59,6 +59,8 @@ dependencies = [
 
 [project.optional-dependencies]
 gpu = ["cupy"]
+yac = ["yac>=3.23"]
+batch = ["yac>=3.23", "mpi4py"]
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
@@ -94,6 +96,9 @@ docs = [
 all = [
     "grid-doctor[dev,tests,docs]",
 ]
+
+[project.scripts]
+batch-grid-doctor = "grid_doctor.batch.cli:main"
 
 [project.urls]
 Homepage = "https://grid-doctor.org"
@@ -154,6 +159,8 @@ addopts = "-v --cov=grid_doctor --cov-report=term-missing"
 [tool.coverage.run]
 source = ["grid_doctor"]
 branch = false
+# Also measure Python processes the tests start, e.g. the ranks of mpirun.
+patch = ["subprocess"]
 
 [tool.coverage.report]
 ignore_errors = false
@@ -168,7 +175,7 @@ exclude_lines = [
 ]
 
 [tool.codespell]
-ignore-words-list = "te,nd,fo,ist,orcestra,cdo,COO"
+ignore-words-list = "te,nd,fo,ist,orcestra,cdo,COO,scrip"
 skip = "docs/assets/logos/*.svg"
 dictionary = ".codespell-dictionary,-"
 
@@ -214,6 +221,13 @@ deps = -e .[tests]
 commands =
     python3 -m pytest -vv -p pytest_cov -p xdist.plugin -n auto --cov=grid_doctor --cov-report=html:coverage_report --junitxml report.xml --cov-report xml tests/
     python3 -m coverage report --fail-under=65 --precision=2
+
+[testenv:test-mpi]
+description = "Run the unit tests with YAC and MPI as well (needs MPI, e.g. Open MPI)."
+setenv = {[testenv:test]setenv}
+install_command = {[testenv:test]install_command}
+deps = -e .[tests,batch]
+commands = {[testenv:test]commands}
 
 [testenv:docs]
 description = Build docs. Usage: tox -e docs

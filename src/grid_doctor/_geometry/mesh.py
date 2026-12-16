@@ -695,19 +695,22 @@ def _source_mesh(
 # ===================================================================
 
 
-def _target_healpix_mesh(grid: HealpixGrid) -> tuple[Int64Array, PolygonMesh]:
-    """Return the HEALPix destination mesh.
+def _target_healpix_mesh(grid: HealpixGrid, ipix: Int64Array | None = None) -> tuple[Int64Array, PolygonMesh]:
+    """Return the HEALPix destination mesh, or the part of it made of the cells *ipix*.
 
     Parameters
     -------
         grid: Target HEALPix grid.
+        ipix: Cell indices in *grid*'s order to include, in this order.
+            ``None`` (default) includes every cell.
 
     Returns
     -------
-        ``(ipix, mesh)`` where *ipix* is the pixel index array.
+        ``(ipix, mesh)`` where *ipix* is the pixel index array; face ``i``
+        of *mesh* is cell ``ipix[i]``.
     """
     module, kwargs = _require_healpix_geo_module(grid)
-    ipix = np.arange(grid.npix, dtype=np.int64)
+    ipix = np.arange(grid.npix, dtype=np.int64) if ipix is None else np.asarray(ipix, dtype=np.int64)
     lon_v, lat_v = module.vertices(ipix, grid.level, **kwargs)
     cell_lon = _canonical_lon(np.asarray(lon_v, dtype=np.float64))
     cell_lat = np.asarray(lat_v, dtype=np.float64)

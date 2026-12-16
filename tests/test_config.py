@@ -37,6 +37,7 @@ class TestSettings:
             "sphere",
             None,
             None,
+            "esmf",
             None,
         ]
 
@@ -45,6 +46,7 @@ class TestSettings:
             "GRID_DOCTOR_ELLIPSOID",
             "GRID_DOCTOR_WEIGHTS_STORE",
             "GRID_DOCTOR_ESMF_REGRID_WEIGHTGEN",
+            "GRID_DOCTOR_WEIGHTS_BACKEND",
             "GRID_DOCTOR_SCRATCH_DIR",
         ]
 
@@ -168,6 +170,7 @@ class TestSetGetRefresh:
                 "ellipsoid": "WGS84",
                 "weights_store": "/mine",  # items after the file
                 "esmf_regrid_weightgen": None,
+                "weights_backend": "esmf",
                 "scratch_dir": None,
             }
             assert gd.config.loaded_files[-1] == path
@@ -232,6 +235,7 @@ class TestSetGetRefresh:
             "ellipsoid": "sphere",
             "weights_store": None,
             "esmf_regrid_weightgen": None,
+            "weights_backend": "esmf",
             "scratch_dir": "/s2",
         }
         assert gd.config.loaded_files[-1] == user_file

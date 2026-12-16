@@ -32,23 +32,15 @@ if TYPE_CHECKING:
     from ..weights import SourceDescription
 
 from .. import config as _settings
-from .._geometry.healpix import _ellipsoid_or_config
 from .._geometry.mesh import (
     PolygonMesh,
     _corner_mesh_from_arrays,
     _polygons_to_corner_arrays,
-    _target_healpix_mesh,
 )
 from .._geometry.spectral import _run_subprocess
-from ..metadata import HealpixGrid, Provenance
-from ..metadata import _keys as keys
 from ..types import (
-    Ellipsoid,
     FloatArray,
-    IndexingScheme,
     RemapMethod,
-    SourceKind,
-    SourceUnits,
 )
 
 logger = logging.getLogger(__name__)
@@ -464,175 +456,6 @@ def _compute_weights_in_memory(
     regrid = esmpy_mod.Regrid(src_field, dst_field, **kwargs)
     regrid.destroy()
     return weights_path
-
-
-# ===================================================================
-# Main backend entry point
-# ===================================================================
-
-
-def compute_healpix_weights_backend(
-    source: xr.Dataset | str | Path,
-    level: int,
-    *,
-    method: RemapMethod,
-    indexing_scheme: IndexingScheme,
-    source_units: SourceUnits,
-    weights_path: str | Path | None,
-    grid: xr.Dataset | None = None,
-    source_kind: SourceKind = "auto",
-    ignore_unmapped: bool | None = None,
-    large_file: bool = True,
-    offline: OfflineWeightConfig | None = None,
-    spectral_transform_command: (list[str] | tuple[str, ...] | None) = None,
-    ellipsoid: Ellipsoid | None = None,
-    source_description: SourceDescription | None = None,
-) -> Path:
-    """Compute reusable HEALPix weights.
-
-    This is the main backend entry point.  It resolves the source
-    description, builds the HEALPix target mesh, and dispatches to
-    either the in-memory ESMPy workflow or the offline
-    ``ESMF_RegridWeightGen`` path.
-
-    Parameters
-    -------
-        source: Source dataset or source path.
-        level: HEALPix refinement level.
-        method: Weight method (``"nearest"`` or ``"conservative"``).
-        indexing_scheme: ``"ring"`` writes ring-order rows to an
-            explicit *weights_path*. ESMF always computes nested weights;
-            ring rows are renumbered (see
-            [`nested_to_ring`][grid_doctor.weights.nested_to_ring]). Files
-            at the default path are always nested.
-        source_units: Angular unit convention of the source
-            coordinates.
-        weights_path: Output weight file path. Defaults to the local
-            weights directory in the
-            [`WeightsRef`][grid_doctor.weights.WeightsRef] layout (see
-            [`local_weights_dir`][grid_doctor.weights.local_weights_dir]),
-            in nested order; choose ring order when applying them.
-        grid: Optional external geometry dataset.
-        source_kind: Explicit source representation or ``"auto"``.
-        ignore_unmapped: Whether destination cells without source
-            coverage should be ignored.
-        large_file: Forwarded to ESMPy for the in-memory path.
-        offline: Offline weight-generation configuration.
-        spectral_transform_command: External command used when
-            ``source_kind="spectral"``.
-        ellipsoid: Ellipsoid of the target geometry; ``None`` uses
-            ``grid_doctor.config.ellipsoid``.
-        source_description: Description of *source* from
-            [`describe_source`][grid_doctor.weights.describe_source];
-            skips describing the source again.
-
-    Returns
-    -------
-        Path to the generated weight file.
-
-    Raises
-    -------
-        ValueError: When *method* is not supported.
-        FileNotFoundError: When the offline ESMF executable or MPI
-            launcher cannot be found.
-    """
-    if method not in {"nearest", "conservative"}:
-        raise ValueError("Only 'nearest' and 'conservative' are supported.")
-
-    from ..weights import (
-        WeightsDescription,
-        describe_source,
-        local_weights_dir,
-    )
-
-    offline_cfg = offline or OfflineWeightConfig()
-    source_desc = source_description or describe_source(
-        source,
-        grid=grid,
-        source_kind=source_kind,
-        source_units=source_units,
-        spectral_transform_command=spectral_transform_command,
-        workdir=offline_cfg.workdir,
-    )
-    target_grid = HealpixGrid(level, indexing_scheme=indexing_scheme, ellipsoid=_ellipsoid_or_config(ellipsoid))
-    desc = WeightsDescription(source_desc, target_grid, method)
-    target = Path(weights_path) if weights_path is not None else local_weights_dir() / desc.ref.path
-    ring = target_grid.indexing_scheme == "ring" and weights_path is not None  # the store layout holds nested weights
-    target.parent.mkdir(parents=True, exist_ok=True)
-    # ring: rows renumbered below
-    _, target_mesh = _target_healpix_mesh(HealpixGrid(level=level, ellipsoid=target_grid.ellipsoid))
-
-    use_offline = _default_offline_enabled(
-        method=method,
-        source_cell_count=source_desc.source_mesh.face_count,
-        target_cell_count=target_mesh.face_count,
-        config=offline_cfg,
-    )
-    eff_ignore = source_desc.ignore_unmapped if ignore_unmapped is None else ignore_unmapped
-
-    # Provenance: every part of the weights' identity, so a store can be
-    # re-verified from the files alone.
-    meta: dict[str, str | int | float | bool] = {
-        **Provenance(method=method).to_attrs(),
-        keys.WEIGHTS_VERSION_ATTR: desc.ref.version,
-        keys.SOURCE_HASH_ATTR: source_desc.digest,
-        keys.LEVEL_ATTR: level,
-        keys.ORDER_ATTR: "ring" if ring else "nested",
-        keys.ELLIPSOID_ATTR: target_grid.ellipsoid,  # as spelled in ELLIPSOIDS (the ref is lowercase)
-        keys.BACKEND_ATTR: "offline-esmf" if use_offline else "esmpy",
-        keys.ESMF_VERSION_ATTR: _esmf_version(use_offline, offline_cfg),
-        keys.IGNORE_UNMAPPED_ATTR: int(bool(eff_ignore)),
-        **source_desc.metadata,
-    }
-    # Generate and annotate next to *target*, then rename: readers never
-    # see a partial weight file, and the scratch dir is always removed.
-    with tempfile.TemporaryDirectory(dir=target.parent, prefix=f".{target.name}.") as scratch:
-        raw, annotated = Path(scratch) / "raw.nc", Path(scratch) / "annotated.nc"
-        if use_offline:
-            _run_offline_esmf(
-                source_desc=source_desc,
-                target_mesh=target_mesh,
-                target_path=raw,
-                level=level,
-                method=method,
-                config=offline_cfg,
-                ignore_unmapped=eff_ignore,
-            )
-        else:
-            _compute_weights_in_memory(
-                source_mesh=source_desc.source_mesh,
-                target_mesh=target_mesh,
-                weights_path=raw,
-                method=method,
-                ignore_unmapped=eff_ignore,
-                large_file=large_file,
-            )
-        with xr.open_dataset(raw) as weights:
-            weights = weights.load()
-        rows = weights["row" if "row" in weights else "dst_address"].values
-        meta[keys.UNMAPPED_CELLS_ATTR] = target_mesh.face_count - np.unique(rows).size
-        if ring:
-            weights = _renumber_to_ring(weights, level)
-        weights.assign_attrs(meta).to_netcdf(annotated)
-        os.replace(annotated, target)
-    return target
-
-
-def _renumber_to_ring(weights: xr.Dataset, level: int) -> xr.Dataset:
-    """Return nested-order *weights* with their target cells numbered in ring order.
-
-    Renumbers the (1-based) rows and reorders ESMF's per-target-cell
-    arrays (dimension ``n_b``).
-    """
-    from ..weights import nested_to_ring
-
-    row = "row" if "row" in weights else "dst_address"
-    ring_of = nested_to_ring(np.arange(12 * 4**level), level)
-    weights[row] = weights[row].copy(data=(ring_of[weights[row].values.astype(np.int64) - 1] + 1))
-    nested_of = np.argsort(ring_of)  # ring cell i holds nested cell nested_of[i]
-    for name in [n for n, v in weights.data_vars.items() if "n_b" in v.dims]:
-        weights[name] = weights[name].isel(n_b=nested_of)
-    return weights
 
 
 def _esmf_version(offline: bool, config: OfflineWeightConfig) -> str:

@@ -160,6 +160,27 @@ def _require_coverage(unmapped: int, path: str | Path, *, healpix: bool) -> None
         )
 
 
+def _check_yac_weights(wds: xr.Dataset, path: str | Path) -> None:
+    """Reject YAC weight files that are more than one sparse matrix.
+
+    YAC files can give target cells a fixed value (``fixed_values``), use
+    several weights per link (``num_wgts``, e.g. for gradients) or several
+    source fields; applying them needs more than a matrix product.
+
+    Raises
+    -------
+    ValueError: For such a file.
+    """
+    if wds.sizes.get("num_wgts", 1) > 1:
+        raise ValueError(f"{path} has {wds.sizes['num_wgts']} weights per link; only one is supported.")
+    if wds.sizes.get("num_src_fields", 1) > 1:
+        raise ValueError(
+            f"{path} interpolates from {wds.sizes['num_src_fields']} source fields; only one is supported."
+        )
+    if "fixed_values" in wds and wds["fixed_values"].size:
+        raise ValueError(f"{path} gives target cells fixed values, which are not supported.")
+
+
 def _read_weight_file(
     weights_path: str | Path,
     indexing_scheme: IndexingScheme | None = None,
@@ -196,6 +217,7 @@ def _read_weight_file(
         row_name = "row" if "row" in wds else "dst_address"
         col_name = "col" if "col" in wds else "src_address"
         val_name = "S" if "S" in wds else "remap_matrix"
+        _check_yac_weights(wds, weights_path)
 
         stored_order = str(wds.attrs.get(keys.ORDER_ATTR, "nested"))
         if stored_order not in INDEXING_SCHEMES:
