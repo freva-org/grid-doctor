@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import shutil
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -213,14 +214,31 @@ def stored_weights(desc: WeightsDescription, store: WeightsStore, workdir: Path)
     return yac_readable(path, workdir)
 
 
-def publish_weights(desc: WeightsDescription, store: WeightsStore, raw: Path) -> None:
-    """Convert the YAC weight file *raw* to the stored ESMF layout, annotate it and publish it to *store*.
+def publish_weights(
+    desc: WeightsDescription,
+    store: WeightsStore | None,
+    raw: Path,
+    *,
+    out: Path | None = None,
+    keep_dir: Path,
+) -> Path | None:
+    """Convert the YAC weight file *raw* to the stored ESMF layout and annotate it.
 
-    Failures are logged, not raised: the run does not depend on them.
+    The result is written to *out* if given and published to *store*
+    unless it is ``None``.  If publishing fails and there is no *out*, the
+    file is moved to *keep_dir* (outside the temporary work directory) so
+    it can be uploaded to the store by hand.  Failures are logged, not
+    raised: the run does not depend on them.
+
+    Returns
+    -------
+        Where the annotated file is kept (*out* or in *keep_dir*), or
+        ``None`` when none is kept.
     """
-    annotated = raw.with_name(f"annotated-{raw.name}")
+    annotated = out if out is not None else raw.with_name(f"annotated-{raw.name}")
     try:
         meta = weights_attrs(desc, ring=False, backend_attrs=yac_backend_attrs(), ignore_unmapped=True)
+        annotated.parent.mkdir(parents=True, exist_ok=True)
         annotate_weights(
             raw,
             annotated,
@@ -230,7 +248,27 @@ def publish_weights(desc: WeightsDescription, store: WeightsStore, raw: Path) ->
             yac=True,
             ignore_unmapped=True,
         )
+    except Exception:  # noqa: BLE001 - the weights are optional output
+        logger.warning("Could not convert the weights for the store", exc_info=True)
+        return None
+    if out is not None:
+        logger.info("Wrote the weights to %s", out)
+    if store is None:
+        return out
+    try:
         ref = store.publish(desc, annotated)
         logger.info("Stored the weights as %s", ref.path)
+        return out
     except Exception:  # noqa: BLE001 - storing weights is optional
-        logger.warning("Could not store the weights", exc_info=True)
+        kept = annotated
+        if out is None:
+            ref = desc.ref
+            kept = keep_dir / f"weights-{ref.method}-level{ref.level}-{ref.key[:16]}.nc"
+            shutil.move(annotated, kept)
+        logger.warning(
+            "Could not store the weights; they are kept in %s. Copy that file to %s to reuse them.",
+            kept,
+            store.url(desc.ref),
+            exc_info=True,
+        )
+        return kept

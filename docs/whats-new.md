@@ -36,7 +36,8 @@ release.
   converts a dataset into a flat pyramid store as one MPI job. YAC computes
   the weights in memory, distributed over all ranks, and applies them on the
   writer ranks, so no weight file is needed. Weights already in the weights
-  store are reused, whichever backend computed them. See the
+  store are reused, whichever backend computed them; new ones are added to
+  it, or written to a file with `--weights-out`. See the
   [MPI batch conversion](recipes/batch.md) recipe.
 
 ## v2612.0.0 (2026-12-07)

@@ -110,7 +110,7 @@ def _prepare(args: argparse.Namespace, s3: S3Options | None) -> tuple[_setup.Job
     desc = WeightsDescription(source, grid, args.method)
     weights_file = _setup.stored_weights(desc, store, workdir)
     new_weights = None
-    if weights_file is None and args.store_weights:
+    if weights_file is None and (args.store_weights or args.weights_out is not None):
         new_weights = str(workdir / f"weights-{source.digest[:16]}.nc")
     job = _setup.Job(
         manifest_json=manifest_json,
@@ -182,7 +182,13 @@ def run(args: argparse.Namespace, comm: MPI.Intracomm, yac_core: ModuleType) -> 
         if job.new_weights_file is not None:
             remapper.write_weights(Path(job.new_weights_file), job.n_source if is_reader else 0, grid.npix)
             if state is not None:
-                _setup.publish_weights(state.desc, state.store, Path(job.new_weights_file))
+                _setup.publish_weights(
+                    state.desc,
+                    state.store if args.store_weights else None,
+                    Path(job.new_weights_file),
+                    out=args.weights_out,
+                    keep_dir=state.workdir.parent if state.own_workdir else state.workdir,
+                )
 
         writer_comm = comm.Split(0 if is_writer else MPI.UNDEFINED, rank)
         writer = None

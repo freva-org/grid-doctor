@@ -63,6 +63,12 @@ def get_parser() -> argparse.ArgumentParser:
         help="Do not add newly computed weights to the weights store.",
     )
     remap.add_argument(
+        "--weights-out",
+        type=Path,
+        help="Also write newly computed weights to this file, in the layout of the weights store, "
+        "e.g. to upload them to a store by hand.  Weights read from the store are not written.",
+    )
+    remap.add_argument(
         "--workdir",
         type=Path,
         help="Directory shared by all ranks for weight files (default: a temporary one in the "

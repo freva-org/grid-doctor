@@ -62,6 +62,9 @@ flowchart LR
    stored ESMF-style file to YAC's weight-file layout. Newly computed
    weights are converted to the ESMF layout and added to the store, so later
    runs and `regrid_to_healpix` (with either backend) reuse them.
+   `--weights-out FILE` also writes them to a file of your choice. If the
+   store cannot be written, the file is kept next to the work directory and
+   its path is logged, so you can copy it to the store yourself.
 4. For every task, rank 0 reads the fields and sends the raw values with a
    fractional mask of the valid ones. The writers apply the weights
    (`YAC_MAPPING_ON_TGT`), so missing values are renormalised as with

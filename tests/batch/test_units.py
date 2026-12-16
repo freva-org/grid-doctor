@@ -9,11 +9,13 @@ import pytest
 import xarray as xr
 
 import grid_doctor as gd
-from grid_doctor.batch._setup import drop_geometry, remapped_variables, yac_readable
+from grid_doctor.batch._setup import drop_geometry, publish_weights, remapped_variables, yac_readable
 from grid_doctor.batch._tasks import FieldBlock, TaskLayout, prefetched, source_exchanges
 from grid_doctor.batch._writer import Chain
 from grid_doctor.batch.cli import get_parser
 from grid_doctor.io import WriteTask
+from grid_doctor.metadata import HealpixGrid
+from grid_doctor.weights import WeightsDescription, WeightsStore, describe_source
 
 from ..helpers import with_healpix_metadata
 
@@ -115,12 +117,60 @@ class TestSetup:
             np.testing.assert_array_equal(ds["dst_address"].values, [1, 2, 2])
 
 
+class _BrokenStore:
+    def publish(self, desc: WeightsDescription, local_file: Path) -> None:
+        raise PermissionError("read-only")
+
+    def url(self, ref: object) -> str:
+        return "s3://bucket/weights/x.nc"
+
+
+class TestPublishWeights:
+    @pytest.fixture
+    def raw(self, regular_ds: xr.Dataset, tmp_path: Path) -> tuple[WeightsDescription, Path]:
+        from grid_doctor.remap._yac import esmf_to_yac
+
+        desc = WeightsDescription(describe_source(regular_ds), HealpixGrid(level=1), "conservative")
+        work = tmp_path / "work"
+        work.mkdir()
+        raw = work / "raw.nc"
+        esmf = xr.Dataset({"row": ("n_s", [1, 2]), "col": ("n_s", [1, 2]), "S": ("n_s", [1.0, 1.0])})
+        esmf_to_yac(esmf).to_netcdf(raw)
+        return desc, raw
+
+    def test_kept_when_the_store_fails(
+        self, raw: tuple[WeightsDescription, Path], tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        desc, path = raw
+        kept = publish_weights(desc, _BrokenStore(), path, keep_dir=tmp_path)  # type: ignore[arg-type]
+        assert kept is not None and kept.parent == tmp_path and kept.exists()
+        assert str(kept) in caplog.text and "s3://bucket/weights/x.nc" in caplog.text
+        with xr.open_dataset(kept) as w:
+            assert {"row", "col", "S"} <= set(map(str, w.variables))
+            assert w.attrs["grid_doctor_backend"] == "yac"
+
+    def test_out_without_store(self, raw: tuple[WeightsDescription, Path], tmp_path: Path) -> None:
+        desc, path = raw
+        out = tmp_path / "out" / "w.nc"
+        assert publish_weights(desc, None, path, out=out, keep_dir=tmp_path) == out
+        with xr.open_dataset(out) as w:
+            assert w["row"].values.tolist() == [1, 2]
+
+    def test_published_to_the_store(self, raw: tuple[WeightsDescription, Path], tmp_path: Path) -> None:
+        desc, path = raw
+        store = WeightsStore(str(tmp_path / "store"))
+        assert publish_weights(desc, store, path, keep_dir=tmp_path) is None
+        assert store.exists(desc)
+        assert not list(tmp_path.glob("weights-*.nc"))
+
+
 class TestCli:
     def test_defaults(self) -> None:
         args = get_parser().parse_args(["a.nc", "b.nc", "-o", "out"])
         assert args.input == ["a.nc", "b.nc"]
         assert args.method == "conservative" and args.store_weights and args.if_exists == "error"
         assert args.level is None and args.time_chunk == 1 and args.task_size is None
+        assert args.weights_out is None
 
     def test_rejects_zero_collection_size(self) -> None:
         with pytest.raises(SystemExit):
