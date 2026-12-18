@@ -31,11 +31,14 @@ Open the data, get the weights for its grid and build the pyramid with
     # 3. Convert
     pyramid = ds.gd.create_healpix_pyramid(max_level=level, weights_path=weights_file)
 
-    # 4. Write
+    # 4. Chunk and write
+    pyramid, encoding = gd.chunk_pyramid(pyramid)
     gd.save_pyramid(
         pyramid,
         "s3://my-bucket/era5/2t",
         s3_options=gd.get_s3_options("https://s3.example.org", "~/.s3-credentials.json"),
+        zarr_format=3,
+        encoding=encoding,
     )
     ```
 
@@ -62,11 +65,14 @@ Open the data, get the weights for its grid and build the pyramid with
     # 3. Convert
     pyramid = gd.create_healpix_pyramid(ds, max_level=level, weights_path=weights_file)
 
-    # 4. Write
+    # 4. Chunk and write
+    pyramid, encoding = gd.chunk_pyramid(pyramid)
     gd.save_pyramid(
         pyramid,
         "s3://my-bucket/era5/2t",
         s3_options=gd.get_s3_options("https://s3.example.org", "~/.s3-credentials.json"),
+        zarr_format=3,
+        encoding=encoding,
     )
     ```
 
@@ -77,6 +83,9 @@ Open the data, get the weights for its grid and build the pyramid with
 - `prefer_offline=True` computes large conservative weights with the
   parallel `ESMF_RegridWeightGen` (with `nproc` MPI processes) instead
   of in memory.
+- `chunk_pyramid` picks chunks of neighbouring cells and bundles them
+  into shards; see [Chunks and shards](chunking.md) to tune them for
+  maps or time series.
 
 ## Masked fields (ocean, sea ice)
 
@@ -115,11 +124,13 @@ gd_cli.setup_logging_from_args(args)
 
 ds = xr.open_mfdataset(args.files)
 weights_file = gd.cached_weights(ds, store=args.weights_store, nproc=4, prefer_offline=True)
-pyramid = ds.gd.create_healpix_pyramid(weights_path=weights_file)
+pyramid, encoding = gd.chunk_pyramid(ds.gd.create_healpix_pyramid(weights_path=weights_file))
 gd.save_pyramid(
     pyramid,
     f"s3://{args.s3_bucket}/era5",
     s3_options=gd.get_s3_options(args.s3_endpoint, args.s3_credentials_file),
+    zarr_format=3,
+    encoding=encoding,
 )
 ```
 

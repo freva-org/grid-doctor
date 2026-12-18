@@ -14,12 +14,14 @@ the one closest to your data; the examples show both the
 | [Point data](point-data.md) | Swaths, stations, trajectories | EarthCARE MSI, station networks |
 | [Large archives](large-archives.md) | Many variables, thousands of files each | An ERA5 or CMIP6 archive, with [reflow](https://reflow-hpc.org) |
 
-Two recipes go deeper into topics the others touch:
+Three recipes go deeper into topics the others touch:
 
 - [Coarsening and averaging masked fields](averaging.md): how coarser
   levels are built from fields with missing values (ocean-only data,
   observation gaps), and how to compute unbiased means and area integrals
   from any level.
+- [Chunks and shards](chunking.md): how the stores are chunked and
+  sharded for fast reads, and how to tune it for maps or time series.
 - [Parallel writes](parallel-writes.md): how a conversion too large for
   one job is split into independent array-job tasks, how the manifest
   makes that safe to resume and retry, and a complete

@@ -37,10 +37,13 @@ With the weights, the data files are converted like structured grids:
 
     pyramid = ds.gd.create_healpix_pyramid(max_level=level, weights_path=weights_file)
 
+    pyramid, encoding = gd.chunk_pyramid(pyramid)
     gd.save_pyramid(
         pyramid,
         "s3://my-bucket/icon/hourly",
         s3_options=gd.get_s3_options("https://s3.example.org", "~/.s3-credentials.json"),
+        zarr_format=3,
+        encoding=encoding,
     )
     ```
 
@@ -51,10 +54,13 @@ With the weights, the data files are converted like structured grids:
 
     pyramid = gd.create_healpix_pyramid(ds, max_level=level, weights_path=weights_file)
 
+    pyramid, encoding = gd.chunk_pyramid(pyramid)
     gd.save_pyramid(
         pyramid,
         "s3://my-bucket/icon/hourly",
         s3_options=gd.get_s3_options("https://s3.example.org", "~/.s3-credentials.json"),
+        zarr_format=3,
+        encoding=encoding,
     )
     ```
 

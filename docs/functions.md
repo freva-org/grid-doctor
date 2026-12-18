@@ -140,45 +140,19 @@ written. Chunks follow the dask chunks of each level; see
 
 ## Chunks and shards
 
-`chunk_pyramid` picks chunk and shard sizes for every level and returns
-the rechunked pyramid together with the encoding to save it with:
+`chunk_pyramid` picks chunks of about 16 MiB of neighbouring cells,
+bundled into shards of up to 256 MiB, for every level. It returns the
+rechunked pyramid and the encoding to save it with:
 
 ```python
 pyramid, encoding = gd.chunk_pyramid(pyramid)
 gd.save_pyramid(pyramid, "s3://bucket/t2m", s3, zarr_format=3, encoding=encoding)
+
+gd.healpix_chunks(10, ntime=16)     # sizes of one level: {'time': 16, 'cell': 262144}
 ```
 
-A chunk is a patch of neighbouring cells (4, 16, 64, ... cells of one
-coarser parent cell) times as many time steps as fit into about 16 MiB.
-A shard bundles whole chunks up to 256 MiB, or the whole level if it is
-smaller. With 16 time steps of `float32`:
-
-| Level | Chunk (cells × steps) | Shard |
-|---|---|---|
-| 10 | 4⁹ × 16, 16 MiB | 4¹¹ × 16, 256 MiB |
-| 9 | 4⁹ × 16, 16 MiB | whole level, 192 MiB |
-| 8 | 4⁹ × 16, 16 MiB | whole level, 48 MiB |
-| 7 and below | whole level | whole level |
-
-Sizes are uncompressed, so the stored objects are smaller. Shards need
-`zarr_format=3`; pass `shard_mib=None` for zarr v2. For a
-[parallel conversion](#convert-large-data-in-parallel), pass the time
-steps of one task as `ntime`, so no chunk spans two tasks:
-
-```python
-pyramid, encoding = gd.chunk_pyramid(pyramid, ntime=16)
-manifest = gd.init_pyramid_store(pyramid, path, zarr_format=3, encoding=encoding, split={"time": 16})
-```
-
-The sizes of one level come from `healpix_chunks` and `healpix_shards`.
-A long `ntime` gives long time series of small patches, down to
-`min_cell_block` cells (1024 by default):
-
-```python
-gd.healpix_chunks(10, ntime=16)                          # {'time': 16, 'cell': 262144}
-gd.healpix_chunks(10, ntime=8760)                        # {'time': 4096, 'cell': 1024}
-gd.healpix_shards(10, gd.healpix_chunks(10, ntime=16), ntime=16)  # {'time': 16, 'cell': 4194304}
-```
+[Chunks and shards](recipes/chunking.md) explains the sizes and how to
+tune them for maps, time series, zarr v2 and parallel writes.
 
 ## Convert large data in parallel
 

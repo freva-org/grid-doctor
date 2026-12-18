@@ -147,9 +147,8 @@ hpx.gd.save_store(
 ```
 
 `chunk_for_store` groups neighbouring cells into chunks of about 16 MiB
-and those into shards of up to 256 MiB (see
-[Chunks and shards](functions.md#chunks-and-shards)), and returns the
-encoding that goes with them:
+and those into shards of up to 256 MiB, and returns the encoding that
+goes with them (see [Chunks and shards](recipes/chunking.md)):
 
 ```python
 hpx, encoding = ds.gd.regrid_to_healpix(10).gd.chunk_for_store()

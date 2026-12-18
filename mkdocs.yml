@@ -20,6 +20,7 @@ nav:
       - Point data: recipes/point-data.md
       - Large archives: recipes/large-archives.md
       - Coarsening and averaging masked fields: recipes/averaging.md
+      - Chunks and shards: recipes/chunking.md
       - Parallel writes: recipes/parallel-writes.md
       - Working with the data: high-level-access.md
   - API reference:
