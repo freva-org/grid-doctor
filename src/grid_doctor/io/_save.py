@@ -213,8 +213,11 @@ def init_pyramid_store(
     zarr_format:
         Zarr format version.
     encoding:
-        Per-level encoding dictionaries.  Chunking always follows the
-        dask chunks of the pyramid (first chunk along each dimension).
+        Per-level encoding dictionaries.  Chunks follow the dask chunks
+        of the pyramid (first chunk along each dimension), unless a
+        variable sets both ``"shards"`` and ``"chunks"``: then the dask
+        chunks are the shards and ``"chunks"`` the inner chunks, as
+        [`chunk_pyramid`][grid_doctor.chunk_pyramid] returns them.
     write_coords:
         Whether to materialise the ``cell``/``latitude``/``longitude``
         coordinate arrays in the store.  HEALPix coordinates are a pure
@@ -477,7 +480,8 @@ def save_pyramid(
     zarr_format:
         Zarr format version.
     encoding:
-        Per-level encoding dictionaries.
+        Per-level encoding dictionaries, e.g. the ``"chunks"`` and
+        ``"shards"`` from [`chunk_pyramid`][grid_doctor.chunk_pyramid].
     write_coords:
         Whether to materialise the ``cell``/``latitude``/``longitude``
         coordinate arrays in the store.  HEALPix coordinates are a pure

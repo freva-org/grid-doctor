@@ -20,7 +20,8 @@ import grid_doctor as gd
 | [Build a pyramid](#build-a-pyramid) | `create_healpix_pyramid`, `coarsen_healpix` |
 | [Point data](#point-data) | `bin_to_healpix`, `sparse_to_dense` |
 | [Weights](#weights) | `compute_healpix_weights`, `cached_weights`, `apply_weight_file` |
-| [Save](#save) | `save_pyramid`, `chunk_for_target_store_size`, `get_s3_options` |
+| [Save](#save) | `save_pyramid`, `get_s3_options` |
+| [Chunks and shards](#chunks-and-shards) | `chunk_pyramid`, `healpix_chunks`, `healpix_shards` |
 | [Convert large data in parallel](#convert-large-data-in-parallel) | `init_pyramid_store`, `write_pyramid_task`, `load_manifest`, `is_task_done`, `is_current`, `check_pyramid_store` |
 | [Select a region](#select-a-region) | `select_bbox`, `select_cone`, `select_cells`, `attach_cell_coords` |
 | [Logging and bug reports](#logging-and-bug-reports) | `setup_logging`, `show_versions` |
@@ -134,15 +135,49 @@ gd.save_pyramid(pyramid, "s3://bucket/t2m", s3, zarr_format=3)
 
 `save_pyramid` only writes HEALPix data of the right level: lat/lon data,
 or a level stored under the wrong number, is an error before anything is
-written. Chunks follow the dask chunks of each level;
-`chunk_for_target_store_size` suggests chunks of about 16 MiB on disk,
-for the way the data will be read:
+written. Chunks follow the dask chunks of each level; see
+[Chunks and shards](#chunks-and-shards) to choose them.
+
+## Chunks and shards
+
+`chunk_pyramid` picks chunk and shard sizes for every level and returns
+the rechunked pyramid together with the encoding to save it with:
 
 ```python
-gd.chunk_for_target_store_size(level=10)                                  # maps: {'time': 1, 'cell': 12582912}
-gd.chunk_for_target_store_size(level=10, access="time_series", ntime=8760)  # {'time': 8760, 'cell': 957}
+pyramid, encoding = gd.chunk_pyramid(pyramid)
+gd.save_pyramid(pyramid, "s3://bucket/t2m", s3, zarr_format=3, encoding=encoding)
+```
 
-level10 = pyramid[10].chunk(gd.chunk_for_target_store_size(level=10))
+A chunk is a patch of neighbouring cells (4, 16, 64, ... cells of one
+coarser parent cell) times as many time steps as fit into about 16 MiB.
+A shard bundles whole chunks up to 256 MiB, or the whole level if it is
+smaller. With 16 time steps of `float32`:
+
+| Level | Chunk (cells × steps) | Shard |
+|---|---|---|
+| 10 | 4⁹ × 16, 16 MiB | 4¹¹ × 16, 256 MiB |
+| 9 | 4⁹ × 16, 16 MiB | whole level, 192 MiB |
+| 8 | 4⁹ × 16, 16 MiB | whole level, 48 MiB |
+| 7 and below | whole level | whole level |
+
+Sizes are uncompressed, so the stored objects are smaller. Shards need
+`zarr_format=3`; pass `shard_mib=None` for zarr v2. For a
+[parallel conversion](#convert-large-data-in-parallel), pass the time
+steps of one task as `ntime`, so no chunk spans two tasks:
+
+```python
+pyramid, encoding = gd.chunk_pyramid(pyramid, ntime=16)
+manifest = gd.init_pyramid_store(pyramid, path, zarr_format=3, encoding=encoding, split={"time": 16})
+```
+
+The sizes of one level come from `healpix_chunks` and `healpix_shards`.
+A long `ntime` gives long time series of small patches, down to
+`min_cell_block` cells (1024 by default):
+
+```python
+gd.healpix_chunks(10, ntime=16)                          # {'time': 16, 'cell': 262144}
+gd.healpix_chunks(10, ntime=8760)                        # {'time': 4096, 'cell': 1024}
+gd.healpix_shards(10, gd.healpix_chunks(10, ntime=16), ntime=16)  # {'time': 16, 'cell': 4194304}
 ```
 
 ## Convert large data in parallel

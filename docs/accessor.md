@@ -18,10 +18,10 @@ import grid_doctor as gd  # registers ds.gd and dt.gd
 | [Regrid](#regrid-to-healpix) | `regrid_to_healpix` |
 | [Build a pyramid](#build-a-pyramid) | `create_healpix_pyramid` |
 | [Precompute and reuse weights](#precompute-and-reuse-weights) | `compute_healpix_weights`, `apply_weight_file` |
-| [Save](#save) | `save_store` |
+| [Save](#save) | `chunk_for_store`, `save_store` |
 | [Convert large data in parallel](#convert-large-data-in-parallel) | `init_pyramid_store`, `write_pyramid_task` |
 | [Select a region](#select-a-region) | `select_bbox`, `select_cone`, `select_cells`, `attach_cell_coords` |
-| [Pyramids as DataTrees](#pyramids-as-datatrees) | `dt.gd.save_store`, `dt.gd.init_store`, `dt.gd.write_store_task` |
+| [Pyramids as DataTrees](#pyramids-as-datatrees) | `dt.gd.chunk_for_store`, `dt.gd.save_store`, `dt.gd.init_store`, `dt.gd.write_store_task` |
 
 ## Find the HEALPix level
 
@@ -146,7 +146,17 @@ hpx.gd.save_store(
 )
 ```
 
-It needs data with HEALPix metadata, as written by `regrid_to_healpix`;
+`chunk_for_store` groups neighbouring cells into chunks of about 16 MiB
+and those into shards of up to 256 MiB (see
+[Chunks and shards](functions.md#chunks-and-shards)), and returns the
+encoding that goes with them:
+
+```python
+hpx, encoding = ds.gd.regrid_to_healpix(10).gd.chunk_for_store()
+hpx.gd.save_store("/work/ab1234/t2m", zarr_format=3, encoding=encoding)
+```
+
+Both need data with HEALPix metadata, as written by `regrid_to_healpix`;
 regrid source data first. A whole pyramid is saved with
 [`gd.save_pyramid`](functions.md#save), or through a
 [DataTree](#pyramids-as-datatrees).
@@ -248,6 +258,13 @@ dt = dt.sel(time="2020")                                            # every leve
 
 dt.gd.save_store("s3://bucket/t2m.zarr", structure="multiscales")  # one store, a group per level
 dt.gd.save_store("/work/ab1234/t2m")                                # or one store per level
+```
+
+`dt.gd.chunk_for_store` chunks and shards every level at once:
+
+```python
+dt, encoding = dt.gd.chunk_for_store()
+dt.gd.save_store("/work/ab1234/t2m", zarr_format=3, encoding=encoding)
 ```
 
 A store written with `structure="multiscales"` opens as the same tree:

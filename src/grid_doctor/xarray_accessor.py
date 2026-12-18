@@ -39,19 +39,21 @@ if TYPE_CHECKING:
 
 from ._geometry.coords import get_latlon_resolution
 from ._geometry.healpix import resolution_to_healpix_level
-from .io import init_pyramid_store, save_pyramid, write_pyramid_task
+from .io import chunk_pyramid, init_pyramid_store, save_pyramid, write_pyramid_task
 from .metadata import LEVEL_PREFIX, HealpixMetadata, has_healpix_metadata
 from .pyramid import create_healpix_pyramid
 from .remap import apply_weight_file, compute_healpix_weights, regrid_to_healpix
 from .select import _DEFAULT_QUERY_DELTA, attach_cell_coords, select_bbox, select_cells, select_cone
 from .types import (
     ApplyBackend,
+    ChunkOptions,
     CoarsenMode,
     Ellipsoid,
     IndexingScheme,
     InitStoreOptions,
     Int64Array,
     MissingPolicy,
+    PyramidEncoding,
     PyramidInitOptions,
     PyramidOptions,
     PyramidTaskOptions,
@@ -840,6 +842,48 @@ class DatasetAccessor:
         """
         return get_latlon_resolution(self._ds)
 
+    def chunk_for_store(self, **kwargs: Unpack[ChunkOptions]) -> tuple[xr.Dataset, PyramidEncoding]:
+        """Rechunk HEALPix data for writing and return the store encoding.
+
+        Calls [`chunk_pyramid`][grid_doctor.chunk_pyramid] with this
+        dataset as its only level, the level recorded in its HEALPix
+        metadata: neighbouring cells are grouped into chunks of about
+        16 MiB and those into shards of up to 256 MiB.
+
+        Parameters
+        ----------
+        **kwargs:
+            Options of [`chunk_pyramid`][grid_doctor.chunk_pyramid], e.g.
+            ``chunk_mib``, ``shard_mib`` or ``ntime``.
+
+        Returns
+        -------
+        tuple[xr.Dataset, PyramidEncoding]
+            The rechunked dataset and the encoding ``{level: {...}}`` for
+            [`save_store`][grid_doctor.xarray_accessor.DatasetAccessor.save_store].
+
+        Raises
+        ------
+        ValueError
+            If the dataset has no HEALPix metadata.
+
+        Examples
+        --------
+        ```python
+        hpx, encoding = ds.gd.regrid_to_healpix(9).gd.chunk_for_store()
+        hpx.gd.save_store("s3://bucket/tas", zarr_format=3, encoding=encoding)
+        ```
+        """
+        if not has_healpix_metadata(self._ds):
+            raise ValueError(
+                "chunk_for_store needs HEALPix data with its metadata, as written by "
+                "regrid_to_healpix.  Regrid the dataset first, e.g. "
+                "ds.gd.regrid_to_healpix(level).gd.chunk_for_store()."
+            )
+        level = HealpixMetadata.from_dataset(self._ds).grid.level
+        chunked, encoding = chunk_pyramid({level: self._ds}, **kwargs)
+        return chunked[level], encoding
+
     def save_store(self, path: str, **kwargs: Unpack[SaveOptions]) -> None:
         """Save HEALPix data as the pyramid level it is.
 
@@ -908,6 +952,47 @@ class DataTreeAccessor:
         if not pyramid:
             raise ValueError(f"DataTree has no {LEVEL_PREFIX}n groups; not a valid grid-doctor structure.")
         return pyramid
+
+    def chunk_for_store(self, **kwargs: Unpack[ChunkOptions]) -> tuple[xr.DataTree, PyramidEncoding]:
+        """Rechunk the pyramid for writing and return the store encoding.
+
+        Calls [`chunk_pyramid`][grid_doctor.chunk_pyramid] with the tree's
+        ``level_<n>`` groups as the pyramid and puts the rechunked levels
+        back into a copy of the tree.
+
+        Parameters
+        ----------
+        **kwargs:
+            Options of [`chunk_pyramid`][grid_doctor.chunk_pyramid], e.g.
+            ``chunk_mib``, ``shard_mib`` or ``ntime``.
+
+        Returns
+        -------
+        tuple[xr.DataTree, PyramidEncoding]
+            The rechunked tree and the encoding for
+            [`save_store`][grid_doctor.xarray_accessor.DataTreeAccessor.save_store]
+            or [`init_store`][grid_doctor.xarray_accessor.DataTreeAccessor.init_store].
+
+        Examples
+        --------
+        ```python
+        dt, encoding = dt.gd.chunk_for_store()
+        dt.gd.save_store("s3://bucket/t2m.zarr", zarr_format=3, encoding=encoding)
+
+        dt, encoding = dt.gd.chunk_for_store(ntime=16)      # fan-out, 16 steps per task
+        manifest = dt.gd.init_store(path, zarr_format=3, encoding=encoding, split={"time": 16})
+        ```
+        """
+        chunked, encoding = chunk_pyramid(self._tree_to_pyramid(), **kwargs)
+        tree = self._dt.copy()
+        for node in tree.leaves:
+            suffix = (node.name or "").removeprefix(LEVEL_PREFIX)
+            if not (node.name or "").startswith(LEVEL_PREFIX) or not suffix.isdigit():
+                continue
+            level = int(suffix)
+            inherited = set(node.to_dataset(inherit=True).variables) - set(node.to_dataset(inherit=False).variables)
+            node.dataset = chunked[level].drop_vars(inherited)
+        return tree, encoding
 
     def save_store(self, path: str, **kwargs: Unpack[SaveOptions]) -> None:
         """Save the pyramid with [`save_pyramid`][grid_doctor.save_pyramid].

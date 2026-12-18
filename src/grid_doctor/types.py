@@ -201,6 +201,18 @@ class SaveOptions(TypedDict, total=False):
     structure: Literal["flat", "multiscales"]
 
 
+class ChunkOptions(TypedDict, total=False):
+    """Keyword options of [`chunk_pyramid`][grid_doctor.chunk_pyramid]."""
+
+    chunk_mib: float
+    shard_mib: float | None
+    ntime: int | None
+    compression_ratio: float
+    min_cell_block: int
+    time_dim: str
+    cell_dim: str
+
+
 class InitStoreOptions(TypedDict, total=False):
     """Keyword options of [`init_pyramid_store`][grid_doctor.init_pyramid_store]."""
 

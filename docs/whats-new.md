@@ -8,7 +8,29 @@ release.
 
 ## v2612.0.1 (unreleased)
 
+### Breaking changes
+
+- `chunk_for_target_store_size` is removed. Use
+  [`healpix_chunks`][grid_doctor.healpix_chunks] for the chunks of one
+  level, or [`chunk_pyramid`][grid_doctor.chunk_pyramid] for a whole
+  pyramid. Sizes are now uncompressed by default
+  (`compression_ratio=1.0`, was 2.0).
+
+### New features
+
+- [`chunk_pyramid`][grid_doctor.chunk_pyramid],
+  [`healpix_chunks`][grid_doctor.healpix_chunks] and
+  [`healpix_shards`][grid_doctor.healpix_shards] choose chunk and shard
+  sizes per level: chunks of neighbouring cells times time steps, about
+  16 MiB, bundled into shards of up to 256 MiB or the whole level.
+  `ds.gd.chunk_for_store` and `dt.gd.chunk_for_store` do the same from
+  the accessors.
+
 ### Fixes
+
+- [`init_pyramid_store`][grid_doctor.init_pyramid_store] keeps the
+  `"chunks"` of a sharded variable as the inner chunks. Before, they were
+  replaced by the shard shape, so each shard held a single chunk.
 
 - The cells inferred for a regular latitude/longitude grid without bounds
   end at the poles. When the outermost row was less than half a grid step

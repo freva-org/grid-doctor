@@ -66,8 +66,7 @@ def remap(
 ) -> None:
     """Remap the items."""
 
-    from icon_dream_reflow_helpers.common import (DEFAULT_GRID_URL,
-                                                  chunk_for_target_store_size)
+    from icon_dream_reflow_helpers.common import DEFAULT_GRID_URL
     from icon_dream_reflow_helpers.transform import \
         prepare_dataset_for_regridding
 
@@ -113,14 +112,14 @@ def remap(
         )
         logger.debug("Preprocessing files .... done")
     dset = xr.merge(dsets, join="outer").chunk({"cell": -1})
-    chunk = chunk_for_target_store_size(level=max_level)
     logger.debug("Creating healpix pyramid ... ")
     pyramid = gd.create_healpix_pyramid(
         dset, max_level=max_level, weights_path=weight_file, backend="cupy"
     )
     logger.debug("Rechunking ...")
-    for key in pyramid:
-        pyramid[key] = pyramid[key].chunk(chunk)
+    # Chunks per level (the coarse levels get longer time chunks); the
+    # upload writes zarr v2, so no shards.
+    pyramid, _ = gd.chunk_pyramid(pyramid, shard_mib=None)
     return pyramid
 
 

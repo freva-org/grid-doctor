@@ -284,6 +284,49 @@ def test_save_store_needs_metadata(tmp_path, ds: xr.Dataset) -> None:
     assert not any(tmp_path.iterdir())
 
 
+def _hpx(level: int, ntime: int = 16) -> xr.Dataset:
+    ncell = 12 * 4**level
+    return with_healpix_metadata(
+        xr.Dataset(
+            {"t": (("cell", "time"), np.random.rand(ncell, ntime).astype("float32"))},
+            coords={"cell": np.arange(ncell, dtype=np.int64), "time": np.arange(ntime, dtype=np.int64)},
+        ),
+        level,
+    )
+
+
+def test_chunk_for_store(tmp_path: Path) -> None:
+    ds = _hpx(4)
+    chunked, encoding = ds.gd.chunk_for_store(chunk_mib=0.02, shard_mib=0.1)
+    chunks = gd.healpix_chunks(4, ntime=16, target_mib=0.02)
+    shards = gd.healpix_shards(4, chunks, ntime=16, target_mib=0.1)
+    # the encoding follows the variable's dimension order: (cell, time)
+    assert encoding == {
+        4: {"t": {"chunks": (chunks["cell"], chunks["time"]), "shards": (shards["cell"], shards["time"])}}
+    }
+    assert chunked["t"].data.chunksize == (shards["cell"], shards["time"])
+
+    chunked.gd.save_store(str(tmp_path), mode="w", zarr_format=3, encoding=encoding)
+    stored = xr.open_zarr(tmp_path / "level_4.zarr")
+    assert stored["t"].encoding["chunks"] == encoding[4]["t"]["chunks"]
+    assert stored["t"].encoding["shards"] == encoding[4]["t"]["shards"]
+    xr.testing.assert_equal(stored.load(), ds)
+
+
+def test_chunk_for_store_passes_arguments(monkeypatch: pytest.MonkeyPatch) -> None:
+    ds = _hpx(2)
+    fake = mock.MagicMock(return_value=({2: ds}, {2: {}}))
+    monkeypatch.setattr(xarray_accessor, "chunk_pyramid", fake)
+    assert ds.gd.chunk_for_store(ntime=4, shard_mib=None) == (ds, {2: {}})
+    fake.assert_called_once_with({2: ds}, ntime=4, shard_mib=None)
+
+
+def test_chunk_for_store_needs_metadata() -> None:
+    ds = xr.Dataset({"t": ("cell", np.zeros(12 * 4**3))})
+    with pytest.raises(ValueError, match="chunk_for_store needs HEALPix data"):
+        ds.gd.chunk_for_store()
+
+
 class TestDataTreeAccessor:
     def _make_pyramid(self) -> dict[int, xr.Dataset]:
         def _create_dataset(level: int) -> xr.Dataset:
@@ -354,6 +397,27 @@ class TestDataTreeAccessor:
         xr.testing.assert_equal(ds0, pyramid[0])
         ds1 = xr.open_zarr(str(out_path1))
         xr.testing.assert_equal(ds1, pyramid[1])
+
+    def test_chunk_for_store(self, tmp_path: Path) -> None:
+        pyramid = {level: _hpx(level).drop_vars("time") for level in (2, 3)}
+        root = xr.Dataset(coords={"time": np.arange(16, dtype=np.int64)})
+        dt = xr.DataTree.from_dict({"/": root, **{f"level_{n}": ds for n, ds in pyramid.items()}, "extra": root})
+
+        tree, encoding = dt.gd.chunk_for_store(chunk_mib=0.01, shard_mib=0.05)
+
+        assert set(encoding) == {2, 3}
+        assert "time" in tree.coords  # still at the root, not repeated in the levels
+        for n in (2, 3):
+            node = tree[f"level_{n}"]
+            assert "time" not in node.to_dataset(inherit=False).variables
+            assert node["t"].data.chunksize == encoding[n]["t"]["shards"]
+        assert dt["level_2"]["t"].chunks is None  # the original tree is unchanged
+
+        tree.gd.save_store(str(tmp_path), mode="w", zarr_format=3, encoding=encoding)
+        for n in (2, 3):
+            stored = xr.open_zarr(tmp_path / f"level_{n}.zarr")
+            assert stored["t"].encoding["shards"] == encoding[n]["t"]["shards"]
+            np.testing.assert_array_equal(stored["t"].values, pyramid[n]["t"].values)
 
     def test_init_store_and_write_store_task(self, tmp_path):
         """The fan-out through dt.gd gives the same stores as save_pyramid."""

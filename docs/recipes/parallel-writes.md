@@ -321,6 +321,15 @@ units of all arrays along that dimension, on all levels:
 | `tas` by 2, `pr` by 3 | 4 | 6 | lcm(2, 3) = 6 |
 | sharded, shard 48, chunk 24 | 24 | 48 | shards are the write unit |
 
+[`chunk_pyramid`][grid_doctor.chunk_pyramid] with `ntime` set to the
+`split` length keeps chunks and shards inside one task along time, so
+the requested size is used as it is:
+
+```python
+pyramid, encoding = gd.chunk_pyramid(pyramid, ntime=72)
+gd.init_pyramid_store(pyramid, path, zarr_format=3, encoding=encoding, split={"time": 72})
+```
+
 Rounding is logged at `INFO` level, and the effective sizes end up in
 `manifest.split`.  The last region along a dimension may be shorter
 (744 = 10 × 72 + 24, so the eleventh time task covers 24 steps).
