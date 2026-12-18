@@ -1,0 +1,100 @@
+"""Level store names (``level_name``) and the multiscales group over a flat pyramid."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+import xarray as xr
+
+import grid_doctor as gd
+from grid_doctor.io import StoreExistsError
+from grid_doctor.io._save import level_store_names, save_pyramid
+from grid_doctor.metadata import PyramidMetadata
+
+from ..helpers import _weight_file
+from ..io.fanout_helpers import _WEIGHTS, MAX_LEVEL, _pyramid, _run_all
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _weights(tmp_path_factory: pytest.TempPathFactory) -> None:
+    """Synthetic weights, so the tests do not need ESMPy."""
+    _WEIGHTS[:] = [_weight_file(tmp_path_factory.mktemp("weights") / "w.nc")]
+
+
+class TestLevelName:
+    def test_default_names(self) -> None:
+        assert level_store_names([10, 9]) == {10: "level_10.zarr", 9: "level_9.zarr"}
+
+    def test_zero_padded(self) -> None:
+        assert level_store_names([10, 9], "level_{level:02d}") == {10: "level_10", 9: "level_09"}
+
+    @pytest.mark.parametrize("bad", ["level.zarr", "level_{lvl}", "level_{0}", "../level_{level}", "a/{level}"])
+    def test_invalid(self, bad: str) -> None:
+        with pytest.raises(ValueError, match="level_name"):
+            level_store_names([1, 0], bad)
+
+    def test_init_and_tasks_use_the_names(self, tmp_path: Path) -> None:
+        pyramid = _pyramid()
+        manifest = gd.init_pyramid_store(
+            pyramid, str(tmp_path), split={"time": 2}, zarr_format=3, level_name="level_{level:02d}"
+        )
+        assert [spec.store for spec in manifest.levels] == [f"level_{n:02d}" for n in range(MAX_LEVEL, -1, -1)]
+        _run_all(pyramid, manifest.tasks)
+        assert gd.check_pyramid_store(manifest).complete
+        for level in pyramid:
+            assert (tmp_path / f"level_{level:02d}" / "zarr.json").is_file()
+            assert not (tmp_path / f"level_{level}.zarr").exists()
+
+    def test_resume_with_another_name_is_refused(self, tmp_path: Path) -> None:
+        pyramid = _pyramid()
+        gd.init_pyramid_store(pyramid, str(tmp_path), split={"time": 2}, level_name="level_{level}")
+        with pytest.raises(StoreExistsError, match="level_name"):
+            gd.init_pyramid_store(pyramid, str(tmp_path), split={"time": 2}, if_exists="resume")
+        resumed = gd.init_pyramid_store(
+            pyramid, str(tmp_path), split={"time": 2}, if_exists="resume", level_name="level_{level}"
+        )
+        assert resumed.levels[0].store == f"level_{MAX_LEVEL}"
+
+    def test_multiscales_rejects_level_name(self, tmp_path: Path) -> None:
+        with pytest.raises(NotImplementedError, match="level_name"):
+            gd.init_pyramid_store(_pyramid(), str(tmp_path), structure="multiscales", level_name="l{level}")
+
+    def test_save_pyramid_flat(self, tmp_path: Path) -> None:
+        save_pyramid(_pyramid(), str(tmp_path), mode="w", level_name="level_{level}")
+        assert sorted(p.name for p in tmp_path.iterdir()) == sorted(f"level_{n}" for n in range(MAX_LEVEL + 1))
+
+
+class TestWritePyramidGroup:
+    @pytest.mark.parametrize("zarr_format", [2, 3])
+    def test_fanout_store_opens_as_datatree(self, tmp_path: Path, zarr_format: int) -> None:
+        pyramid = _pyramid()
+        path = str(tmp_path / "out.zarr")
+        manifest = gd.init_pyramid_store(
+            pyramid,
+            path,
+            split={"time": 2},
+            zarr_format=zarr_format,  # type: ignore[arg-type]
+            level_name="level_{level}",
+        )
+        _run_all(pyramid, manifest.tasks)
+        metadata = gd.write_pyramid_group(path, attributes={"title": "test"})
+
+        assert [level.asset for level in metadata.levels] == [f"level_{n}" for n in range(MAX_LEVEL, -1, -1)]
+        tree = xr.open_datatree(path, engine="zarr", zarr_format=zarr_format)
+        assert tree.attrs["title"] == "test"
+        assert PyramidMetadata.from_attrs(tree.attrs) == metadata
+        for level, ds in pyramid.items():
+            stored = tree[f"level_{level}"].to_dataset()
+            flat = xr.open_zarr(f"{path}/level_{level}", zarr_format=zarr_format)
+            xr.testing.assert_identical(stored.compute(), flat.compute())
+            assert set(ds.data_vars) <= set(stored.data_vars)
+
+    def test_derived_from_uses_store_names(self, tmp_path: Path) -> None:
+        pyramid = _pyramid()
+        manifest = gd.init_pyramid_store(pyramid, str(tmp_path), split={"time": 2}, zarr_format=3)
+        _run_all(pyramid, manifest.tasks)
+        metadata = gd.write_pyramid_group(str(tmp_path), consolidate=False)
+        assets = {level.asset for level in metadata.levels}
+        assert assets == {f"level_{n}.zarr" for n in range(MAX_LEVEL + 1)}
+        assert all(level.derived_from in assets for level in metadata.levels if level.derived_from)

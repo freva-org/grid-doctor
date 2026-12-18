@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from typing import Literal, overload
 
@@ -22,7 +22,7 @@ from ._fanout import (
     inspect_target,
     resume_init,
 )
-from ._manifest import LevelSpec, PyramidManifest
+from ._manifest import SAFE_NAME, LevelSpec, PyramidManifest
 from ._xarray import (
     get_common_coordinates,
     maybe_drop_coordinates,
@@ -110,6 +110,43 @@ def check_pyramid_levels(pyramid: Mapping[int, xr.Dataset], *, partial: bool = F
             )
 
 
+DEFAULT_LEVEL_NAME = "level_{level}.zarr"
+"""Default name of a level store of a flat pyramid (``level_name``)."""
+
+
+def level_store_names(levels: Iterable[int], level_name: str = DEFAULT_LEVEL_NAME) -> dict[int, str]:
+    """Return the store name of every level, from the format string *level_name*.
+
+    >>> level_store_names([10, 9], "level_{level:02d}")
+    {10: 'level_10', 9: 'level_09'}
+
+    Raises
+    ------
+    ValueError
+        If *level_name* is not a format string with the field ``{level}``,
+        gives a name that is not a single safe path component, or gives
+        two levels the same name.
+    """
+    names: dict[int, str] = {}
+    for level in levels:
+        try:
+            name = level_name.format(level=int(level))
+        except (KeyError, IndexError, ValueError) as error:
+            raise ValueError(
+                f"level_name {level_name!r} must be a format string with the field {{level}}, "
+                "e.g. 'level_{level}.zarr' or 'level_{level:02d}'"
+            ) from error
+        if not SAFE_NAME.fullmatch(name):
+            raise ValueError(
+                f"level_name {level_name!r} gives {name!r} for level {level}: a store name may only "
+                "contain letters, digits, '.', '_' and '-', and must not start with '.' or '-'"
+            )
+        names[int(level)] = name
+    if len(set(names.values())) != len(names):
+        raise ValueError(f"level_name {level_name!r} gives several levels the same name: use the field {{level}}")
+    return names
+
+
 @overload
 def init_pyramid_store(
     pyramid: dict[int, xr.Dataset],
@@ -124,6 +161,7 @@ def init_pyramid_store(
     split: Mapping[str, int] | None = None,
     variables_per_task: int | None = None,
     if_exists: IfExists = "error",
+    level_name: str = DEFAULT_LEVEL_NAME,
 ) -> PyramidManifest: ...
 
 
@@ -141,6 +179,7 @@ def init_pyramid_store(
     split: Mapping[str, int] | None = None,
     variables_per_task: int | None = None,
     if_exists: IfExists = "error",
+    level_name: str = DEFAULT_LEVEL_NAME,
 ) -> None: ...
 
 
@@ -158,6 +197,7 @@ def init_pyramid_store(
     split: Mapping[str, int] | None = None,
     variables_per_task: int | None = None,
     if_exists: IfExists = "error",
+    level_name: str = DEFAULT_LEVEL_NAME,
 ) -> PyramidManifest | None: ...
 
 
@@ -174,6 +214,7 @@ def init_pyramid_store(
     split: Mapping[str, int] | None = None,
     variables_per_task: int | None = None,
     if_exists: IfExists = "error",
+    level_name: str = DEFAULT_LEVEL_NAME,
 ) -> PyramidManifest | None:
     """Create empty pyramid stores and plan the work to fill them.
 
@@ -280,6 +321,14 @@ def init_pyramid_store(
           worker of a previous run may still be writing: grid-doctor
           does not lock the store, and a worker that is already writing
           can put its data into the new stores before it notices.
+    level_name:
+        Name of each level store below *path*, a format string with the
+        field ``{level}``: ``"level_{level}.zarr"`` (default),
+        ``"level_{level}"`` for the group names of a multiscales datatree
+        (see [`write_pyramid_group`][grid_doctor.write_pyramid_group]),
+        or ``"level_{level:02d}.zarr"`` for names that sort by level.
+        Only for ``structure="flat"``.  Resuming needs the name of the
+        first init.
 
     Returns
     -------
@@ -311,6 +360,7 @@ def init_pyramid_store(
                 ("split", split is not None),
                 ("variables_per_task", variables_per_task is not None),
                 ("if_exists='resume'", if_exists == "resume"),
+                ("level_name", level_name != DEFAULT_LEVEL_NAME),
             )
             if given
         ]
@@ -333,7 +383,8 @@ def init_pyramid_store(
 
     # Workers rebuild store paths from the manifest; keep them identical.
     path = path.rstrip("/")
-    existing = inspect_target(path, s3_options, [f"level_{level}.zarr" for level in pyramid])
+    store_names = level_store_names(pyramid, level_name)
+    existing = inspect_target(path, s3_options, store_names.values())
     if existing.exists and if_exists == "error":
         raise StoreExistsError(
             f"{path} already holds a pyramid ({existing.describe()}).  Pass "
@@ -360,6 +411,7 @@ def init_pyramid_store(
             split=split,
             variables_per_task=variables_per_task,
             materialised=[m for m in materialise if m in {str(v) for ds in pyramid.values() for v in ds}],
+            store_names=store_names,
         )
     fs = get_filesystem(path, s3_options)
     begin_init(path, s3_options)
@@ -374,7 +426,7 @@ def init_pyramid_store(
             materialise=materialise,
         )
         task_vars = [str(k) for k in template.data_vars if str(k) not in materialise]
-        store_name = f"level_{level}.zarr"
+        store_name = store_names[level]
         root_path = f"{path}/{store_name}"
         store = get_store(root_path, fs)
         logger.info("Writing HEALPix to %s", root_path)
@@ -455,6 +507,7 @@ def save_pyramid(
     encoding: PyramidEncoding | None = None,
     write_coords: bool | Literal["auto"] = "auto",
     structure: Literal["flat", "multiscales"] = "flat",
+    level_name: str = DEFAULT_LEVEL_NAME,
 ) -> None:
     """Write a HEALPix pyramid to Zarr stores on S3 or local disk.
 
@@ -497,6 +550,10 @@ def save_pyramid(
     structure: Specify whether to write the datasets in the pyramid to
         separate stores ('flat'), or combine them into a datatree
         ('multiscales').
+    level_name:
+        Name of each level store below *path* (``structure="flat"``
+        only), a format string with the field ``{level}``; see
+        [`init_pyramid_store`][grid_doctor.init_pyramid_store].
 
     Raises
     ------
@@ -522,8 +579,11 @@ def save_pyramid(
     # mode "r+" and explicit regions update existing stores, see check_pyramid_levels.
     check_pyramid_levels(pyramid, partial=mode == "r+" or region != "auto")
     fs = get_filesystem(path, s3_options)
+    store_names = level_store_names(pyramid, level_name)
 
     if structure == "multiscales":
+        if level_name != DEFAULT_LEVEL_NAME:
+            raise NotImplementedError("level_name is not supported for structure='multiscales' yet")
         _save_multiscale(
             pyramid,
             path,
@@ -541,8 +601,7 @@ def save_pyramid(
     encoding = encoding or {}
     for level, dataset in pyramid.items():
         dataset = maybe_drop_coordinates(dataset, level, write_coords, WRITE_COORDS_MAX_LEVEL)
-        store_name = f"level_{level}"
-        root_path = f"{path}/{store_name}.zarr"
+        root_path = f"{path}/{store_names[level]}"
         store = get_store(root_path, fs)
         logger.info("Writing HEALPix to %s", store)
         zarr_options = get_zarr_options(mode, zarr_format, encoding.get(level, None))

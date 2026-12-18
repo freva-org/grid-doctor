@@ -159,17 +159,26 @@ class PyramidMetadata:
     # -----------------------------------------------------------------
 
     @classmethod
-    def from_pyramid(cls, pyramid: Mapping[int, xr.Dataset]) -> PyramidMetadata:
+    def from_pyramid(
+        cls, pyramid: Mapping[int, xr.Dataset], assets: Mapping[int, str] | None = None
+    ) -> PyramidMetadata:
         """Describe *pyramid* (``{level: dataset}``) from its levels' metadata.
 
         A level is derived from the level its provenance names in
         ``coarsened_from_level``, when that level is part of the
         pyramid.  Levels without HEALPix metadata are listed by path.
+        *assets* gives the path of each level relative to the root
+        (default: ``level_<n>``), e.g. the store names of a flat pyramid.
         """
+        assets = dict(assets or {})
+
+        def asset_of(level: int) -> str:
+            return assets.get(level, level_group(level))
+
         levels: list[PyramidLevel] = []
         for level in sorted(pyramid, reverse=True):
             ds = pyramid[level]
-            asset = level_group(level)
+            asset = asset_of(level)
             if not has_healpix_metadata(ds):
                 levels.append(PyramidLevel(asset=asset, grid=None, coordinate=None))
                 continue
@@ -182,7 +191,7 @@ class PyramidMetadata:
                     asset=asset,
                     grid=metadata.grid,
                     coordinate=CELL_DIM if CELL_DIM in ds.variables else None,
-                    derived_from=(level_group(source) if derived and source is not None else None),
+                    derived_from=(asset_of(source) if derived and source is not None else None),
                     resampling_method=(RESAMPLING_METHODS.get(mode, mode) if derived and mode else None),
                 )
             )

@@ -54,6 +54,7 @@ _ATTRS: dict[str, str] = {
     "setup_logging": "._log",
     "show_versions": "._versions",
     "sparse_to_dense": ".swath",
+    "write_pyramid_group": ".io",
     "write_pyramid_task": ".io",
     "PyramidManifest": ".io",
     "StoreReport": ".io",
@@ -98,6 +99,7 @@ if TYPE_CHECKING:
         is_task_done,
         load_manifest,
         save_pyramid,
+        write_pyramid_group,
         write_pyramid_task,
     )
     from .pyramid import (
@@ -185,6 +187,7 @@ __all__ = [
     "setup_logging",
     "show_versions",
     "sparse_to_dense",
+    "write_pyramid_group",
     "write_pyramid_task",
     "PyramidManifest",
     "StoreReport",
