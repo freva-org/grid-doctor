@@ -10,13 +10,12 @@ release.
 
 ### Pyramids and stores
 
-- [`init_pyramid_store`][grid_doctor.init_pyramid_store] and
-  [`save_pyramid`][grid_doctor.save_pyramid] take `level_name`, the name
+- `init_pyramid_store` and `save_pyramid` take `level_name`, the name
   of each level store as a format string: `"level_{level}.zarr"`
   (default, as before), `"level_{level}"` or `"level_{level:02d}"`.
-- [`write_pyramid_group`][grid_doctor.write_pyramid_group] writes the
-  group with the `multiscales` layout above the level stores of a
-  parallel write, so the pyramid opens with `xr.open_datatree`.
+- `write_pyramid_group` writes the group with the `multiscales` layout above
+- the level stores of a parallel write, so the pyramid opens
+  with `xr.open_datatree`.
 
 
 ### Fixes
