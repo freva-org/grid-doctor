@@ -19,8 +19,10 @@ from .io import PyramidManifest as PyramidManifest
 from .io import StoreReport as StoreReport
 from .io import WriteTask as WriteTask
 from .io import check_pyramid_store as check_pyramid_store
-from .io import chunk_for_target_store_size as chunk_for_target_store_size
+from .io import chunk_pyramid as chunk_pyramid
 from .io import get_s3_options as get_s3_options
+from .io import healpix_chunks as healpix_chunks
+from .io import healpix_shards as healpix_shards
 from .io import init_pyramid_store as init_pyramid_store
 from .io import is_current as is_current
 from .io import is_task_done as is_task_done
@@ -58,12 +60,14 @@ __all__ = [
     "bin_to_healpix",
     "cached_weights",
     "check_pyramid_store",
-    "chunk_for_target_store_size",
+    "chunk_pyramid",
     "coarsen_healpix",
     "compute_healpix_weights",
     "create_healpix_pyramid",
     "get_latlon_resolution",
     "get_s3_options",
+    "healpix_chunks",
+    "healpix_shards",
     "init_pyramid_store",
     "is_current",
     "is_task_done",

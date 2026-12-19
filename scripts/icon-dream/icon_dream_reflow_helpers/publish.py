@@ -9,8 +9,8 @@ import numpy as np
 
 import grid_doctor as gd
 
-from .common import (chunk_for_target_store_size, drop_surface_coords,
-                     load_plan, open_existing_target, s3_map)
+from .common import (drop_surface_coords, load_plan, open_existing_target,
+                     s3_map)
 
 if TYPE_CHECKING:
     import xarray as xr
@@ -262,14 +262,13 @@ def finalize_outputs(
     s3_options = gd.get_s3_options(s3_endpoint, s3_credentials_file)
 
     level = worker_results["level"]
-    chunks = chunk_for_target_store_size(level=level)
     print(f"Working on {worker_results['level_paths']}")
     candidate = xr.open_mfdataset(
         sorted(worker_results["level_paths"]),
         preprocess=drop_surface_coords,
         combine="nested",
         concat_dim="time",
-        chunks=chunks,
+        chunks={},
         parallel=False,
         data_vars="minimal",
         coords="minimal",
@@ -279,6 +278,10 @@ def finalize_outputs(
         engine="h5netcdf",
     ).sortby("time")
     candidate = candidate.drop_duplicates(dim="time", keep="first")
+    # Maps: patches of 16 MiB per time step; time series: as many steps
+    # per chunk as the batch has, with smaller patches.
+    ntime = 1 if access_pattern == "map" else candidate.sizes["time"]
+    chunks = gd.healpix_chunks(level, ntime=ntime)
     return merge_level_dataset(
         candidate.chunk(chunks),
         f"{plan['target_root']}/level_{level}.zarr",

@@ -20,7 +20,8 @@ import grid_doctor as gd
 | [Build a pyramid](#build-a-pyramid) | `create_healpix_pyramid`, `coarsen_healpix` |
 | [Point data](#point-data) | `bin_to_healpix`, `sparse_to_dense` |
 | [Weights](#weights) | `compute_healpix_weights`, `cached_weights`, `apply_weight_file` |
-| [Save](#save) | `save_pyramid`, `chunk_for_target_store_size`, `get_s3_options` |
+| [Save](#save) | `save_pyramid`, `get_s3_options` |
+| [Chunks and shards](#chunks-and-shards) | `chunk_pyramid`, `healpix_chunks`, `healpix_shards` |
 | [Convert large data in parallel](#convert-large-data-in-parallel) | `init_pyramid_store`, `write_pyramid_task`, `load_manifest`, `is_task_done`, `is_current`, `check_pyramid_store` |
 | [Select a region](#select-a-region) | `select_bbox`, `select_cone`, `select_cells`, `attach_cell_coords` |
 | [Logging and bug reports](#logging-and-bug-reports) | `setup_logging`, `show_versions` |
@@ -134,16 +135,24 @@ gd.save_pyramid(pyramid, "s3://bucket/t2m", s3, zarr_format=3)
 
 `save_pyramid` only writes HEALPix data of the right level: lat/lon data,
 or a level stored under the wrong number, is an error before anything is
-written. Chunks follow the dask chunks of each level;
-`chunk_for_target_store_size` suggests chunks of about 16 MiB on disk,
-for the way the data will be read:
+written. Chunks follow the dask chunks of each level; see
+[Chunks and shards](#chunks-and-shards) to choose them.
+
+## Chunks and shards
+
+`chunk_pyramid` picks chunks of about 16 MiB of neighbouring cells,
+bundled into shards of up to 256 MiB, for every level. It returns the
+rechunked pyramid and the encoding to save it with:
 
 ```python
-gd.chunk_for_target_store_size(level=10)                                  # maps: {'time': 1, 'cell': 12582912}
-gd.chunk_for_target_store_size(level=10, access="time_series", ntime=8760)  # {'time': 8760, 'cell': 957}
+pyramid, encoding = gd.chunk_pyramid(pyramid)
+gd.save_pyramid(pyramid, "s3://bucket/t2m", s3, zarr_format=3, encoding=encoding)
 
-level10 = pyramid[10].chunk(gd.chunk_for_target_store_size(level=10))
+gd.healpix_chunks(10, ntime=16)     # sizes of one level: {'time': 16, 'cell': 262144}
 ```
+
+[Chunks and shards](recipes/chunking.md) explains the sizes and how to
+tune them for maps, time series, zarr v2 and parallel writes.
 
 ## Convert large data in parallel
 

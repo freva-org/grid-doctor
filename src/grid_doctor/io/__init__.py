@@ -2,7 +2,8 @@
 
 - ``_save``: [`save_pyramid`][grid_doctor.save_pyramid] and
   [`init_pyramid_store`][grid_doctor.init_pyramid_store].
-- ``_options``: S3 options and chunk sizes for HEALPix stores.
+- ``_chunking``: chunk and shard sizes for HEALPix stores.
+- ``_options``: S3 options.
 - ``_zarr``: single-pass Zarr writes for whole pyramids.
 - ``_xarray``: preparing templates, regions and multiscales datatrees
   for writing.
@@ -14,6 +15,7 @@
 The public names are re-exported from ``grid_doctor``.
 """
 
+from ._chunking import chunk_pyramid, healpix_chunks, healpix_shards
 from ._fanout import (
     IncompleteStoreError,
     StaleTaskError,
@@ -38,7 +40,7 @@ from ._manifest import (
     WriteTask,
     WriteTaskDict,
 )
-from ._options import chunk_for_target_store_size, get_s3_options
+from ._options import get_s3_options
 from ._save import init_pyramid_store, save_pyramid
 
 __all__ = [
@@ -58,8 +60,10 @@ __all__ = [
     "WriteTask",
     "WriteTaskDict",
     "check_pyramid_store",
-    "chunk_for_target_store_size",
+    "chunk_pyramid",
     "get_s3_options",
+    "healpix_chunks",
+    "healpix_shards",
     "init_pyramid_store",
     "is_current",
     "is_task_done",

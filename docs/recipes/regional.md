@@ -116,14 +116,16 @@ bounds = {
     "geospatial_lon_min": float(ds["lon"].min()),
     "geospatial_lon_max": float(ds["lon"].max()),
 }
-encoding = {}
-for lvl, data in pyramid.items():
+for data in pyramid.values():
     data.attrs.update(bounds)
-    pyramid[lvl] = data.chunk({"time": 1, "cell": 4**6})
-    encoding[lvl] = {
-        name: {"_FillValue": 0.0 if name in ("coverage_fraction", "tas_valid_fraction") else np.nan}
-        for name in data.data_vars
-    }
+
+# Small map chunks (16 KiB, 4**6 cells) so chunks outside the domain are
+# never written; zarr v2 has no shards.
+pyramid, encoding = gd.chunk_pyramid(pyramid, ntime=1, chunk_mib=1 / 64, shard_mib=None)
+for lvl, data in pyramid.items():
+    for name in data.data_vars:
+        fill = 0.0 if name in ("coverage_fraction", "tas_valid_fraction") else np.nan
+        encoding[lvl].setdefault(name, {})["_FillValue"] = fill
 
 gd.save_pyramid(
     pyramid,
@@ -135,10 +137,13 @@ gd.save_pyramid(
 
 Two encoding choices make the mostly-NaN globe cheap:
 
-- **Power-of-four chunks.** A chunk of length `4**k` is exactly one
-  level-`(L-k)` parent cell and therefore spatially compact. Chunking
-  by dimension gives `tas(time, cell)` a time chunk as well, while
-  `coverage_fraction(cell)` has only a spatial chunk.
+- **Small, compact chunks.** `chunk_pyramid` makes every chunk a
+  `4**k`-cell patch, one level-`(L-k)` parent cell, so it is spatially
+  compact. With `ntime=1` and a small `chunk_mib` (4096 cells per time
+  step) most chunks lie fully inside or outside the domain.
+  `tas(time, cell)` gets a time chunk as well, while
+  `coverage_fraction(cell)` has only a spatial chunk. See
+  [Chunks and shards](chunking.md).
 - **Matching fill values.** NaN for temperature and zero for fractions
   let Zarr omit chunks outside the domain. By default xarray decodes
   stored fill values as missing, so read the fractions with `.fillna(0)`.

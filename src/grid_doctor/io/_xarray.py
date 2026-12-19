@@ -171,12 +171,14 @@ def prepare_template(
         chunksizes = variable.chunksizes
         zarr_chunks[str(var_name)] = tuple(c[0] for c in chunksizes.values())
 
+    # With shards, the dask chunks are the shards (the write unit) and
+    # the given "chunks" are the inner chunks: keep both as given.
     level_encoding = (encoding or {}).get(level, {})
     combined_encoding: EncodingDict = {}
     for k in template.variables:
         name = str(k)
         var_encoding = dict(level_encoding.get(name, {}))
-        if name in zarr_chunks:
+        if name in zarr_chunks and not ("shards" in var_encoding and "chunks" in var_encoding):
             var_encoding["chunks"] = zarr_chunks[name]
         combined_encoding[name] = var_encoding
     return template, combined_encoding

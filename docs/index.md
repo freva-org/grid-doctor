@@ -52,6 +52,18 @@ way:
 hpx.gd.save_store("/work/ab1234/era5-t2m")  # writes level_8.zarr
 ```
 
+Chunks follow the dask chunks of the data. To get chunks that suit the
+store, about 16 MiB of neighbouring cells bundled into shards of up to
+256 MiB, let grid-doctor choose them:
+
+```python
+pyramid, encoding = gd.chunk_pyramid(pyramid)
+gd.save_pyramid(pyramid, "s3://bucket/era5-t2m", mode="w", zarr_format=3, encoding=encoding)
+```
+
+[Chunks and shards](recipes/chunking.md) explains the choice and how to
+tune it for maps or time series.
+
 The pyramid can also go into a single store, with a group per level, that
 opens as an `xarray.DataTree`:
 

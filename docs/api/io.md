@@ -1,7 +1,7 @@
 # Writing stores
 
 Write HEALPix pyramids to Zarr stores on local disk or S3, and choose
-storage options and chunk sizes for them (`grid_doctor.io`).
+storage options, chunk and shard sizes for them (`grid_doctor.io`).
 
 ## Writing a pyramid
 
@@ -14,9 +14,14 @@ range, say), see [Parallel writes](parallel.md).
 
 ::: grid_doctor.get_s3_options
 
-## Chunking
+## Chunks and shards
 
-Chunk sizes balance the number of objects in a store against the amount
-of data read for a small selection.
+Chunk sizes balance the amount of data read for a small selection
+against the number of objects in a store; shards bundle chunks into
+fewer, larger objects.
 
-::: grid_doctor.chunk_for_target_store_size
+::: grid_doctor.chunk_pyramid
+
+::: grid_doctor.healpix_chunks
+
+::: grid_doctor.healpix_shards
