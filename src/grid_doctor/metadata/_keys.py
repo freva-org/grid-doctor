@@ -107,6 +107,12 @@ CURVILINEAR_LAYOUT_ATTR: Final = f"{ATTR_PREFIX}curvilinear_layout"
 SOURCE_SIZE_ATTR: Final = f"{ATTR_PREFIX}source_size"
 SOURCE_UNITS_ATTR: Final = f"{ATTR_PREFIX}source_units"
 SOURCE_LOOKS_GLOBAL_ATTR: Final = f"{ATTR_PREFIX}source_looks_global"
+MESH_BUILDER_ATTR: Final = f"{ATTR_PREFIX}mesh_builder"
+"""Builder of the source mesh the weights were computed on (``regular``, ``curvilinear``, ``unstructured``)."""
+MESH_POLICY_VERSION_ATTR: Final = f"{ATTR_PREFIX}mesh_policy_version"
+"""``MESH_POLICY`` version of that builder when the weights were computed."""
+SOURCE_GEOMETRY_HASH_ATTR: Final = f"{ATTR_PREFIX}source_geometry_hash"
+"""Digest of the source geometry alone, before the mesh policy salts it into ``source_hash``."""
 
 OWNED_GLOBAL_ATTRS: Final = frozenset(
     {

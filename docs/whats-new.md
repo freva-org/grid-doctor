@@ -24,9 +24,20 @@ release.
   change in how grid-doctor builds the cells of a grid type makes weights
   cached from the old cells stop matching, and they are recomputed. Regular
   latitude/longitude grids are at version 2 (the clip above), so their
-  digest, and the name of their weight files, changes once. Curvilinear and
-  unstructured grids keep their digest, and old curvilinear weight files
-  are still found. (#150)
+  digest, and the name of their weight files, changes once. grid-doctor
+  always builds the cells of a regular grid itself, even when it has
+  `lat_bnds`, so this recomputes the weights of every regular grid once,
+  including grids whose cells did not change; regular weights are cheap to
+  compute. Curvilinear and unstructured grids keep their digest, and old
+  curvilinear weight files are still found. (#150)
+- The mesh builder, and so the digest, follow the source kind: an explicit
+  `source_kind` is used to build the mesh, and `"auto"` classifies a grid by
+  its latitude and longitude coordinates. One-dimensional coordinates on two
+  dimensions are a regular grid, and on one shared dimension an unstructured
+  grid, so an unrelated variable or a missing `CDI_grid_type` attribute no
+  longer changes the kind. Weight files record the builder, its policy
+  version and the unsalted geometry digest (`grid_doctor_mesh_builder`,
+  `grid_doctor_mesh_policy_version`, `grid_doctor_source_geometry_hash`). (#150)
 
 ## v2612.0.0 (2026-12-07)
 

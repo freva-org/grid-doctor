@@ -50,7 +50,6 @@ from ._geometry.mesh import (
     PolygonMesh,
     _classify_source_kind,
     _looks_global,
-    _mesh_builder,
     _source_mesh,
 )
 from ._geometry.normalise import _MICRO_SCALE, normalise_dataset
@@ -119,11 +118,17 @@ class SourceDescription:
 
     dataset: xr.Dataset
     geometry: xr.Dataset
-    kind: SourceKind
+    kind: MeshBuilder
+
+    def __getstate__(self) -> dict[str, Any]:  # noqa: D105
+        # Only the fields: the mesh, the digest and the other cached values are
+        # rebuilt after unpickling, so a description pickled by one release does
+        # not carry its mesh into a release whose mesh policy differs.
+        return {"dataset": self.dataset, "geometry": self.geometry, "kind": self.kind}
 
     @cached_property
     def _mesh_and_dims(self) -> tuple[PolygonMesh, tuple[str, ...]]:
-        return _source_mesh(self.geometry, source_units="deg")
+        return _source_mesh(self.geometry, source_units="deg", kind=self.kind)
 
     @property
     def source_mesh(self) -> PolygonMesh:
@@ -165,6 +170,10 @@ class SourceDescription:
         }
         if self.kind == "curvilinear":
             attrs[keys.CURVILINEAR_LAYOUT_ATTR] = "yx"
+        builder, version = self.mesh_policy
+        attrs[keys.MESH_BUILDER_ATTR] = builder
+        attrs[keys.MESH_POLICY_VERSION_ATTR] = version
+        attrs[keys.SOURCE_GEOMETRY_HASH_ATTR] = self.geometry_digest
         return attrs
 
     @cached_property
@@ -175,8 +184,7 @@ class SourceDescription:
     @cached_property
     def mesh_policy(self) -> tuple[MeshBuilder, int]:
         """The mesh builder of this grid and its [`MESH_POLICY`][grid_doctor.weights.MESH_POLICY] version."""
-        builder = _mesh_builder(self.geometry)
-        return builder, MESH_POLICY[builder]
+        return self.kind, MESH_POLICY[self.kind]
 
     @cached_property
     def digest(self) -> str:

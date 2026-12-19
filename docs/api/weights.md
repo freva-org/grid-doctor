@@ -173,7 +173,8 @@ cells and need no shared node numbering between tools.
 
 ### Mesh policy
 
-The cells of a grid that has no bounds are built by grid-doctor, so their
+The cells of a regular grid, and of a curvilinear grid without bounds, are
+built by grid-doctor (a regular grid's even when it has `lat_bnds`), so their
 shape can change between releases even when the coordinates do not, as when
 the inferred latitude bounds of regular grids were clipped to the poles
 (#149). Weights computed from the old cells must then not be reused. Each
@@ -186,7 +187,10 @@ sha256(f"{geometry_digest};mesh={builder}:{version}")
 ```
 
 as a hex string, so bumping a builder renames, and so recomputes, the weight
-files of every grid of that type. Regular grids are at version 2;
+files of every grid of that type. The builder is the source kind (see
+[`describe_source`][grid_doctor.weights.describe_source]); a weight file
+records it, its version and the unsalted digest in its `grid_doctor_mesh_builder`,
+`grid_doctor_mesh_policy_version` and `grid_doctor_source_geometry_hash` attributes. Regular grids are at version 2;
 curvilinear and unstructured grids at 1. A test records the mesh each
 builder makes for a fixed grid and fails when it changes without a bump.
 

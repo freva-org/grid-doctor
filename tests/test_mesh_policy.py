@@ -1,12 +1,13 @@
 """Mesh policy: a change in how a grid type's mesh is built changes its digest (#150)."""
 
 import hashlib
+import pickle
 
 import numpy as np
 import pytest
 import xarray as xr
 
-from grid_doctor._geometry.mesh import _mesh_builder
+from grid_doctor.metadata import _keys as keys
 from grid_doctor.weights import MESH_POLICY, describe_source
 
 
@@ -24,7 +25,8 @@ def _regular() -> xr.Dataset:
 
 
 def _curvilinear() -> xr.Dataset:
-    y, x = np.meshgrid(np.linspace(-30.0, 30.0, 4), np.linspace(10.0, 50.0, 5), indexing="ij")
+    # Crosses the dateline: x runs from 160 to 200 degrees east
+    y, x = np.meshgrid(np.linspace(-30.0, 30.0, 4), np.linspace(160.0, 200.0, 5), indexing="ij")
     return xr.Dataset(
         {"t": (("y", "x"), np.zeros(y.shape))},
         coords={
@@ -35,12 +37,15 @@ def _curvilinear() -> xr.Dataset:
 
 
 def _unstructured() -> xr.Dataset:
-    clon = np.array([0.0, 10.0, 20.0])
-    clat = np.array([0.0, 5.0, 0.0])
-    clon_v = np.array([[-5.0, 5.0, 0.0], [5.0, 15.0, 10.0], [15.0, 25.0, 20.0]])
-    clat_v = np.array([[-5.0, -5.0, 5.0], [0.0, 0.0, 10.0], [-5.0, -5.0, 5.0]])
+    # The last two cells have a vertex on the north pole and cross the dateline
+    clon = np.array([0.0, 10.0, 20.0, 0.0, 180.0])
+    clat = np.array([0.0, 5.0, 0.0, 85.0, 0.0])
+    clon_v = np.array(
+        [[-5.0, 5.0, 0.0], [5.0, 15.0, 10.0], [15.0, 25.0, 20.0], [-10.0, 10.0, 0.0], [175.0, -175.0, 180.0]]
+    )
+    clat_v = np.array([[-5.0, -5.0, 5.0], [0.0, 0.0, 10.0], [-5.0, -5.0, 5.0], [80.0, 80.0, 90.0], [-5.0, -5.0, 5.0]])
     return xr.Dataset(
-        {"t": (("ncells",), np.zeros(3))},
+        {"t": (("ncells",), np.zeros(clon.size))},
         coords={
             "clon": ("ncells", clon, {"units": "degrees_east", "bounds": "clon_vertices"}),
             "clat": ("ncells", clat, {"units": "degrees_north", "bounds": "clat_vertices"}),
@@ -48,6 +53,11 @@ def _unstructured() -> xr.Dataset:
             "clat_vertices": (("ncells", "vertices"), clat_v),
         },
     )
+
+
+def _unstructured_without_markers() -> xr.Dataset:
+    # 1-D centres on a dimension grid-doctor doesn't know, and no CDI_grid_type attribute
+    return _unstructured().rename({"ncells": "face"})
 
 
 GRIDS = {"regular": _regular, "curvilinear": _curvilinear, "unstructured": _unstructured}
@@ -58,8 +68,8 @@ GRIDS = {"regular": _regular, "curvilinear": _curvilinear, "unstructured": _unst
 # under the new version.
 MESH_HASHES = {
     ("regular", 2): "78ace99f158d1f1d59c5d683ab9e2f0b3472b0041c24952f738e01f7f97195e1",
-    ("curvilinear", 1): "0913ee607a2293558cf41e7052dd0536cd513a5375f005826351cf8bbb5df016",
-    ("unstructured", 1): "6be248aa6685b26d904055178b1a014a87dde7f353865de10a6f90a12a7aaa36",
+    ("curvilinear", 1): "9bd02509f106f4b50b481f5fb7138ebe1ca113eda536add0c8fd6950d90e03cc",
+    ("unstructured", 1): "94be6af182077c6962cfeec6dc72136995eaa3232ce6b1ffc527eb1337854137",
 }
 
 
@@ -78,7 +88,7 @@ def _mesh_hash(ds: xr.Dataset) -> str:
 @pytest.mark.parametrize("builder", sorted(GRIDS))
 def test_a_changed_mesh_needs_a_policy_bump(builder: str) -> None:
     ds = GRIDS[builder]()
-    assert _mesh_builder(describe_source(ds).geometry) == builder
+    assert describe_source(ds).kind == builder
     version = MESH_POLICY[builder]
     assert MESH_HASHES.get((builder, version)) == _mesh_hash(ds), (
         f"The {builder} mesh changed: bump MESH_POLICY[{builder!r}] so cached weights are "
@@ -105,3 +115,48 @@ def test_baseline_policies_keep_the_geometry_digest(builder: str) -> None:
 def test_mesh_policy_is_read_only() -> None:
     with pytest.raises(TypeError):
         MESH_POLICY["regular"] = 3  # type: ignore[index]
+
+
+def test_an_unrelated_variable_does_not_change_the_builder() -> None:
+    ds = _regular().assign(aux=("ncells", np.zeros(4)))
+    for source_kind in ("auto", "regular"):
+        source = describe_source(ds, source_kind=source_kind)
+        assert source.mesh_policy == ("regular", MESH_POLICY["regular"])
+        assert source.digest == describe_source(_regular()).digest
+
+
+def test_unstructured_centres_on_an_unknown_dimension_are_unstructured() -> None:
+    ds = _unstructured_without_markers()
+    marked = ds.assign(t=ds.t.assign_attrs(CDI_grid_type="unstructured"))
+    for source_kind in ("auto", "unstructured"):
+        assert describe_source(ds, source_kind=source_kind).mesh_policy == ("unstructured", 1)
+        assert describe_source(marked, source_kind=source_kind).mesh_policy == ("unstructured", 1)
+
+
+def test_the_mesh_is_built_by_the_classified_kind(monkeypatch: pytest.MonkeyPatch) -> None:
+    source = describe_source(_unstructured())
+
+    def classify_again(*args: object, **kwargs: object) -> bool:
+        raise AssertionError("the source grid was classified again")
+
+    monkeypatch.setattr("grid_doctor._geometry.mesh._is_unstructured", classify_again)
+    assert source.source_mesh.face_count == 5
+    assert source.digest == source.geometry_digest
+
+
+def test_a_pickled_description_rebuilds_its_mesh() -> None:
+    source = describe_source(_regular())
+    assert source.source_mesh.face_count == 42
+    restored = pickle.loads(pickle.dumps(source))
+    assert "_mesh_and_dims" not in restored.__dict__
+    assert "digest" not in restored.__dict__
+    assert restored.kind == "regular"
+    assert restored.digest == source.digest
+
+
+def test_the_weight_metadata_records_the_mesh_policy() -> None:
+    source = describe_source(_regular(), source_kind="curvilinear")
+    assert source.metadata[keys.SOURCE_KIND_ATTR] == "curvilinear"
+    assert source.metadata[keys.MESH_BUILDER_ATTR] == "curvilinear"
+    assert source.metadata[keys.MESH_POLICY_VERSION_ATTR] == MESH_POLICY["curvilinear"]
+    assert source.metadata[keys.SOURCE_GEOMETRY_HASH_ATTR] == source.geometry_digest

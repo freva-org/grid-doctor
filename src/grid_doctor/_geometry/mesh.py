@@ -18,6 +18,7 @@ from ..metadata import HealpixGrid
 from ..types import FloatArray, Int64Array, IntArray, MeshBuilder, SourceKind, SourceUnits
 from .coords import (
     _get_latlon_arrays,
+    _get_latlon_names,
     _get_spatial_dims,
     _get_unstructured_dim,
     _get_unstructured_vertices,
@@ -277,15 +278,19 @@ def _looks_global(
 def _classify_source_kind(
     ds: xr.Dataset,
     *,
-    explicit_kind: SourceKind,
-) -> SourceKind:
-    """Classify the source grid representation.
+    explicit_kind: SourceKind = "auto",
+) -> MeshBuilder:
+    """Classify the source grid representation, which names its mesh builder.
+
+    This is the one classification of a source grid: the source mesh is
+    built, and the source digest salted, by the kind it returns.
 
     Parameters
     -------
         ds: Source geometry dataset.
         explicit_kind: Caller-specified kind; returned as-is unless
-            ``"auto"``.
+            ``"auto"``. ``"spectral"`` is resolved to a gridpoint kind
+            before this point.
 
     Returns
     -------
@@ -294,18 +299,29 @@ def _classify_source_kind(
 
     Raises
     -------
-        ValueError: When automatic classification fails.
+        ValueError: When automatic classification fails, or for an explicit
+            ``"spectral"``.
     """
+    if explicit_kind == "spectral":
+        raise ValueError("A spectral source must be transformed to a gridpoint grid before it is classified.")
     if explicit_kind != "auto":
         return explicit_kind
-    if _is_unstructured(ds):
-        return "unstructured"
-    lat, _ = _get_latlon_arrays(ds)
-    if lat.ndim == 1:
-        return "regular"
+    try:
+        lat_name, lon_name = _get_latlon_names(ds)
+    except ValueError:
+        if _is_unstructured(ds):
+            return "unstructured"
+        raise
+    lat, lon = ds[lat_name], ds[lon_name]
+    if lat.ndim == 1 and lon.ndim == 1:
+        # A regular grid has one latitude per row and one longitude per column, on two
+        # dimensions; one value of each per cell, on a shared dimension, is an unstructured
+        # grid. This reads the coordinates, so an unrelated variable or attribute does not
+        # change the kind.
+        return "unstructured" if lat.dims == lon.dims else "regular"
     if lat.ndim == 2:
-        return "curvilinear"
-    raise ValueError("Could not classify the source representation.")
+        return "unstructured" if _is_unstructured(ds) else "curvilinear"
+    raise ValueError("Could not classify the source representation: latitude/longitude coordinates must be 1-D or 2-D.")
 
 
 # ===================================================================
@@ -634,36 +650,11 @@ def _polygons_to_corner_arrays(
 # ===================================================================
 
 
-def _mesh_builder(ds: xr.Dataset) -> MeshBuilder:
-    """Name the builder that [`_source_mesh`][grid_doctor._geometry.mesh._source_mesh] uses.
-
-    Parameters
-    -------
-        ds: Source geometry dataset.
-
-    Returns
-    -------
-        ``"unstructured"`` for per-cell vertex grids, else ``"regular"``
-        for 1-D and ``"curvilinear"`` for 2-D latitude/longitude.
-
-    Raises
-    -------
-        ValueError: When the latitude/longitude are neither 1-D nor 2-D.
-    """
-    if _is_unstructured(ds):
-        return "unstructured"
-    lat, _ = _get_latlon_arrays(ds)
-    if lat.ndim == 1:
-        return "regular"
-    if lat.ndim == 2:
-        return "curvilinear"
-    raise ValueError("Latitude/longitude coordinates must be 1-D or 2-D.")
-
-
 def _source_mesh(
     ds: xr.Dataset,
     *,
     source_units: SourceUnits,
+    kind: SourceKind = "auto",
 ) -> tuple[PolygonMesh, tuple[str, ...]]:
     """Construct the compact source mesh from the dataset geometry.
 
@@ -672,12 +663,16 @@ def _source_mesh(
     [`_curvilinear_grid_mesh`][grid_doctor._geometry.mesh._curvilinear_grid_mesh],
     or
     [`_corner_mesh_from_arrays`][grid_doctor._geometry.mesh._corner_mesh_from_arrays]
-    depending on the coordinate layout.
+    by the kind of the source grid.
 
     Parameters
     -------
         ds: Source geometry dataset.
         source_units: Angular unit convention.
+        kind: The kind of the source grid, as
+            [`_classify_source_kind`][grid_doctor._geometry.mesh._classify_source_kind]
+            returns it; classified from *ds* when ``"auto"``. A kind that was
+            already classified is passed, so the grid is not classified again.
 
     Returns
     -------
@@ -689,7 +684,7 @@ def _source_mesh(
         ValueError: When the grid type cannot be handled or required
             vertex coordinates are missing.
     """
-    builder = _mesh_builder(ds)
+    builder = _classify_source_kind(ds, explicit_kind=kind)
     if builder == "unstructured":
         lon_name, lat_name = _get_unstructured_vertices(ds)
         if lon_name is None or lat_name is None:
@@ -711,7 +706,12 @@ def _source_mesh(
     y_dim, x_dim = _get_spatial_dims(ds)
 
     if builder == "regular":
+        if lat.ndim != 1 or lon.ndim != 1:
+            raise ValueError("A regular source grid needs 1-D latitude and longitude coordinates.")
         return _regular_grid_mesh(lat, lon), (y_dim, x_dim)
+    if lat.ndim == 1 and lon.ndim == 1:
+        # A regular grid described as curvilinear: its 2-D centres
+        lat, lon = np.meshgrid(lat, lon, indexing="ij")
     return _curvilinear_grid_mesh(lat, _canonical_lon(lon)), (y_dim, x_dim)
 
 
