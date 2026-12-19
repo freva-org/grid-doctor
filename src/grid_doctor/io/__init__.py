@@ -8,6 +8,8 @@
   for writing.
 - ``_manifest``: serialisable description of an initialised pyramid
   store and its chunk-aligned work units (pure data, no I/O).
+- ``_group``: [`write_pyramid_group`][grid_doctor.write_pyramid_group],
+  the multiscales group over the level stores of a flat pyramid.
 - ``_fanout``: init-time manifest persistence, per-task worker writes
   and the completeness check.
 
@@ -25,6 +27,7 @@ from ._fanout import (
     load_manifest,
     write_pyramid_task,
 )
+from ._group import write_pyramid_group
 from ._manifest import (
     MANIFEST_SCHEMA_VERSION,
     ArraySpec,
@@ -65,5 +68,6 @@ __all__ = [
     "is_task_done",
     "load_manifest",
     "save_pyramid",
+    "write_pyramid_group",
     "write_pyramid_task",
 ]

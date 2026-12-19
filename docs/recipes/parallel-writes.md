@@ -196,6 +196,14 @@ finished task leaves a small marker there:
         └── ...
 ```
 
+The level stores are called `level_<n>.zarr` unless the init gets
+another `level_name`, a format string with the field `{level}`:
+`"level_{level:02d}.zarr"` gives names that sort by level,
+`"level_{level}"` the group names of a datatree (see
+[Opening the pyramid as one datatree](#opening-the-pyramid-as-one-datatree)).
+The manifest records the names, so workers and the check need nothing
+else; resuming needs the `level_name` of the first init.
+
 A marker records the task id, the manifest id, the host, the finish
 time and the elapsed seconds, which is handy when you want to know where
 and how long a task ran.
@@ -614,6 +622,34 @@ for task in manifest.select_tasks(report.missing_tasks):
 `select_tasks` returns the tasks in manifest order and raises `KeyError`
 for unknown ids.
 
+## Opening the pyramid as one datatree
+
+Workers write independent level stores, so `<path>` itself is no zarr
+store.  To open the pyramid as one datatree, name the level stores like
+the groups of a multiscales store and add the group above them once all
+tasks are done:
+
+```python
+manifest = gd.init_pyramid_store(
+    pyramid, "/work/ab1234/icon.zarr", split={"time": 240},
+    zarr_format=3, level_name="level_{level}",
+)
+# ... every task: gd.write_pyramid_task(...)
+gd.check_pyramid_store(manifest).raise_if_incomplete()
+gd.write_pyramid_group("/work/ab1234/icon.zarr", attributes={"title": "ICON on HEALPix"})
+
+tree = xr.open_datatree("/work/ab1234/icon.zarr", engine="zarr")
+tree["level_9"]
+```
+
+[`write_pyramid_group`][grid_doctor.write_pyramid_group] reads the
+manifest, writes `<path>/zarr.json` with the `multiscales` layout of the
+levels and consolidates the metadata of the tree.  Consolidated metadata
+is a snapshot: call it again after a re-init.  Groups above `<path>`,
+e.g. one root for several pyramids, are up to you
+(`zarr.open_group(..., mode="a")`, then `zarr.consolidate_metadata` at
+the root).
+
 ## Running it with reflow
 
 The three steps map onto three reflow jobs.  The init returns
@@ -810,7 +846,9 @@ apply there.
 - Fan-out writes need one store per level (`structure="flat"`, the
   default).  `init_pyramid_store(..., structure="multiscales")` writes
   the template of a single datatree store and returns `None`; tasks,
-  `split` and `if_exists="resume"` are not supported for it yet.
+  `split`, `if_exists="resume"` and `level_name` are not supported for
+  it yet.  To get a datatree from a fan-out write, see
+  [Opening the pyramid as one datatree](#opening-the-pyramid-as-one-datatree).
 - Splitting is supported along non-spatial dimensions only.
 - All levels of the pyramid must share the length of every split
   dimension.

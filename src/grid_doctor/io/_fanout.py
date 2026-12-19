@@ -445,6 +445,7 @@ def resume_init(
     split: Mapping[str, int] | None,
     variables_per_task: int | None,
     materialised: Sequence[str],
+    store_names: Mapping[int, str] | None = None,
 ) -> PyramidManifest:
     """Return *existing* if the requested init would produce the same plan.
 
@@ -474,6 +475,12 @@ def resume_init(
     stored_levels = {spec.level for spec in existing.levels}
     if stored_levels != set(templates):
         differences.append(f"levels {sorted(stored_levels)} != {sorted(templates)}")
+    elif store_names is not None:
+        differences.extend(
+            f"level {level}: store {existing.level(level).store!r} != {store_names[level]!r} (level_name)"
+            for level in sorted(templates, reverse=True)
+            if existing.level(level).store != store_names[level]
+        )
 
     levels: list[LevelSpec] = []
     if not differences:

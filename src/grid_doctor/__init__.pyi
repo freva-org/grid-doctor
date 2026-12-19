@@ -26,6 +26,7 @@ from .io import is_current as is_current
 from .io import is_task_done as is_task_done
 from .io import load_manifest as load_manifest
 from .io import save_pyramid as save_pyramid
+from .io import write_pyramid_group as write_pyramid_group
 from .io import write_pyramid_task as write_pyramid_task
 from .pyramid import coarsen_healpix as coarsen_healpix
 from .pyramid import create_healpix_pyramid as create_healpix_pyramid
@@ -77,6 +78,7 @@ __all__ = [
     "setup_logging",
     "show_versions",
     "sparse_to_dense",
+    "write_pyramid_group",
     "write_pyramid_task",
     "PyramidManifest",
     "StoreReport",

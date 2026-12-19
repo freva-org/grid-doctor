@@ -745,6 +745,7 @@ def plan_tasks(
 #: Identifiers that end up in file names (task ids, manifest ids, store
 #: names) must be plain names: no separators, no leading dot.
 _SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+SAFE_NAME = _SAFE_NAME  # also checks level store names at init (io._save)
 
 
 def _fail(where: str, message: str) -> NoReturn:
