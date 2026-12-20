@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
+import dask.array as da
 import numpy as np
 import pytest
 import xarray as xr
@@ -12,7 +13,7 @@ import xarray as xr
 import grid_doctor as gd
 from grid_doctor.io import StoreExistsError
 from grid_doctor.io._save import level_store_names, save_pyramid
-from grid_doctor.metadata import HealpixGrid, HealpixMetadata, PyramidMetadata
+from grid_doctor.metadata import CELL_DIM, HealpixGrid, HealpixMetadata, PyramidMetadata
 from grid_doctor.types import ZarrStore
 
 from ..helpers import _weight_file
@@ -36,6 +37,24 @@ class TestLevelName:
     def test_invalid(self, bad: str) -> None:
         with pytest.raises(ValueError, match="level_name"):
             level_store_names([1, 0], bad)
+
+    @pytest.mark.parametrize(
+        ("level_name", "level"),
+        [
+            ("level.zarr", 0),
+            ("level_{level.real}", 0),
+            ("level_{level[0]}", 0),
+            ("level_{level:0{level.real}d}", 0),
+            ("z{level:x}rr.json", 10),
+        ],
+    )
+    def test_invalid_level_store_names(self, tmp_path: Path, level_name: str, level: int) -> None:
+        """Reject invalid fields and names reserved for the parent group."""
+        dataset = xr.Dataset({"value": (CELL_DIM, da.zeros(12 * 4**level, chunks=192))})
+        with pytest.raises(ValueError):
+            gd.init_pyramid_store(
+                {level: dataset}, str(tmp_path / "pyramid"), zarr_format=3, level_name=level_name, write_coords=False
+            )
 
     def test_init_and_tasks_use_the_names(self, tmp_path: Path) -> None:
         pyramid = _pyramid()
