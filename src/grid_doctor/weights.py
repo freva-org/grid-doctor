@@ -118,13 +118,29 @@ class SourceDescription:
 
     dataset: xr.Dataset
     geometry: xr.Dataset
-    kind: MeshBuilder
+    kind: SourceKind
+
+    def __post_init__(self) -> None:  # noqa: D105
+        # A description built directly with kind="auto" (or "spectral", already
+        # transformed) gets the kind its geometry describes, as describe_source
+        # gives it; an explicit kind is checked against the coordinates.
+        object.__setattr__(self, "kind", _classify_source_kind(self.geometry, explicit_kind=self._requested_kind))
+
+    @property
+    def _requested_kind(self) -> SourceKind:
+        return "auto" if self.kind == "spectral" else self.kind
 
     def __getstate__(self) -> dict[str, Any]:  # noqa: D105
         # Only the fields: the mesh, the digest and the other cached values are
         # rebuilt after unpickling, so a description pickled by one release does
         # not carry its mesh into a release whose mesh policy differs.
         return {"dataset": self.dataset, "geometry": self.geometry, "kind": self.kind}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:  # noqa: D105
+        # A description pickled by an earlier release also carries its cached
+        # mesh and digest; keep only the fields, so those are rebuilt.
+        for name in ("dataset", "geometry", "kind"):
+            object.__setattr__(self, name, state[name])
 
     @cached_property
     def _mesh_and_dims(self) -> tuple[PolygonMesh, tuple[str, ...]]:
@@ -182,9 +198,15 @@ class SourceDescription:
         return _source_hash(self.geometry)
 
     @cached_property
+    def _classified_kind(self) -> MeshBuilder:
+        """The kind the coordinates describe, as ``source_kind="auto"`` gives it."""
+        return _classify_source_kind(self.geometry, explicit_kind="auto")
+
+    @cached_property
     def mesh_policy(self) -> tuple[MeshBuilder, int]:
         """The mesh builder of this grid and its [`MESH_POLICY`][grid_doctor.weights.MESH_POLICY] version."""
-        return self.kind, MESH_POLICY[self.kind]
+        kind = cast("MeshBuilder", self.kind)
+        return kind, MESH_POLICY[kind]
 
     @cached_property
     def digest(self) -> str:
@@ -197,7 +219,10 @@ class SourceDescription:
         digest at every level, indexing scheme and method.
         """
         builder, version = self.mesh_policy
-        if version == 1:  # baseline: identical to the pre-policy digest
+        if version == 1 and builder == self._classified_kind:
+            # baseline: identical to the pre-policy digest. An explicit kind
+            # that builds another mesh than the coordinates describe is salted,
+            # so the two meshes never share weight files.
             return self.geometry_digest
         salt = f"{self.geometry_digest};mesh={builder}:{version}"
         return hashlib.sha256(salt.encode()).hexdigest()

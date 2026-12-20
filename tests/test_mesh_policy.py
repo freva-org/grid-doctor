@@ -8,7 +8,7 @@ import pytest
 import xarray as xr
 
 from grid_doctor.metadata import _keys as keys
-from grid_doctor.weights import MESH_POLICY, describe_source
+from grid_doctor.weights import MESH_POLICY, SourceDescription, describe_source
 
 
 def _regular() -> xr.Dataset:
@@ -155,8 +155,71 @@ def test_a_pickled_description_rebuilds_its_mesh() -> None:
 
 
 def test_the_weight_metadata_records_the_mesh_policy() -> None:
-    source = describe_source(_regular(), source_kind="curvilinear")
+    source = describe_source(_curvilinear(), source_kind="curvilinear")
     assert source.metadata[keys.SOURCE_KIND_ATTR] == "curvilinear"
     assert source.metadata[keys.MESH_BUILDER_ATTR] == "curvilinear"
     assert source.metadata[keys.MESH_POLICY_VERSION_ATTR] == MESH_POLICY["curvilinear"]
     assert source.metadata[keys.SOURCE_GEOMETRY_HASH_ATTR] == source.geometry_digest
+
+
+@pytest.mark.parametrize(
+    ("grid", "kind"),
+    [
+        # 1-D centres on two dimensions are a regular grid: as curvilinear its
+        # longitude seam would be lost, and the cache key would be the regular one.
+        (_regular, "curvilinear"),
+        # Centres on one shared dimension are cells: as regular they would become
+        # an N x N product of unrelated x and y dimensions.
+        (lambda: _unstructured_without_markers().assign_coords(x=[0, 1], y=[0, 1]), "regular"),
+        (lambda: _unstructured_without_markers().assign_coords(x=[0, 1], y=[0, 1]), "curvilinear"),
+        (_curvilinear, "regular"),
+    ],
+)
+def test_an_explicit_kind_the_coordinates_do_not_describe_is_refused(grid, kind) -> None:
+    with pytest.raises(ValueError, match=f"source_kind='{kind}' does not fit"):
+        describe_source(grid(), source_kind=kind, source_units="deg")
+
+
+def test_an_explicit_kind_that_builds_another_mesh_gets_its_own_digest() -> None:
+    as_cells = _curvilinear().assign_coords(
+        lat_vertices=(("y", "x", "nv"), np.zeros((4, 5, 3))),
+        lon_vertices=(("y", "x", "nv"), np.zeros((4, 5, 3))),
+    )
+    unstructured = describe_source(as_cells, source_kind="unstructured", source_units="deg")
+    curvilinear = describe_source(as_cells, source_kind="curvilinear", source_units="deg")
+    auto = describe_source(as_cells, source_units="deg")
+    # The coordinates describe a curvilinear grid: that kind keeps the
+    # pre-policy digest, and building the same coordinates as cells does not.
+    assert curvilinear.digest == auto.digest == curvilinear.geometry_digest
+    assert unstructured.digest != curvilinear.digest
+
+
+def test_an_unrelated_cell_dimension_does_not_make_a_curvilinear_grid_unstructured() -> None:
+    plain = describe_source(_curvilinear(), source_units="deg")
+    mixed = describe_source(_curvilinear().assign(aux=("ncells", [1, 2])), source_units="deg")
+    assert mixed.mesh_policy == plain.mesh_policy == ("curvilinear", MESH_POLICY["curvilinear"])
+    assert mixed.source_dims == plain.source_dims
+
+
+def test_the_cell_dimension_is_the_one_the_centres_share() -> None:
+    plain = describe_source(_unstructured_without_markers(), source_units="deg")
+    mixed = describe_source(_unstructured_without_markers().assign(aux=("ncells", [7.0])), source_units="deg")
+    assert plain.source_dims == mixed.source_dims == ("face",)
+
+
+def test_a_description_built_directly_with_kind_auto_is_classified() -> None:
+    described = describe_source(_regular(), source_units="deg")
+    direct = SourceDescription(dataset=described.dataset, geometry=described.geometry, kind="auto")
+    assert direct.kind == "regular"
+    assert direct.digest == described.digest
+
+
+def test_a_description_pickled_with_its_cached_mesh_rebuilds_it() -> None:
+    source = describe_source(_regular(), source_units="deg")
+    fresh_top = source.source_mesh.node_lat.max()
+    # An earlier release pickled the whole instance dict, cached values included
+    stale = dict(source.__dict__, digest="stale", _mesh_and_dims=("stale mesh", ("y", "x")))
+    restored = SourceDescription.__new__(SourceDescription)
+    restored.__setstate__(stale)
+    assert restored.digest == source.digest
+    assert restored.source_mesh.node_lat.max() == fresh_top

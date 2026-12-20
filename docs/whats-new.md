@@ -34,8 +34,14 @@ release.
   `source_kind` is used to build the mesh, and `"auto"` classifies a grid by
   its latitude and longitude coordinates. One-dimensional coordinates on two
   dimensions are a regular grid, and on one shared dimension an unstructured
-  grid, so an unrelated variable or a missing `CDI_grid_type` attribute no
-  longer changes the kind. Weight files record the builder, its policy
+  grid, whose cell dimension is the one they share. Two-dimensional
+  coordinates are curvilinear unless an unstructured marker is on their own
+  dimensions. So an unrelated variable or a missing `CDI_grid_type`
+  attribute no longer changes the kind. An explicit `source_kind` the
+  coordinates do not describe raises a `ValueError` (`"regular"` needs 1-D
+  coordinates on two dimensions, `"curvilinear"` 2-D coordinates), and an
+  explicit kind that builds another mesh than `"auto"` would gets its own
+  digest. A `SourceDescription` built with `kind="auto"` is classified. Weight files record the builder, its policy
   version and the unsalted geometry digest (`grid_doctor_mesh_builder`,
   `grid_doctor_mesh_policy_version`, `grid_doctor_source_geometry_hash`). (#150)
 
