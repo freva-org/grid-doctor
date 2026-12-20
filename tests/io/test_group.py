@@ -159,3 +159,31 @@ class TestWritePyramidGroup:
         for level, dataset in pyramid.items():
             with xr.open_zarr(f"{target}/level_{level}.zarr") as saved:
                 xr.testing.assert_equal(saved, dataset)
+
+    @pytest.mark.parametrize(("previous_format", "zarr_format"), [(2, 2), (3, 2), (3, 3)])
+    def test_published_pyramid_overwrite(
+        self, tmp_path: Path, previous_format: Literal[2, 3], zarr_format: Literal[2, 3]
+    ) -> None:
+        """Publish only replacement levels after changing the name or Zarr format."""
+        path = str(tmp_path)
+        initial = {0: xr.Dataset({"value": ("cell", [1] * 12)})}
+        gd.init_pyramid_store(initial, path, zarr_format=previous_format, materialise=["value"], level_name="level_{level}")
+        gd.write_pyramid_group(path, attributes={"title": "initial"})
+
+        unrelated = tmp_path / "notes.txt"
+        unrelated.write_text("keep this", encoding="utf-8")
+        replacement = xr.Dataset({"value": ("cell", [2] * 12)})
+        gd.init_pyramid_store(
+            {0: replacement},
+            path,
+            zarr_format=zarr_format,
+            materialise=["value"],
+            level_name="level_{level:02d}",
+            if_exists="overwrite",
+        )
+        gd.write_pyramid_group(path, attributes={"title": "replacement"})
+        with xr.open_datatree(path, engine="zarr") as tree:
+            assert tree.attrs["title"] == "replacement"
+            assert list(tree.children) == ["level_00"]
+            xr.testing.assert_identical(tree["level_00"].to_dataset().load(), replacement)
+        assert unrelated.read_text(encoding="utf-8") == "keep this"
