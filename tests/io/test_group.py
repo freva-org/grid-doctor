@@ -141,3 +141,21 @@ class TestWritePyramidGroup:
         assert level.asset == "level_0"
         assert level.grid == grid
         assert level.coordinate == "cell"
+
+    @pytest.mark.parametrize("level_name", ["level_{level}.zarr", "scale-{level:02d}"])
+    def test_published_pyramid_can_be_saved_from_datatree(self, tmp_path: Path, level_name: str) -> None:
+        """Use published level IDs when the filenames differ from DataTree defaults."""
+        source = str(tmp_path / "source")
+        target = str(tmp_path / "target")
+        # Full grids can be saved without CF metadata that identifies their levels.
+        pyramid = {level: xr.Dataset({"value": (CELL_DIM, np.arange(12 * 4**level))}) for level in (1, 0)}
+        manifest = gd.init_pyramid_store(pyramid, source, level_name=level_name)
+        for task in manifest.tasks:
+            gd.write_pyramid_task(pyramid, task)
+        gd.write_pyramid_group(source)
+
+        with xr.open_datatree(source, engine="zarr") as tree:
+            tree.gd.save_store(target, mode="w")
+        for level, dataset in pyramid.items():
+            with xr.open_zarr(f"{target}/level_{level}.zarr") as saved:
+                xr.testing.assert_equal(saved, dataset)
