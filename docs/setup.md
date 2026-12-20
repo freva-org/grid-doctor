@@ -50,22 +50,43 @@ needs it from conda-forge separately.
 === "pip"
 
     ```console
-    python -m pip install grid-doctor
+    python -m pip install "grid-doctor[full]"
     mamba install -c conda-forge esmpy   # ESMF, see below
     ```
 
-    GPU-accelerated weight application: `pip install "grid-doctor[gpu]"`
-    (adds [CuPy](https://cupy.dev/)).
+    `full` installs every [extra](#extras) except `gpu`. GPU-accelerated
+    weight application: `pip install "grid-doctor[gpu]"` (adds
+    [CuPy](https://cupy.dev/)).
 
 === "uv"
 
     ```console
-    uv pip install grid-doctor
+    uv pip install "grid-doctor[full]"
     mamba install -c conda-forge esmpy   # ESMF, see below
     ```
 
-    In a uv project, `uv add grid-doctor` instead. GPU support:
+    In a uv project, `uv add "grid-doctor[full]"` instead. GPU support:
     `uv pip install "grid-doctor[gpu]"`.
+
+### Extras
+
+From PyPI, a plain `pip install grid-doctor` gives the remapping core:
+regridding, weights, pyramids in memory, region selection and binning.
+Writing stores and the rest are extras, so you only install what you
+use. The conda-forge package always includes all of them.
+
+| Extra | Adds | For |
+|---|---|---|
+| `zarr` | zarr, numcodecs | Writing pyramids to Zarr stores on disk |
+| `s3` | `zarr` and s3fs | Writing to S3 |
+| `fast` | Numba | Faster weight application for single fields |
+| `scripts` | requests | Download helpers in `grid_doctor.cli` |
+| `full` | all of the above | |
+| `gpu` | CuPy | Applying weights on a GPU |
+
+A function whose extra is missing says which one to install. Without
+`fast`, weights are applied with SciPy: same result, slower for single
+fields.
 
 Release candidates are published to PyPI only. pip and uv install them
 only when asked (`pip install --pre grid-doctor`). The latest

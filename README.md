@@ -41,12 +41,14 @@ conda install -c conda-forge grid-doctor   # or mamba, micromamba, pixi add
 From PyPI; ESMF is not on PyPI, so it comes from conda-forge:
 
 ```console
-python -m pip install grid-doctor          # or uv pip install
+python -m pip install "grid-doctor[full]"  # or uv pip install
 conda install -c conda-forge esmpy
 ```
 
-The `gpu` extra (`grid-doctor[gpu]`) adds [CuPy](https://cupy.dev/) for
-applying weights on a GPU. See [Setup](https://grid-doctor.org/latest/setup/)
+A plain `pip install grid-doctor` gives only the remapping core; writing
+Zarr stores (`zarr`), S3 (`s3`) and the faster Numba kernels (`fast`) are
+extras, and `full` has them all. The `gpu` extra adds
+[CuPy](https://cupy.dev/) for applying weights on a GPU. See [Setup](https://grid-doctor.org/latest/setup/)
 for HPC systems (the MPI build of ESMF) and the configuration file.
 
 ## Quick start

@@ -9,13 +9,16 @@ functions.
 
 from collections.abc import Callable, Collection, Mapping, MutableMapping
 from pathlib import Path
-from typing import Any, Literal, TypeAlias, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, TypeAlias, TypedDict
 
 import numpy as np
 import numpy.typing as npt
 import xarray as xr
-import zarr
-from zarr.core.metadata import ArrayV2Metadata, ArrayV3Metadata
+
+if TYPE_CHECKING:
+    # Only for the ``ZarrArray`` alias: zarr is optional (``grid-doctor[zarr]``).
+    import zarr
+    from zarr.core.metadata import ArrayV2Metadata, ArrayV3Metadata
 
 FloatingArray: TypeAlias = npt.NDArray[np.floating[Any]]
 """NumPy array of any float precision (``float16`` ... ``float128``)."""

@@ -6,7 +6,13 @@ import logging
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import requests
+from .._optional import require
+
+try:
+    import requests
+except ModuleNotFoundError:  # pragma: no cover
+    require("requests", extra="scripts", feature="The grid_doctor.cli download helpers")
+    raise
 
 logger = logging.getLogger(__name__)
 

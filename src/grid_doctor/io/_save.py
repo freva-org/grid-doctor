@@ -5,9 +5,8 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from dataclasses import replace
-from typing import Literal, overload
+from typing import TYPE_CHECKING, Literal, overload
 
-import s3fs
 import xarray as xr
 
 from ..metadata import CELL_DIM, HealpixGrid, HealpixMetadata, has_healpix_metadata, level_group
@@ -38,6 +37,9 @@ from ._zarr import (
     get_zarr_options,
     store_all,
 )
+
+if TYPE_CHECKING:
+    import s3fs
 
 logger = logging.getLogger(__name__)
 

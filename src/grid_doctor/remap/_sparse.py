@@ -39,12 +39,14 @@ import numpy as np
 import numpy.typing as npt
 from scipy.sparse import coo_matrix, csr_matrix
 
+from .._optional import is_available, require
 from ..types import ApplyBackend, FloatArray, Int64Array, IntArray, MissingPolicy
 
 #: A fused sparse-apply kernel: ``(indptr, indices, data, values, out)``.
 _Kernel = Callable[[IntArray, IntArray, FloatArray, FloatArray, FloatArray], None]
 
 if TYPE_CHECKING:
+    import numba
     from scipy.sparse import csr_array
 
 logger = logging.getLogger(__name__)
@@ -129,14 +131,28 @@ def extract_sparse_weights(
 # Optional Numba fused kernel
 # ===================================================================
 
-_HAS_NUMBA = False
+# Numba (``grid-doctor[fast]``) is imported when the kernels are first
+# compiled, not with this module: it is large and slow to import.
 
-try:
-    import numba
 
-    _HAS_NUMBA = True
-except ModuleNotFoundError:  # pragma: no cover
-    pass
+def _numba_available() -> bool:
+    """Tell whether Numba is installed, without importing it."""
+    return is_available("numba")
+
+
+_warned_no_numba = False
+
+
+def _note_scipy_fallback() -> None:
+    """Log once that the Numba kernel would be faster."""
+    global _warned_no_numba  # noqa: PLW0603
+    if not _warned_no_numba:
+        _warned_no_numba = True
+        logger.info(
+            "Numba is not installed; applying weights with SciPy, which is slower "
+            "for single fields. Install it with: pip install 'grid-doctor[fast]'"
+        )
+
 
 _HAS_CUPY = False
 
@@ -168,8 +184,10 @@ def _build_numba_kernels() -> dict[tuple[str, bool], _Kernel] | None:
         Kernels keyed by ``(missing_policy, parallel)``, or ``None``
         when Numba is not available.
     """
-    if not _HAS_NUMBA:
+    global numba  # noqa: PLW0603
+    if not _numba_available():
         return None
+    import numba
 
     def _numba_renormalize(
         indptr: npt.NDArray[np.int32],
@@ -246,8 +264,8 @@ def _compile(func: _Kernel, *, parallel: bool) -> _Kernel:
     )
     variant.__qualname__ = f"{func.__qualname__}_{suffix}"
     if parallel:
-        return numba.njit(parallel=True, cache=True)(variant)
-    return numba.njit(nogil=True, cache=True)(variant)
+        return cast(_Kernel, numba.njit(parallel=True, cache=True)(variant))
+    return cast(_Kernel, numba.njit(nogil=True, cache=True)(variant))
 
 
 # Lazy singleton, compiled on first call.
@@ -289,7 +307,8 @@ def _apply_numba_single(
     """
     kernels = _get_numba_kernels()
     if kernels is None:
-        raise RuntimeError("Numba is not available.")
+        require("numba", extra="fast", feature="backend='numba'")
+        raise RuntimeError("Numba is not available.")  # pragma: no cover
 
     policy = "propagate" if missing_policy == "propagate" else "renormalize"
     kernel = kernels[(policy, parallel)]
@@ -538,7 +557,9 @@ def apply_weights_nd(
 
     # --- Backend dispatch ---
     use_cupy = backend == "cupy" or (backend == "auto" and _cupy_available())
-    use_numba = not use_cupy and (backend == "numba" or (backend == "auto" and n_batch == 1 and _HAS_NUMBA))
+    use_numba = not use_cupy and (backend == "numba" or (backend == "auto" and n_batch == 1 and _numba_available()))
+    if backend == "auto" and not use_cupy and n_batch == 1 and not use_numba:
+        _note_scipy_fallback()
 
     if use_cupy:
         result_2d = _apply_cupy_batched(matrix, flat_2d, missing_policy)

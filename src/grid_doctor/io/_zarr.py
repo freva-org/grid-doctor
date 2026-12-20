@@ -13,17 +13,18 @@ from __future__ import annotations
 import inspect
 from collections.abc import Mapping
 from pathlib import Path
+from types import ModuleType
 from typing import TYPE_CHECKING, Literal, NamedTuple, cast
 
 import dask.array as da
-import s3fs
 import xarray as xr
 import zarr
 from xarray.backends.zarr import (
     encode_zarr_variable as _xr_encode_zarr_variable,
 )
 
-from grid_doctor.types import (
+from .._optional import require
+from ..types import (
     EncodingDict,
     IndexSlice,
     S3Options,
@@ -36,6 +37,8 @@ from grid_doctor.types import (
 _ENCODE_TAKES_FORMAT = "zarr_format" in inspect.signature(_xr_encode_zarr_variable).parameters
 
 if TYPE_CHECKING:
+    import s3fs
+
     from ..types import XrVariable
 
 
@@ -137,20 +140,26 @@ def get_zarr_options(
     return zarr_options
 
 
+def s3fs_module() -> ModuleType:
+    """Import s3fs, which the ``s3`` extra installs."""
+    return require("s3fs", extra="s3", feature="Reading and writing S3 stores")
+
+
 def get_filesystem(
     path: str,
     s3_options: S3Options | None,
 ) -> s3fs.S3FileSystem | None:
     """Get appropriate filesystem for path."""
-    is_s3 = path.startswith("s3://")
-    fs = s3fs.S3FileSystem(**(s3_options or {})) if is_s3 else None
+    if not path.startswith("s3://"):
+        return None
+    fs: s3fs.S3FileSystem = s3fs_module().S3FileSystem(**(s3_options or {}))
     return fs
 
 
 def get_store(path: str, fs: s3fs.S3FileSystem | None) -> ZarrStore:
     """Return a location in the provided filesystem."""
     if fs:
-        store: ZarrStore = s3fs.S3Map(root=path, s3=fs)
+        store: ZarrStore = s3fs_module().S3Map(root=path, s3=fs)
         return store
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     return path
