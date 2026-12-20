@@ -13,10 +13,16 @@ release.
 - `init_pyramid_store` and `save_pyramid` take `level_name`, the name
   of each level store as a format string: `"level_{level}.zarr"`
   (default, as before), `"level_{level}"` or `"level_{level:02d}"`.
-- `write_pyramid_group` writes the group with the `multiscales` layout above
-- the level stores of a parallel write, so the pyramid opens
-  with `xr.open_datatree`.
-
+- `write_pyramid_group` writes the group with the `multiscales` layout
+  above the level stores of a parallel write, so the pyramid opens with
+  `xr.open_datatree`.
+- `dt.gd` also takes the levels listed in the `multiscales` layout of the
+  root, so a pyramid published by `write_pyramid_group` works with any
+  `level_name`.
+- `init_pyramid_store(..., if_exists="overwrite")` removes the level
+  stores of the earlier init and the group above them, so a reopened
+  datatree shows only the new levels.  Other files below the path stay.
+- grid-doctor needs xarray 2025.7.1 or newer.
 
 ### Fixes
 

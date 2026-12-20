@@ -744,8 +744,7 @@ def plan_tasks(
 
 #: Identifiers that end up in file names (task ids, manifest ids, store
 #: names) must be plain names: no separators, no leading dot.
-_SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
-SAFE_NAME = _SAFE_NAME  # also checks level store names at init (io._save)
+SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 def _fail(where: str, message: str) -> NoReturn:
@@ -781,7 +780,7 @@ def _field(data: Mapping[str, object], key: str, where: str) -> object:
 def _as_str(value: object, where: str, name: str, *, safe: bool = False) -> str:
     if not isinstance(value, str) or not value:
         _fail(where, f"{name} must be a non-empty string, got {value!r}")
-    if safe and not _SAFE_NAME.fullmatch(value):
+    if safe and not SAFE_NAME.fullmatch(value):
         _fail(
             where,
             f"{name} {value!r} may only contain letters, digits, '.', '_' and '-', and must not start with '.' or '-'",

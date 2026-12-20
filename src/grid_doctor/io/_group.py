@@ -49,6 +49,10 @@ def write_pyramid_group(
     create them with ``zarr.open_group(..., mode="a")`` and consolidate
     at the root.
 
+    Only pyramids written with ``init_pyramid_store`` have a manifest.
+    For a pyramid written in one go, use
+    ``save_pyramid(..., structure="multiscales")`` instead.
+
     Parameters
     ----------
     path:
@@ -57,7 +61,8 @@ def write_pyramid_group(
         Options for :class:`s3fs.S3FileSystem` (S3 targets only).
     attributes:
         Extra attributes of the group, e.g. title and licence.  The
-        ``multiscales`` attributes take precedence.
+        ``multiscales`` attributes take precedence.  They replace the
+        attributes of an earlier call.
     consolidate:
         Consolidate the metadata of the group and all levels below it.
 
@@ -95,7 +100,7 @@ def write_pyramid_group(
     group = zarr.open_group(store, mode="a", zarr_format=manifest.zarr_format)
     # to_attrs() builds plain JSON (str, numbers, lists, dicts), typed loosely as object.
     attrs = {**dict(attributes or {}), **cast(dict[str, JSON], metadata.to_attrs())}
-    group.attrs.update(attrs)
+    group.attrs.put(attrs)  # replace, so attributes of an earlier call do not linger
     if consolidate:
         zarr.consolidate_metadata(store, zarr_format=manifest.zarr_format)
     logger.info("Wrote the pyramid group of %d levels at %s", len(levels), path)

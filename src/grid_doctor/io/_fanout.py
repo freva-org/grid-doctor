@@ -31,6 +31,7 @@ import json
 import logging
 import math
 import os
+import shutil
 import socket
 import time
 import uuid
@@ -181,6 +182,9 @@ class _Target:
             return
         target = Path(key)
         if target.is_dir():
+            if recursive:
+                shutil.rmtree(target)
+                return
             for child in target.iterdir():
                 child.unlink()
             target.rmdir()
@@ -371,6 +375,28 @@ def begin_init(path: str, s3_options: S3Options | None) -> None:
         "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
     }
     target.write_text(json.dumps(info, indent=2), STATE_DIR, INIT_FILE)
+
+
+#: Metadata files of the group at the pyramid root (``write_pyramid_group``).
+ROOT_GROUP_FILES = ("zarr.json", ".zgroup", ".zattrs", ".zmetadata")
+
+
+def clear_pyramid(path: str, s3_options: S3Options | None, existing: ExistingTarget) -> None:
+    """Remove what an earlier init and ``write_pyramid_group`` left at *path*.
+
+    Removes the level stores of the old manifest (and those found under
+    the new names) and the metadata of the group at the root, so a reopened
+    datatree shows only the new levels.  Anything else below *path* is kept.
+    """
+    target = _Target(path, s3_options)
+    stores = set(existing.stores)
+    if existing.manifest is not None:
+        stores.update(spec.store for spec in existing.manifest.levels)
+    for store in sorted(stores):
+        logger.info("Removing the old level store %s/%s", path, store)
+        target.remove(store, recursive=True)
+    for name in ROOT_GROUP_FILES:
+        target.remove(name)
 
 
 def _interrupted_init(target: _Target) -> str | None:

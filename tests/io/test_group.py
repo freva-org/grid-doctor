@@ -14,7 +14,6 @@ import grid_doctor as gd
 from grid_doctor.io import StoreExistsError
 from grid_doctor.io._save import level_store_names, save_pyramid
 from grid_doctor.metadata import CELL_DIM, HealpixGrid, HealpixMetadata, PyramidMetadata
-from grid_doctor.types import ZarrStore
 
 from ..helpers import _weight_file
 from ..io.fanout_helpers import _WEIGHTS, MAX_LEVEL, _pyramid, _run_all
@@ -33,7 +32,20 @@ class TestLevelName:
     def test_zero_padded(self) -> None:
         assert level_store_names([10, 9], "level_{level:02d}") == {10: "level_10", 9: "level_09"}
 
-    @pytest.mark.parametrize("bad", ["level.zarr", "level_{lvl}", "level_{0}", "../level_{level}", "a/{level}"])
+    @pytest.mark.parametrize(
+        "bad",
+        [
+            "level.zarr",
+            "level_{lvl}",
+            "level_{0}",
+            "../level_{level}",
+            "a/{level}",
+            "level_{level!r}",
+            "level_{level:>4}",
+            "{level}_{level}",
+            "level_{level",
+        ],
+    )
     def test_invalid(self, bad: str) -> None:
         with pytest.raises(ValueError, match="level_name"):
             level_store_names([1, 0], bad)
@@ -121,27 +133,6 @@ class TestWritePyramidGroup:
         assert assets == {f"level_{n}.zarr" for n in range(MAX_LEVEL + 1)}
         assert all(level.derived_from in assets for level in metadata.levels if level.derived_from)
 
-    def test_write_pyramid_group_without_create_default_indexes(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        """Support xarray releases that cannot disable default indexes."""
-        open_zarr = xr.open_zarr
-
-        def open_zarr_legacy(
-            store: ZarrStore, *, zarr_format: Literal[2, 3], chunks: None = None, decode_times: bool = True
-        ) -> xr.Dataset:
-            return open_zarr(store, zarr_format=zarr_format, chunks=chunks, decode_times=decode_times)
-
-        monkeypatch.setattr(xr, "open_zarr", open_zarr_legacy)
-        grid = HealpixGrid(level=0)
-        dataset = HealpixMetadata(grid).apply(xr.Dataset(coords={"cell": np.arange(grid.npix)}))
-        path = str(tmp_path / "pyramid")
-        gd.init_pyramid_store({0: dataset}, path, level_name="level_{level}")
-        metadata = gd.write_pyramid_group(path, consolidate=False)
-
-        (level,) = metadata.levels
-        assert level.asset == "level_0"
-        assert level.grid == grid
-        assert level.coordinate == "cell"
-
     @pytest.mark.parametrize("level_name", ["level_{level}.zarr", "scale-{level:02d}"])
     def test_published_pyramid_can_be_saved_from_datatree(self, tmp_path: Path, level_name: str) -> None:
         """Use published level IDs when the filenames differ from DataTree defaults."""
@@ -167,7 +158,9 @@ class TestWritePyramidGroup:
         """Publish only replacement levels after changing the name or Zarr format."""
         path = str(tmp_path)
         initial = {0: xr.Dataset({"value": ("cell", [1] * 12)})}
-        gd.init_pyramid_store(initial, path, zarr_format=previous_format, materialise=["value"], level_name="level_{level}")
+        gd.init_pyramid_store(
+            initial, path, zarr_format=previous_format, materialise=["value"], level_name="level_{level}"
+        )
         gd.write_pyramid_group(path, attributes={"title": "initial"})
 
         unrelated = tmp_path / "notes.txt"
@@ -187,3 +180,46 @@ class TestWritePyramidGroup:
             assert list(tree.children) == ["level_00"]
             xr.testing.assert_identical(tree["level_00"].to_dataset().load(), replacement)
         assert unrelated.read_text(encoding="utf-8") == "keep this"
+
+    def test_group_attributes_are_replaced(self, tmp_path: Path) -> None:
+        """A second call does not keep attributes of the first one."""
+        pyramid = {0: xr.Dataset({"value": (CELL_DIM, np.arange(12))})}
+        gd.init_pyramid_store(pyramid, str(tmp_path), materialise=["value"], level_name="level_{level}")
+        gd.write_pyramid_group(str(tmp_path), attributes={"title": "a", "licence": "CC-BY-4.0"})
+        gd.write_pyramid_group(str(tmp_path), attributes={"title": "b"})
+        with xr.open_datatree(str(tmp_path), engine="zarr") as tree:
+            assert tree.attrs["title"] == "b"
+            assert "licence" not in tree.attrs
+            assert "multiscales" in tree.attrs
+
+
+class TestTreeLevels:
+    """Which groups of a datatree the ``dt.gd`` accessor takes as levels."""
+
+    @staticmethod
+    def _level(level: int) -> xr.Dataset:
+        """Return a full-sphere level with HEALPix metadata."""
+        grid = HealpixGrid(level=level)
+        return HealpixMetadata(grid).apply(xr.Dataset({"value": (CELL_DIM, np.zeros(grid.npix))}))
+
+    def test_published_names_and_level_names_both_count(self) -> None:
+        """Groups listed in the layout and ``level_<n>`` groups are levels."""
+        published = {0: self._level(0)}
+        tree = xr.DataTree.from_dict({"scale-00": published[0], "level_1": self._level(1)})
+        tree.attrs = PyramidMetadata.from_pyramid(published, assets={0: "scale-00"}).to_attrs()
+        assert sorted(tree.gd._tree_to_pyramid()) == [0, 1]
+
+    def test_two_groups_with_one_level_are_refused(self) -> None:
+        """Two groups for one level are an error, not a silent pick."""
+        published = {0: self._level(0)}
+        tree = xr.DataTree.from_dict({"scale-00": published[0], "level_0": published[0]})
+        tree.attrs = PyramidMetadata.from_pyramid(published, assets={0: "scale-00"}).to_attrs()
+        with pytest.raises(ValueError, match="level 0"):
+            tree.gd._tree_to_pyramid()
+
+    def test_published_subset_without_metadata_is_skipped(self) -> None:
+        """A cell coordinate may mean a region: its size says nothing about its level."""
+        region = xr.Dataset({"value": (CELL_DIM, np.zeros(12))}, coords={CELL_DIM: np.arange(12)})
+        tree = xr.DataTree.from_dict({"level_1": self._level(1), "region": region})
+        tree.attrs = PyramidMetadata.from_pyramid({0: region}, assets={0: "region"}).to_attrs()
+        assert list(tree.gd._tree_to_pyramid()) == [1]

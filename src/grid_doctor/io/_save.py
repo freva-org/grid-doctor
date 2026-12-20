@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import re
+import string
 from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from typing import Literal, overload
@@ -16,6 +18,7 @@ from ._fanout import (
     IfExists,
     StoreExistsError,
     begin_init,
+    clear_pyramid,
     describe_grid,
     describe_level,
     finish_init,
@@ -114,6 +117,35 @@ DEFAULT_LEVEL_NAME = "level_{level}.zarr"
 """Default name of a level store of a flat pyramid (``level_name``)."""
 
 
+#: Format specs allowed for the ``{level}`` field: plain integers, e.g. ``d`` or ``02d``.
+_LEVEL_SPEC = re.compile(r"(0?[0-9]*d)?")
+
+#: Names a level store must not get: the metadata files of the group above
+#: the levels (zarr 3; the zarr 2 files start with a dot and are refused anyway).
+_RESERVED_NAMES = frozenset({"zarr.json"})
+
+
+def _check_level_name(level_name: str) -> None:
+    """Raise ``ValueError`` unless *level_name* has exactly one plain ``{level}`` field."""
+    usage = (
+        f"level_name {level_name!r} must be a format string with exactly one field {{level}}, "
+        "optionally with an integer format such as {level:02d}, e.g. 'level_{level}.zarr'"
+    )
+    try:
+        fields = [
+            (name, spec, conversion)
+            for _, name, spec, conversion in string.Formatter().parse(level_name)
+            if name is not None
+        ]
+    except ValueError as error:
+        raise ValueError(usage) from error
+    if len(fields) != 1:
+        raise ValueError(usage)
+    name, spec, conversion = fields[0]
+    if name != "level" or conversion is not None or not _LEVEL_SPEC.fullmatch(spec or ""):
+        raise ValueError(usage)
+
+
 def level_store_names(levels: Iterable[int], level_name: str = DEFAULT_LEVEL_NAME) -> dict[int, str]:
     """Return the store name of every level, from the format string *level_name*.
 
@@ -123,27 +155,29 @@ def level_store_names(levels: Iterable[int], level_name: str = DEFAULT_LEVEL_NAM
     Raises
     ------
     ValueError
-        If *level_name* is not a format string with the field ``{level}``,
-        gives a name that is not a single safe path component, or gives
+        If *level_name* is not a format string with exactly one field
+        ``{level}`` (an integer format such as ``{level:02d}`` is fine),
+        gives a name that is not a single safe path component or a name
+        reserved for the group above the levels (``zarr.json``), or gives
         two levels the same name.
     """
+    _check_level_name(level_name)
     names: dict[int, str] = {}
     for level in levels:
-        try:
-            name = level_name.format(level=int(level))
-        except (KeyError, IndexError, ValueError) as error:
-            raise ValueError(
-                f"level_name {level_name!r} must be a format string with the field {{level}}, "
-                "e.g. 'level_{level}.zarr' or 'level_{level:02d}'"
-            ) from error
+        name = level_name.format(level=int(level))
         if not SAFE_NAME.fullmatch(name):
             raise ValueError(
                 f"level_name {level_name!r} gives {name!r} for level {level}: a store name may only "
                 "contain letters, digits, '.', '_' and '-', and must not start with '.' or '-'"
             )
+        if name in _RESERVED_NAMES:
+            raise ValueError(
+                f"level_name {level_name!r} gives {name!r} for level {level}, the metadata file of "
+                "the pyramid group: choose another name"
+            )
         names[int(level)] = name
     if len(set(names.values())) != len(names):
-        raise ValueError(f"level_name {level_name!r} gives several levels the same name: use the field {{level}}")
+        raise ValueError(f"level_name {level_name!r} gives several levels the same name")
     return names
 
 
@@ -314,7 +348,10 @@ def init_pyramid_store(
           the differences otherwise, or if there is no readable
           manifest to resume (e.g. the previous init was killed).
           Without anything at *path* it initialises normally.
-        - ``"overwrite"``: re-initialise.  All data is discarded, the
+        - ``"overwrite"``: re-initialise.  All data is discarded: the
+          level stores of the previous manifest and the group that
+          [`write_pyramid_group`][grid_doctor.write_pyramid_group] wrote
+          above them are removed, other files below *path* stay.  The
           result gets a new ``manifest_id``, and tasks and markers of the
           previous manifest become invalid; workers still running for
           it fail with ``StaleTaskError``.  Only overwrite when no
@@ -413,6 +450,8 @@ def init_pyramid_store(
             materialised=[m for m in materialise if m in {str(v) for ds in pyramid.values() for v in ds}],
             store_names=store_names,
         )
+    if existing.exists and if_exists == "overwrite":
+        clear_pyramid(path, s3_options, existing)
     fs = get_filesystem(path, s3_options)
     begin_init(path, s3_options)
     level_specs: dict[int, LevelSpec] = {}

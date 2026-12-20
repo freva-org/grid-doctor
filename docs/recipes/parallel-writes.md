@@ -197,7 +197,8 @@ finished task leaves a small marker there:
 ```
 
 The level stores are called `level_<n>.zarr` unless the init gets
-another `level_name`, a format string with the field `{level}`:
+another `level_name`, a format string with exactly one field `{level}`
+(an integer format such as `{level:02d}` is allowed, nothing else):
 `"level_{level:02d}.zarr"` gives names that sort by level,
 `"level_{level}"` the group names of a datatree (see
 [Opening the pyramid as one datatree](#opening-the-pyramid-as-one-datatree)).
@@ -421,8 +422,10 @@ they write identical data into identical, chunk-aligned regions.
 A moved or copied store cannot be resumed (its manifest records the old
 path, which is where workers would write).  Use `"overwrite"` there.
 
-**Overwrite** discards the store and starts a new manifest.  Use it
-only when nothing else is writing into the path.
+**Overwrite** discards the store and starts a new manifest.  It removes
+the level stores of the old manifest (also under an old `level_name`)
+and the group written by `write_pyramid_group`; other files below the
+path stay.  Use it only when nothing else is writing into the path.
 
 !!! danger "One conversion per path at a time"
     grid-doctor does not lock a store.  It assumes that **only one

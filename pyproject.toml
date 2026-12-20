@@ -40,7 +40,7 @@ classifiers = [
 requires-python = ">=3.11"
 dependencies = [
     "numpy",
-    "xarray>=2025.1",
+    "xarray>=2025.7.1",
     "requests",
     "healpix-geo",
     "zarr>=3",
