@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
+import numpy as np
 import pytest
 import xarray as xr
 
 import grid_doctor as gd
 from grid_doctor.io import StoreExistsError
 from grid_doctor.io._save import level_store_names, save_pyramid
-from grid_doctor.metadata import PyramidMetadata
+from grid_doctor.metadata import HealpixGrid, HealpixMetadata, PyramidMetadata
+from grid_doctor.types import ZarrStore
 
 from ..helpers import _weight_file
 from ..io.fanout_helpers import _WEIGHTS, MAX_LEVEL, _pyramid, _run_all
@@ -98,3 +101,24 @@ class TestWritePyramidGroup:
         assets = {level.asset for level in metadata.levels}
         assert assets == {f"level_{n}.zarr" for n in range(MAX_LEVEL + 1)}
         assert all(level.derived_from in assets for level in metadata.levels if level.derived_from)
+
+    def test_write_pyramid_group_without_create_default_indexes(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Support xarray releases that cannot disable default indexes."""
+        open_zarr = xr.open_zarr
+
+        def open_zarr_legacy(
+            store: ZarrStore, *, zarr_format: Literal[2, 3], chunks: None = None, decode_times: bool = True
+        ) -> xr.Dataset:
+            return open_zarr(store, zarr_format=zarr_format, chunks=chunks, decode_times=decode_times)
+
+        monkeypatch.setattr(xr, "open_zarr", open_zarr_legacy)
+        grid = HealpixGrid(level=0)
+        dataset = HealpixMetadata(grid).apply(xr.Dataset(coords={"cell": np.arange(grid.npix)}))
+        path = str(tmp_path / "pyramid")
+        gd.init_pyramid_store({0: dataset}, path, level_name="level_{level}")
+        metadata = gd.write_pyramid_group(path, consolidate=False)
+
+        (level,) = metadata.levels
+        assert level.asset == "level_0"
+        assert level.grid == grid
+        assert level.coordinate == "cell"
