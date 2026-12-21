@@ -544,3 +544,93 @@ def test_numba_with_jit_disabled(monkeypatch: pytest.MonkeyPatch) -> None:
     strict = apply_weights_nd(values, matrix=matrix, backend="numba", missing_policy="propagate", parallel=False)
     np.testing.assert_allclose(renormalized, [20.0, np.nan, np.nan])
     np.testing.assert_allclose(strict, [-5.0, np.nan, np.nan])
+
+
+# ---------------------------------------------------------------------------
+# SciPy path memory: same bits as before, fewer full-size copies
+# ---------------------------------------------------------------------------
+
+
+def _reference_apply_scipy(matrix: csr_matrix, values_2d: np.ndarray, missing_policy: str) -> np.ndarray:
+    """The SciPy path as it was before the memory changes, kept as the reference."""
+    valid = np.isfinite(values_2d)
+    filled = np.where(valid, values_2d, 0.0)
+    weighted = np.asarray(matrix @ filled.T, dtype=np.float64).T
+    if missing_policy == "propagate":
+        footprint = _sparse._support_weights(matrix)
+        missing = np.asarray(footprint @ (~valid).astype(np.float64).T, dtype=np.float64).T
+        weighted[missing > 0.0] = np.nan
+        weighted[:, footprint.indptr[:-1] == footprint.indptr[1:]] = np.nan
+        return weighted
+    n_batch = values_2d.shape[0]
+    if n_batch > 1 and np.array_equal(valid.all(axis=0), valid.any(axis=0)):
+        support_1d = np.asarray(matrix @ valid[0].astype(np.float64), dtype=np.float64)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            weighted /= support_1d[np.newaxis, :]
+        weighted[:, support_1d == 0.0] = np.nan
+    else:
+        support = np.asarray(matrix @ valid.astype(np.float64).T, dtype=np.float64).T
+        with np.errstate(invalid="ignore", divide="ignore"):
+            weighted /= support
+        weighted[support == 0.0] = np.nan
+    return weighted
+
+
+@pytest.mark.parametrize("seed", range(40))
+@pytest.mark.parametrize("missing_policy", ["renormalize", "propagate"])
+def test_scipy_path_is_bit_identical_to_reference(seed: int, missing_policy: str) -> None:
+    """The leaner SciPy path returns exactly the bits the old one did."""
+    from scipy.sparse import random as sparse_random
+
+    rng = np.random.default_rng(seed)
+    n_target, n_source = int(rng.integers(1, 200)), int(rng.integers(1, 800))
+    matrix = sparse_random(n_target, n_source, density=rng.uniform(0.002, 0.3), format="csr", random_state=seed)
+    if seed % 4 == 0:
+        matrix.data -= 0.5  # signed weights
+    if seed % 7 == 0:
+        matrix = matrix.astype(np.float32)
+    for dtype in (np.float32, np.float64):
+        for n_batch in (1, 3):
+            values = rng.normal(size=(n_batch, n_source)).astype(dtype)
+            if seed % 2:
+                values[:, rng.random(n_source) < 0.2] = np.nan
+            if seed % 5 == 0 and n_batch > 1:
+                values[1, 0] = np.inf  # missing in one slice only
+            got = _sparse._apply_scipy_batched(matrix, values, missing_policy)
+            want = _reference_apply_scipy(matrix, values, missing_policy)
+            assert got.dtype == want.dtype
+            np.testing.assert_array_equal(got, want)
+
+
+@pytest.mark.parametrize(("with_nan", "limit"), [(False, 2.5), (True, 3.0)])
+def test_scipy_path_extra_memory(with_nan: bool, limit: float) -> None:
+    """Peak extra memory stays within a few input sizes (it was 3.5)."""
+    import tracemalloc
+
+    from scipy.sparse import eye
+
+    n_target = 4**8
+    values = np.ones(12 * n_target, dtype=np.float32)
+    if with_nan:
+        values[::7] = np.nan
+    matrix = eye(n_target, values.size, format="csr")
+    apply_weights_nd(values, matrix=matrix, backend="scipy")  # warm the row-sum cache
+    tracemalloc.start()
+    try:
+        apply_weights_nd(values, matrix=matrix, backend="scipy")
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < limit * values.nbytes, f"{peak / values.nbytes:.2f} x input size"
+
+
+def test_row_sums_are_cached_and_released() -> None:
+    """Row sums are computed once per matrix and dropped with it."""
+    matrix = csr_matrix(np.array([[0.25, 0.75, 0.0], [0.0, 0.0, 0.0]]))
+    first = _sparse._row_sums(matrix)
+    assert _sparse._row_sums(matrix) is first
+    np.testing.assert_array_equal(first, [1.0, 0.0])
+    key = id(matrix)
+    del matrix
+    gc.collect()
+    assert key not in _sparse._row_sum_cache

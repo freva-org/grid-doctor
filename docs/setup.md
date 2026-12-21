@@ -89,8 +89,8 @@ stores needs zarr 3; with zarr 2 installed, grid-doctor stops before
 writing anything and says to upgrade.
 
 Without `fast`, weights are applied with SciPy. The result is the same,
-but it is slower and needs several times the size of each field as extra
-memory, about 20 times what Numba needs. With high-resolution data or
+but it is slower and needs two to three times the size of each field as
+extra memory, over ten times what Numba needs. With high-resolution data or
 many Dask tasks at once, that can run a job out of memory, so install
 `fast` there. grid-doctor logs a warning once when it falls back to
 SciPy.

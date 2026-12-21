@@ -150,8 +150,8 @@ def _note_scipy_fallback() -> None:
         _warned_no_numba = True
         logger.warning(
             "Numba is not installed; applying weights with SciPy, which is slower "
-            "and needs several times the size of each field as extra memory "
-            "(about 20 times what Numba needs). For high-resolution data, or many "
+            "and needs two to three times the size of each field as extra memory "
+            "(over ten times what Numba needs). For high-resolution data, or many "
             "Dask tasks at once, install it with: pip install 'grid-doctor[fast]'"
         )
 
@@ -334,6 +334,31 @@ def _support_weights(matrix: csr_matrix) -> csr_matrix:
     return matrix
 
 
+_row_sum_cache: dict[int, FloatArray] = {}
+_row_sum_lock = Lock()
+
+
+def _row_sums(matrix: csr_matrix) -> FloatArray:
+    """Return the sum of each row's weights, cached per matrix.
+
+    Computed as ``matrix @ ones`` so the additions happen in the same
+    order as in the weighted product: dividing by it gives the same bits
+    as dividing by ``matrix @ valid`` when nothing is missing
+    (``matrix.sum(axis=1)`` adds in a different order and does not).
+
+    Like the GPU cache, this treats the weight matrix as read-only.  The
+    entry is dropped when the matrix is garbage-collected.
+    """
+    key = id(matrix)
+    with _row_sum_lock:
+        sums = _row_sum_cache.get(key)
+        if sums is None:
+            sums = np.asarray(matrix @ np.ones(matrix.shape[1]), dtype=np.float64)
+            _row_sum_cache[key] = sums
+            weakref.finalize(matrix, _row_sum_cache.pop, key, None)
+        return sums
+
+
 def _apply_scipy_batched(
     matrix: csr_matrix,
     values_2d: FloatArray,
@@ -352,10 +377,30 @@ def _apply_scipy_batched(
         Remapped fields, shape ``(n_batch, n_target)``.
     """
     valid = np.isfinite(values_2d)
-    filled = np.where(valid, values_2d, 0.0)
+    if valid.all():
+        # Nothing missing, the usual case: skip the zero-filled copy and the
+        # float64 copy of the mask, which together cost about three times
+        # the size of the input.  The results are bit-identical.
+        del valid
+        weighted = np.asarray(matrix @ values_2d.T, dtype=np.float64).T
+        if missing_policy == "propagate":
+            footprint = _support_weights(matrix)
+            weighted[:, footprint.indptr[:-1] == footprint.indptr[1:]] = np.nan
+            return weighted
+        support_1d = _row_sums(matrix)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            weighted /= support_1d[np.newaxis, :]
+        weighted[:, support_1d == 0.0] = np.nan
+        return weighted
+
+    # Fill in the type SciPy computes in, so it does not make a second,
+    # upcast copy of the filled values for the product.
+    filled = np.zeros(values_2d.shape, dtype=np.result_type(matrix.dtype, values_2d.dtype))
+    np.copyto(filled, values_2d, where=valid)
 
     # Single batched sparse matmul: (n_target, n_source) @ (n_source, n_batch)
     weighted = np.asarray(matrix @ filled.T, dtype=np.float64).T
+    del filled  # free it before the mask products below
 
     if missing_policy == "propagate":
         footprint = _support_weights(matrix)
