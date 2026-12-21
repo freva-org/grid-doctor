@@ -1145,6 +1145,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#opening-the-pyramid-as-one-datatree" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Opening the pyramid as one datatree
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#running-it-with-reflow" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2057,6 +2068,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#opening-the-pyramid-as-one-datatree" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Opening the pyramid as one datatree
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#running-it-with-reflow" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2202,7 +2224,7 @@
 
 
 <h1 id="parallel-writes-with-a-manifest">Parallel writes with a manifest<a class="headerlink" href="#parallel-writes-with-a-manifest" title="Permanent link">&para;</a></h1>
-<p><a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;)" href="../../api/io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a> writes a whole pyramid in one
+<p><a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../../api/io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a> writes a whole pyramid in one
 dask computation on one machine.  That stops working when the source is
 too large for the memory or the wall-clock limit of a single job, for
 example decades of hourly data at HEALPix level 10 or above.  The
@@ -2220,7 +2242,7 @@ the stores in parallel, and a last job checks that nothing is missing.</p>
     B3 --&gt; C
     B4 --&gt; C</code></pre>
 <ol>
-<li><strong>Init</strong> (<a class="autorefs autorefs-internal" title="            init_pyramid_store(pyramid, path, s3_options=None, *, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, materialise=None, structure=&#x27;flat&#x27;, split=None, variables_per_task=None, if_exists=&#x27;error&#x27;)" href="../../api/parallel/#grid_doctor.init_pyramid_store"><code>init_pyramid_store</code></a>)
+<li><strong>Init</strong> (<a class="autorefs autorefs-internal" title="            init_pyramid_store(pyramid, path, s3_options=None, *, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, materialise=None, structure=&#x27;flat&#x27;, split=None, variables_per_task=None, if_exists=&#x27;error&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../../api/parallel/#grid_doctor.init_pyramid_store"><code>init_pyramid_store</code></a>)
    writes every level store with its metadata, encodings and
    coordinates, but no data.  It returns a
    <a class="autorefs autorefs-internal" title="              PyramidManifest(manifest_id, path, zarr_format, created, grid_doctor_version, split, levels, tasks, materialised=(), schema_version=MANIFEST_SCHEMA_VERSION)
@@ -2459,6 +2481,14 @@ finished task leaves a small marker there:</p>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        ├── task-000000.json  # one marker per finished task
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        └── ...
 </code></pre></div>
+<p>The level stores are called <code>level_&lt;n&gt;.zarr</code> unless the init gets
+another <code>level_name</code>, a format string with exactly one field <code>{level}</code>
+(an integer format such as <code>{level:02d}</code> is allowed, nothing else):
+<code>"level_{level:02d}.zarr"</code> gives names that sort by level,
+<code>"level_{level}"</code> the group names of a datatree (see
+<a href="#opening-the-pyramid-as-one-datatree">Opening the pyramid as one datatree</a>).
+The manifest records the names, so workers and the check need nothing
+else; resuming needs the <code>level_name</code> of the first init.</p>
 <p>A marker records the task id, the manifest id, the host, the finish
 time and the elapsed seconds, which is handy when you want to know where
 and how long a task ran.</p>
@@ -2714,8 +2744,10 @@ the same parameters running at the same time are harmless as well, since
 they write identical data into identical, chunk-aligned regions.</p>
 <p>A moved or copied store cannot be resumed (its manifest records the old
 path, which is where workers would write).  Use <code>"overwrite"</code> there.</p>
-<p><strong>Overwrite</strong> discards the store and starts a new manifest.  Use it
-only when nothing else is writing into the path.</p>
+<p><strong>Overwrite</strong> discards the store and starts a new manifest.  It removes
+the level stores of the old manifest (also under an old <code>level_name</code>)
+and the group written by <code>write_pyramid_group</code>; other files below the
+path stay.  Use it only when nothing else is writing into the path.</p>
 <div class="admonition danger">
 <p class="admonition-title">One conversion per path at a time</p>
 <p>grid-doctor does not lock a store.  It assumes that <strong>only one
@@ -2882,6 +2914,29 @@ arrays, which can take a while on large S3 stores.</p>
 </code></pre></div>
 <p><code>select_tasks</code> returns the tasks in manifest order and raises <code>KeyError</code>
 for unknown ids.</p>
+<h2 id="opening-the-pyramid-as-one-datatree">Opening the pyramid as one datatree<a class="headerlink" href="#opening-the-pyramid-as-one-datatree" title="Permanent link">&para;</a></h2>
+<p>Workers write independent level stores, so <code>&lt;path&gt;</code> itself is no zarr
+store.  To open the pyramid as one datatree, name the level stores like
+the groups of a multiscales store and add the group above them once all
+tasks are done:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">manifest</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">init_pyramid_store</span><span class="p">(</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>    <span class="n">pyramid</span><span class="p">,</span> <span class="s2">"/work/ab1234/icon.zarr"</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="mi">240</span><span class="p">},</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>    <span class="n">zarr_format</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">level_name</span><span class="o">=</span><span class="s2">"level_</span><span class="si">{level}</span><span class="s2">"</span><span class="p">,</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="p">)</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># ... every task: gd.write_pyramid_task(...)</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="n">gd</span><span class="o">.</span><span class="n">check_pyramid_store</span><span class="p">(</span><span class="n">manifest</span><span class="p">)</span><span class="o">.</span><span class="n">raise_if_incomplete</span><span class="p">()</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="n">gd</span><span class="o">.</span><span class="n">write_pyramid_group</span><span class="p">(</span><span class="s2">"/work/ab1234/icon.zarr"</span><span class="p">,</span> <span class="n">attributes</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"ICON on HEALPix"</span><span class="p">})</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="n">tree</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_datatree</span><span class="p">(</span><span class="s2">"/work/ab1234/icon.zarr"</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">"zarr"</span><span class="p">)</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="n">tree</span><span class="p">[</span><span class="s2">"level_9"</span><span class="p">]</span>
+</code></pre></div>
+<p><a class="autorefs autorefs-internal" title="            write_pyramid_group(path, s3_options=None, *, attributes=None, consolidate=True)" href="../../api/parallel/#grid_doctor.write_pyramid_group"><code>write_pyramid_group</code></a> reads the
+manifest, writes <code>&lt;path&gt;/zarr.json</code> with the <code>multiscales</code> layout of the
+levels and consolidates the metadata of the tree.  Consolidated metadata
+is a snapshot: call it again after a re-init.  Groups above <code>&lt;path&gt;</code>,
+e.g. one root for several pyramids, are up to you
+(<code>zarr.open_group(..., mode="a")</code>, then <code>zarr.consolidate_metadata</code> at
+the root).</p>
 <h2 id="running-it-with-reflow">Running it with reflow<a class="headerlink" href="#running-it-with-reflow" title="Permanent link">&para;</a></h2>
 <p>The three steps map onto three reflow jobs.  The init returns
 <code>list(manifest.tasks)</code>, which reflow fans out into one array element per
@@ -2889,82 +2944,82 @@ task; the <code>write</code> array job hands its tasks to a final <code>check</c
 which fails the workflow if anything is missing.  The jobs use the
 accessor methods, so every write element reads and regrids only its own
 time steps.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="sd">"""convert_era5.py: ERA5 to HEALPix with one array element per task."""</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">reflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Param</span><span class="p">,</span> <span class="n">Result</span><span class="p">,</span> <span class="n">Workflow</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="n">wf</span> <span class="o">=</span> <span class="n">Workflow</span><span class="p">(</span><span class="s2">"era5-healpix"</span><span class="p">)</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">open_source</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="w">    </span><span class="sd">"""The same lazy source in every job."""</span>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>    <span class="k">return</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_mfdataset</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">chunks</span><span class="o">=</span><span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="mi">24</span><span class="p">},</span> <span class="n">parallel</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a><span class="c1"># Pyramid options: the same for the init and every write element.</span>
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a><span class="n">PYRAMID</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"conservative"</span><span class="p">}</span>
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a><span class="c1"># Not cached: see "Caching" below.</span>
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a><span class="nd">@wf</span><span class="o">.</span><span class="n">job</span><span class="p">(</span><span class="n">cache</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">cpus</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">mem</span><span class="o">=</span><span class="s2">"16G"</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"00:30:00"</span><span class="p">)</span>
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a><span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">(</span>
-<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>    <span class="n">source</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Glob of input files"</span><span class="p">)],</span>
-<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>    <span class="n">target</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Pyramid root, local path or s3://"</span><span class="p">)],</span>
-<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>    <span class="n">max_level</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Finest HEALPix level"</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">9</span><span class="p">,</span>
-<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>    <span class="n">time_per_task</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Time steps per array element"</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">72</span><span class="p">,</span>
-<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a>    <span class="n">overwrite</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Discard an existing store"</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">gd</span><span class="o">.</span><span class="n">WriteTask</span><span class="p">]:</span>
-<a id="__codelineno-13-31" name="__codelineno-13-31" href="#__codelineno-13-31"></a>    <span class="n">manifest</span> <span class="o">=</span> <span class="n">open_source</span><span class="p">(</span><span class="n">source</span><span class="p">)</span><span class="o">.</span><span class="n">gd</span><span class="o">.</span><span class="n">init_pyramid_store</span><span class="p">(</span>
-<a id="__codelineno-13-32" name="__codelineno-13-32" href="#__codelineno-13-32"></a>        <span class="n">target</span><span class="p">,</span>
-<a id="__codelineno-13-33" name="__codelineno-13-33" href="#__codelineno-13-33"></a>        <span class="n">max_level</span><span class="p">,</span>
-<a id="__codelineno-13-34" name="__codelineno-13-34" href="#__codelineno-13-34"></a>        <span class="n">split</span><span class="o">=</span><span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="n">time_per_task</span><span class="p">},</span>
-<a id="__codelineno-13-35" name="__codelineno-13-35" href="#__codelineno-13-35"></a>        <span class="c1"># A re-submit continues an existing store; changed parameters fail.</span>
-<a id="__codelineno-13-36" name="__codelineno-13-36" href="#__codelineno-13-36"></a>        <span class="n">if_exists</span><span class="o">=</span><span class="s2">"overwrite"</span> <span class="k">if</span> <span class="n">overwrite</span> <span class="k">else</span> <span class="s2">"resume"</span><span class="p">,</span>
-<a id="__codelineno-13-37" name="__codelineno-13-37" href="#__codelineno-13-37"></a>        <span class="o">**</span><span class="n">PYRAMID</span><span class="p">,</span>
-<a id="__codelineno-13-38" name="__codelineno-13-38" href="#__codelineno-13-38"></a>    <span class="p">)</span>
-<a id="__codelineno-13-39" name="__codelineno-13-39" href="#__codelineno-13-39"></a>    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">manifest</span><span class="o">.</span><span class="n">tasks</span><span class="p">)</span>
-<a id="__codelineno-13-40" name="__codelineno-13-40" href="#__codelineno-13-40"></a>
-<a id="__codelineno-13-41" name="__codelineno-13-41" href="#__codelineno-13-41"></a>
-<a id="__codelineno-13-42" name="__codelineno-13-42" href="#__codelineno-13-42"></a><span class="nd">@wf</span><span class="o">.</span><span class="n">job</span><span class="p">(</span>
-<a id="__codelineno-13-43" name="__codelineno-13-43" href="#__codelineno-13-43"></a>    <span class="n">array</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-13-44" name="__codelineno-13-44" href="#__codelineno-13-44"></a>    <span class="n">array_parallelism</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
-<a id="__codelineno-13-45" name="__codelineno-13-45" href="#__codelineno-13-45"></a>    <span class="n">cpus</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
-<a id="__codelineno-13-46" name="__codelineno-13-46" href="#__codelineno-13-46"></a>    <span class="n">mem</span><span class="o">=</span><span class="s2">"64G"</span><span class="p">,</span>
-<a id="__codelineno-13-47" name="__codelineno-13-47" href="#__codelineno-13-47"></a>    <span class="n">time</span><span class="o">=</span><span class="s2">"02:00:00"</span><span class="p">,</span>
-<a id="__codelineno-13-48" name="__codelineno-13-48" href="#__codelineno-13-48"></a>    <span class="n">verify</span><span class="o">=</span><span class="n">gd</span><span class="o">.</span><span class="n">is_task_done</span><span class="p">,</span>
-<a id="__codelineno-13-49" name="__codelineno-13-49" href="#__codelineno-13-49"></a><span class="p">)</span>
-<a id="__codelineno-13-50" name="__codelineno-13-50" href="#__codelineno-13-50"></a><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span>
-<a id="__codelineno-13-51" name="__codelineno-13-51" href="#__codelineno-13-51"></a>    <span class="n">task</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">gd</span><span class="o">.</span><span class="n">WriteTask</span><span class="p">,</span> <span class="n">Result</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="s2">"init"</span><span class="p">)],</span>
-<a id="__codelineno-13-52" name="__codelineno-13-52" href="#__codelineno-13-52"></a>    <span class="n">source</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Glob of input files"</span><span class="p">)],</span>
-<a id="__codelineno-13-53" name="__codelineno-13-53" href="#__codelineno-13-53"></a>    <span class="n">max_level</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Finest HEALPix level"</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">9</span><span class="p">,</span>
-<a id="__codelineno-13-54" name="__codelineno-13-54" href="#__codelineno-13-54"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gd</span><span class="o">.</span><span class="n">WriteTask</span><span class="p">:</span>
-<a id="__codelineno-13-55" name="__codelineno-13-55" href="#__codelineno-13-55"></a>    <span class="k">return</span> <span class="n">open_source</span><span class="p">(</span><span class="n">source</span><span class="p">)</span><span class="o">.</span><span class="n">gd</span><span class="o">.</span><span class="n">write_pyramid_task</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">max_level</span><span class="p">,</span> <span class="o">**</span><span class="n">PYRAMID</span><span class="p">)</span>
-<a id="__codelineno-13-56" name="__codelineno-13-56" href="#__codelineno-13-56"></a>
-<a id="__codelineno-13-57" name="__codelineno-13-57" href="#__codelineno-13-57"></a>
-<a id="__codelineno-13-58" name="__codelineno-13-58" href="#__codelineno-13-58"></a><span class="nd">@wf</span><span class="o">.</span><span class="n">job</span><span class="p">(</span><span class="n">cpus</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mem</span><span class="o">=</span><span class="s2">"4G"</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"00:10:00"</span><span class="p">)</span>
-<a id="__codelineno-13-59" name="__codelineno-13-59" href="#__codelineno-13-59"></a><span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span>
-<a id="__codelineno-13-60" name="__codelineno-13-60" href="#__codelineno-13-60"></a>    <span class="n">done</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">gd</span><span class="o">.</span><span class="n">WriteTask</span><span class="p">],</span> <span class="n">Result</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="s2">"write"</span><span class="p">)],</span>
-<a id="__codelineno-13-61" name="__codelineno-13-61" href="#__codelineno-13-61"></a>    <span class="n">target</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Pyramid root, local path or s3://"</span><span class="p">)],</span>
-<a id="__codelineno-13-62" name="__codelineno-13-62" href="#__codelineno-13-62"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gd</span><span class="o">.</span><span class="n">StoreReport</span><span class="p">:</span>
-<a id="__codelineno-13-63" name="__codelineno-13-63" href="#__codelineno-13-63"></a>    <span class="n">report</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">check_pyramid_store</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
-<a id="__codelineno-13-64" name="__codelineno-13-64" href="#__codelineno-13-64"></a>    <span class="n">report</span><span class="o">.</span><span class="n">raise_if_incomplete</span><span class="p">()</span>
-<a id="__codelineno-13-65" name="__codelineno-13-65" href="#__codelineno-13-65"></a>    <span class="k">return</span> <span class="n">report</span>
-<a id="__codelineno-13-66" name="__codelineno-13-66" href="#__codelineno-13-66"></a>
-<a id="__codelineno-13-67" name="__codelineno-13-67" href="#__codelineno-13-67"></a>
-<a id="__codelineno-13-68" name="__codelineno-13-68" href="#__codelineno-13-68"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-<a id="__codelineno-13-69" name="__codelineno-13-69" href="#__codelineno-13-69"></a>    <span class="n">wf</span><span class="o">.</span><span class="n">cli</span><span class="p">()</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="sd">"""convert_era5.py: ERA5 to HEALPix with one array element per task."""</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">reflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Param</span><span class="p">,</span> <span class="n">Result</span><span class="p">,</span> <span class="n">Workflow</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="kn">import</span><span class="w"> </span><span class="nn">grid_doctor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gd</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="n">wf</span> <span class="o">=</span> <span class="n">Workflow</span><span class="p">(</span><span class="s2">"era5-healpix"</span><span class="p">)</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">open_source</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="w">    </span><span class="sd">"""The same lazy source in every job."""</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>    <span class="k">return</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_mfdataset</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">chunks</span><span class="o">=</span><span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="mi">24</span><span class="p">},</span> <span class="n">parallel</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="c1"># Pyramid options: the same for the init and every write element.</span>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="n">PYRAMID</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"conservative"</span><span class="p">}</span>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a><span class="c1"># Not cached: see "Caching" below.</span>
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a><span class="nd">@wf</span><span class="o">.</span><span class="n">job</span><span class="p">(</span><span class="n">cache</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">cpus</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">mem</span><span class="o">=</span><span class="s2">"16G"</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"00:30:00"</span><span class="p">)</span>
+<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a><span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">(</span>
+<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>    <span class="n">source</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Glob of input files"</span><span class="p">)],</span>
+<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a>    <span class="n">target</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Pyramid root, local path or s3://"</span><span class="p">)],</span>
+<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a>    <span class="n">max_level</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Finest HEALPix level"</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">9</span><span class="p">,</span>
+<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a>    <span class="n">time_per_task</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Time steps per array element"</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">72</span><span class="p">,</span>
+<a id="__codelineno-14-29" name="__codelineno-14-29" href="#__codelineno-14-29"></a>    <span class="n">overwrite</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Discard an existing store"</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-14-30" name="__codelineno-14-30" href="#__codelineno-14-30"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">gd</span><span class="o">.</span><span class="n">WriteTask</span><span class="p">]:</span>
+<a id="__codelineno-14-31" name="__codelineno-14-31" href="#__codelineno-14-31"></a>    <span class="n">manifest</span> <span class="o">=</span> <span class="n">open_source</span><span class="p">(</span><span class="n">source</span><span class="p">)</span><span class="o">.</span><span class="n">gd</span><span class="o">.</span><span class="n">init_pyramid_store</span><span class="p">(</span>
+<a id="__codelineno-14-32" name="__codelineno-14-32" href="#__codelineno-14-32"></a>        <span class="n">target</span><span class="p">,</span>
+<a id="__codelineno-14-33" name="__codelineno-14-33" href="#__codelineno-14-33"></a>        <span class="n">max_level</span><span class="p">,</span>
+<a id="__codelineno-14-34" name="__codelineno-14-34" href="#__codelineno-14-34"></a>        <span class="n">split</span><span class="o">=</span><span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="n">time_per_task</span><span class="p">},</span>
+<a id="__codelineno-14-35" name="__codelineno-14-35" href="#__codelineno-14-35"></a>        <span class="c1"># A re-submit continues an existing store; changed parameters fail.</span>
+<a id="__codelineno-14-36" name="__codelineno-14-36" href="#__codelineno-14-36"></a>        <span class="n">if_exists</span><span class="o">=</span><span class="s2">"overwrite"</span> <span class="k">if</span> <span class="n">overwrite</span> <span class="k">else</span> <span class="s2">"resume"</span><span class="p">,</span>
+<a id="__codelineno-14-37" name="__codelineno-14-37" href="#__codelineno-14-37"></a>        <span class="o">**</span><span class="n">PYRAMID</span><span class="p">,</span>
+<a id="__codelineno-14-38" name="__codelineno-14-38" href="#__codelineno-14-38"></a>    <span class="p">)</span>
+<a id="__codelineno-14-39" name="__codelineno-14-39" href="#__codelineno-14-39"></a>    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">manifest</span><span class="o">.</span><span class="n">tasks</span><span class="p">)</span>
+<a id="__codelineno-14-40" name="__codelineno-14-40" href="#__codelineno-14-40"></a>
+<a id="__codelineno-14-41" name="__codelineno-14-41" href="#__codelineno-14-41"></a>
+<a id="__codelineno-14-42" name="__codelineno-14-42" href="#__codelineno-14-42"></a><span class="nd">@wf</span><span class="o">.</span><span class="n">job</span><span class="p">(</span>
+<a id="__codelineno-14-43" name="__codelineno-14-43" href="#__codelineno-14-43"></a>    <span class="n">array</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-14-44" name="__codelineno-14-44" href="#__codelineno-14-44"></a>    <span class="n">array_parallelism</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+<a id="__codelineno-14-45" name="__codelineno-14-45" href="#__codelineno-14-45"></a>    <span class="n">cpus</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
+<a id="__codelineno-14-46" name="__codelineno-14-46" href="#__codelineno-14-46"></a>    <span class="n">mem</span><span class="o">=</span><span class="s2">"64G"</span><span class="p">,</span>
+<a id="__codelineno-14-47" name="__codelineno-14-47" href="#__codelineno-14-47"></a>    <span class="n">time</span><span class="o">=</span><span class="s2">"02:00:00"</span><span class="p">,</span>
+<a id="__codelineno-14-48" name="__codelineno-14-48" href="#__codelineno-14-48"></a>    <span class="n">verify</span><span class="o">=</span><span class="n">gd</span><span class="o">.</span><span class="n">is_task_done</span><span class="p">,</span>
+<a id="__codelineno-14-49" name="__codelineno-14-49" href="#__codelineno-14-49"></a><span class="p">)</span>
+<a id="__codelineno-14-50" name="__codelineno-14-50" href="#__codelineno-14-50"></a><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span>
+<a id="__codelineno-14-51" name="__codelineno-14-51" href="#__codelineno-14-51"></a>    <span class="n">task</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">gd</span><span class="o">.</span><span class="n">WriteTask</span><span class="p">,</span> <span class="n">Result</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="s2">"init"</span><span class="p">)],</span>
+<a id="__codelineno-14-52" name="__codelineno-14-52" href="#__codelineno-14-52"></a>    <span class="n">source</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Glob of input files"</span><span class="p">)],</span>
+<a id="__codelineno-14-53" name="__codelineno-14-53" href="#__codelineno-14-53"></a>    <span class="n">max_level</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Finest HEALPix level"</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">9</span><span class="p">,</span>
+<a id="__codelineno-14-54" name="__codelineno-14-54" href="#__codelineno-14-54"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gd</span><span class="o">.</span><span class="n">WriteTask</span><span class="p">:</span>
+<a id="__codelineno-14-55" name="__codelineno-14-55" href="#__codelineno-14-55"></a>    <span class="k">return</span> <span class="n">open_source</span><span class="p">(</span><span class="n">source</span><span class="p">)</span><span class="o">.</span><span class="n">gd</span><span class="o">.</span><span class="n">write_pyramid_task</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">max_level</span><span class="p">,</span> <span class="o">**</span><span class="n">PYRAMID</span><span class="p">)</span>
+<a id="__codelineno-14-56" name="__codelineno-14-56" href="#__codelineno-14-56"></a>
+<a id="__codelineno-14-57" name="__codelineno-14-57" href="#__codelineno-14-57"></a>
+<a id="__codelineno-14-58" name="__codelineno-14-58" href="#__codelineno-14-58"></a><span class="nd">@wf</span><span class="o">.</span><span class="n">job</span><span class="p">(</span><span class="n">cpus</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mem</span><span class="o">=</span><span class="s2">"4G"</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"00:10:00"</span><span class="p">)</span>
+<a id="__codelineno-14-59" name="__codelineno-14-59" href="#__codelineno-14-59"></a><span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span>
+<a id="__codelineno-14-60" name="__codelineno-14-60" href="#__codelineno-14-60"></a>    <span class="n">done</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">gd</span><span class="o">.</span><span class="n">WriteTask</span><span class="p">],</span> <span class="n">Result</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="s2">"write"</span><span class="p">)],</span>
+<a id="__codelineno-14-61" name="__codelineno-14-61" href="#__codelineno-14-61"></a>    <span class="n">target</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Pyramid root, local path or s3://"</span><span class="p">)],</span>
+<a id="__codelineno-14-62" name="__codelineno-14-62" href="#__codelineno-14-62"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gd</span><span class="o">.</span><span class="n">StoreReport</span><span class="p">:</span>
+<a id="__codelineno-14-63" name="__codelineno-14-63" href="#__codelineno-14-63"></a>    <span class="n">report</span> <span class="o">=</span> <span class="n">gd</span><span class="o">.</span><span class="n">check_pyramid_store</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
+<a id="__codelineno-14-64" name="__codelineno-14-64" href="#__codelineno-14-64"></a>    <span class="n">report</span><span class="o">.</span><span class="n">raise_if_incomplete</span><span class="p">()</span>
+<a id="__codelineno-14-65" name="__codelineno-14-65" href="#__codelineno-14-65"></a>    <span class="k">return</span> <span class="n">report</span>
+<a id="__codelineno-14-66" name="__codelineno-14-66" href="#__codelineno-14-66"></a>
+<a id="__codelineno-14-67" name="__codelineno-14-67" href="#__codelineno-14-67"></a>
+<a id="__codelineno-14-68" name="__codelineno-14-68" href="#__codelineno-14-68"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<a id="__codelineno-14-69" name="__codelineno-14-69" href="#__codelineno-14-69"></a>    <span class="n">wf</span><span class="o">.</span><span class="n">cli</span><span class="p">()</span>
 </code></pre></div>
 <p>Submit and follow it like any reflow workflow:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="gp">$ </span>python<span class="w"> </span>convert_era5.py<span class="w"> </span>submit<span class="w"> </span>--run-dir<span class="w"> </span>/scratch/project/runs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">      </span>--source<span class="w"> </span><span class="s1">'era5/t2m/*.nc'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">      </span>--target<span class="w"> </span>/scratch/project/era5_t2m<span class="w"> </span>--max-level<span class="w"> </span><span class="m">10</span><span class="w"> </span>--time-per-task<span class="w"> </span><span class="m">168</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="gp">$ </span>python<span class="w"> </span>convert_era5.py<span class="w"> </span>status<span class="w"> </span>&lt;run-id&gt;
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="gp">$ </span>python<span class="w"> </span>convert_era5.py<span class="w"> </span>retry<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--task<span class="w"> </span>write<span class="w">   </span><span class="c1"># only the failed elements</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="gp">$ </span>python<span class="w"> </span>convert_era5.py<span class="w"> </span>submit<span class="w"> </span>--run-dir<span class="w"> </span>/scratch/project/runs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">      </span>--source<span class="w"> </span><span class="s1">'era5/t2m/*.nc'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">      </span>--target<span class="w"> </span>/scratch/project/era5_t2m<span class="w"> </span>--max-level<span class="w"> </span><span class="m">10</span><span class="w"> </span>--time-per-task<span class="w"> </span><span class="m">168</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="gp">$ </span>python<span class="w"> </span>convert_era5.py<span class="w"> </span>status<span class="w"> </span>&lt;run-id&gt;
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="gp">$ </span>python<span class="w"> </span>convert_era5.py<span class="w"> </span>retry<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--task<span class="w"> </span>write<span class="w">   </span><span class="c1"># only the failed elements</span>
 </code></pre></div>
 <p>Notes on the design:</p>
 <ul>
@@ -3018,9 +3073,9 @@ a small time range.  With <code>max_workers &gt; 1</code>, reflow runs array ele
 in a process pool.  On Linux the default <em>fork</em> start method can
 deadlock once dask, numba or zarr threads exist in the parent; switch to
 spawn before running locally:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">multiprocessing</span><span class="o">.</span><span class="n">set_start_method</span><span class="p">(</span><span class="s2">"spawn"</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="n">run</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">run_local</span><span class="p">(</span><span class="n">run_dir</span><span class="o">=</span><span class="s2">"/tmp/run"</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">source</span><span class="o">=...</span><span class="p">,</span> <span class="n">target</span><span class="o">=...</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="n">multiprocessing</span><span class="o">.</span><span class="n">set_start_method</span><span class="p">(</span><span class="s2">"spawn"</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="n">run</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">run_local</span><span class="p">(</span><span class="n">run_dir</span><span class="o">=</span><span class="s2">"/tmp/run"</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">source</span><span class="o">=...</span><span class="p">,</span> <span class="n">target</span><span class="o">=...</span><span class="p">)</span>
 </code></pre></div>
 <p>On a cluster every array element is its own process, so this does not
 apply there.</p>
@@ -3173,7 +3228,9 @@ apply there.</p>
 <li>Fan-out writes need one store per level (<code>structure="flat"</code>, the
   default).  <code>init_pyramid_store(..., structure="multiscales")</code> writes
   the template of a single datatree store and returns <code>None</code>; tasks,
-  <code>split</code> and <code>if_exists="resume"</code> are not supported for it yet.</li>
+  <code>split</code>, <code>if_exists="resume"</code> and <code>level_name</code> are not supported for
+  it yet.  To get a datatree from a fan-out write, see
+  <a href="#opening-the-pyramid-as-one-datatree">Opening the pyramid as one datatree</a>.</li>
 <li>Splitting is supported along non-spatial dimensions only.</li>
 <li>All levels of the pyramid must share the length of every split
   dimension.</li>

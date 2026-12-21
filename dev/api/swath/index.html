@@ -1819,7 +1819,7 @@ unbiased merging of overlapping granules downstream.</p>
 array with standard grid-doctor coordinates, CRS variable, and
 attributes, directly consumable by
 <a class="autorefs autorefs-internal" title="            coarsen_healpix(ds, target_level, coarsen_mode=&#x27;auto&#x27;, min_valid_fraction=0.5, valid_fraction=False)" href="../pyramid/#grid_doctor.coarsen_healpix"><code>coarsen_healpix</code></a> and
-<a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a>.  When
+<a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a>.  When
 <em>False</em>, return a compact dataset containing only the touched
 cells (the <code>cell</code> coordinate holds the actual HEALPix
 indices), useful as a per-granule intermediate at high levels;

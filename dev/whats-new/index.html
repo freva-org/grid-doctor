@@ -1342,6 +1342,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v261210-unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        v2612.1.0 (unreleased)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v2612.1.0 (unreleased)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyramids-and-stores" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pyramids and stores
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v261201-unreleased" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1404,7 +1432,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#pyramids-and-stores" class="md-nav__link">
+  <a href="#pyramids-and-stores_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Pyramids and stores
@@ -1479,6 +1507,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v261210-unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        v2612.1.0 (unreleased)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v2612.1.0 (unreleased)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyramids-and-stores" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pyramids and stores
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v261201-unreleased" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1541,7 +1597,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#pyramids-and-stores" class="md-nav__link">
+  <a href="#pyramids-and-stores_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Pyramids and stores
@@ -1601,6 +1657,23 @@ request that changes behaviour adds a line to the section of the coming
 release at the top; that section says <code>(unreleased)</code> until the release
 dates it. Release candidates (<code>vX.Y.ZrcN</code>) share the section of their
 release.</p>
+<h2 id="v261210-unreleased">v2612.1.0 (unreleased)<a class="headerlink" href="#v261210-unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="pyramids-and-stores">Pyramids and stores<a class="headerlink" href="#pyramids-and-stores" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>init_pyramid_store</code> and <code>save_pyramid</code> take <code>level_name</code>, the name
+  of each level store as a format string: <code>"level_{level}.zarr"</code>
+  (default, as before), <code>"level_{level}"</code> or <code>"level_{level:02d}"</code>.</li>
+<li><code>write_pyramid_group</code> writes the group with the <code>multiscales</code> layout
+  above the level stores of a parallel write, so the pyramid opens with
+  <code>xr.open_datatree</code>.</li>
+<li><code>dt.gd</code> also takes the levels listed in the <code>multiscales</code> layout of the
+  root, so a pyramid published by <code>write_pyramid_group</code> works with any
+  <code>level_name</code>.</li>
+<li><code>init_pyramid_store(..., if_exists="overwrite")</code> removes the level
+  stores of the earlier init and the group above them, so a reopened
+  datatree shows only the new levels.  Other files below the path stay.</li>
+<li>grid-doctor needs xarray 2025.7.1 or newer.</li>
+</ul>
 <h2 id="v261201-unreleased">v2612.0.1 (unreleased)<a class="headerlink" href="#v261201-unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h3>
 <ul>
@@ -1643,15 +1716,15 @@ release.</p>
 <li><a class="autorefs autorefs-internal" title="            bin_to_healpix(ds, level, *, agg=&#x27;mean&#x27;, indexing_scheme=&#x27;nested&#x27;, lat_name=None, lon_name=None, source_units=&#x27;auto&#x27;, fill_values=None, min_count=1, with_counts=False, dense=True, ellipsoid=None)" href="../api/swath/#grid_doctor.bin_to_healpix"><code>bin_to_healpix</code></a> bins point data such as
   stations, swaths and trajectories into HEALPix cells.</li>
 </ul>
-<h3 id="pyramids-and-stores">Pyramids and stores<a class="headerlink" href="#pyramids-and-stores" title="Permanent link">&para;</a></h3>
+<h3 id="pyramids-and-stores_1">Pyramids and stores<a class="headerlink" href="#pyramids-and-stores_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><a class="autorefs autorefs-internal" title="            create_healpix_pyramid(ds, max_level=None, min_level=0, *, coarsen_mode=&#x27;auto&#x27;, min_valid_fraction=0.5, valid_fraction=False, **kwargs)" href="../api/pyramid/#grid_doctor.create_healpix_pyramid"><code>create_healpix_pyramid</code></a> builds
   every level from the finest by coarsening nested cells, with
   <code>coarsen_mode</code> and <code>valid_fraction</code> for masked fields.</li>
-<li><a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;)" href="../api/io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a> writes a pyramid to Zarr on
+<li><a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../api/io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a> writes a pyramid to Zarr on
   disk or S3, as one store per level or as a single multiscales store that
   <code>xr.open_datatree</code> opens.</li>
-<li><a class="autorefs autorefs-internal" title="            init_pyramid_store(pyramid, path, s3_options=None, *, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, materialise=None, structure=&#x27;flat&#x27;, split=None, variables_per_task=None, if_exists=&#x27;error&#x27;)" href="../api/parallel/#grid_doctor.init_pyramid_store"><code>init_pyramid_store</code></a> and
+<li><a class="autorefs autorefs-internal" title="            init_pyramid_store(pyramid, path, s3_options=None, *, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, materialise=None, structure=&#x27;flat&#x27;, split=None, variables_per_task=None, if_exists=&#x27;error&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../api/parallel/#grid_doctor.init_pyramid_store"><code>init_pyramid_store</code></a> and
   <a class="autorefs autorefs-internal" title="            write_pyramid_task(pyramid, task, s3_options=None)" href="../api/parallel/#grid_doctor.write_pyramid_task"><code>write_pyramid_task</code></a> split large
   conversions into independent tasks for Slurm array jobs or
   <a href="https://reflow-hpc.org">reflow</a>; a manifest tracks them, workers

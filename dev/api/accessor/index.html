@@ -2653,7 +2653,7 @@ For ring ordering, each lower level is regenerated directly from
     <a class="autorefs autorefs-internal" title="            regrid_to_healpix(ds, level=None, *, indexing_scheme=&#x27;nested&#x27;, method=&#x27;conservative&#x27;, source_units=&#x27;auto&#x27;, weights_path=None, missing_policy=&#x27;renormalize&#x27;, backend=&#x27;auto&#x27;, grid=None, source_kind=&#x27;auto&#x27;, ignore_unmapped=None, large_file=True, prefer_offline=None, nproc=1, esmf_regrid_weightgen=None, keep_intermediates=False, workdir=None, spectral_transform_command=None, cell_chunks=&#x27;auto&#x27;, ellipsoid=None)" href="../remap/#grid_doctor.regrid_to_healpix"><code>regrid_to_healpix</code></a>); coarser
     levels keep that chunk size.  Every level builds on the finest one,
     so write the pyramid with
-    <a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a>, which computes
+    <a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a>, which computes
     all levels in one pass.  Calling <code>.compute()</code> per level instead
     regrids the source once per level.</p>
 
@@ -4173,7 +4173,7 @@ destination cell.</p>
         <p>Plan a fan-out conversion of this dataset into a pyramid store.</p>
 <p>Builds the lazy pyramid with
 <a class="autorefs autorefs-internal" title="            create_healpix_pyramid(ds, max_level=None, min_level=0, *, coarsen_mode=&#x27;auto&#x27;, min_valid_fraction=0.5, valid_fraction=False, **kwargs)" href="../pyramid/#grid_doctor.create_healpix_pyramid"><code>create_healpix_pyramid</code></a> and
-passes it to <a class="autorefs autorefs-internal" title="            init_pyramid_store(pyramid, path, s3_options=None, *, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, materialise=None, structure=&#x27;flat&#x27;, split=None, variables_per_task=None, if_exists=&#x27;error&#x27;)" href="../parallel/#grid_doctor.init_pyramid_store"><code>init_pyramid_store</code></a>,
+passes it to <a class="autorefs autorefs-internal" title="            init_pyramid_store(pyramid, path, s3_options=None, *, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, materialise=None, structure=&#x27;flat&#x27;, split=None, variables_per_task=None, if_exists=&#x27;error&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../parallel/#grid_doctor.init_pyramid_store"><code>init_pyramid_store</code></a>,
 which creates the empty stores and plans the work.  Each task of the
 returned manifest is then written with
 <a class="autorefs autorefs-internal" title="            write_pyramid_task(task, max_level=None, min_level=0, **kwargs)" href="./#grid_doctor.xarray_accessor.DatasetAccessor.write_pyramid_task"><code>write_pyramid_task</code></a>,
@@ -5767,7 +5767,7 @@ coordinates and grid-doctor metadata, marked sparse.</p>
     <div class="doc doc-contents ">
 
         <p>Save HEALPix data as the pyramid level it is.</p>
-<p>Calls <a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a> with this dataset
+<p>Calls <a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a> with this dataset
 as its only level, the level recorded in its HEALPix metadata.  With
 the default <code>structure="flat"</code> it is written to
 <code>&lt;path&gt;/level_&lt;n&gt;.zarr</code>.</p>
@@ -5810,7 +5810,7 @@ other value is treated as a local directory path.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Other arguments to be passed to <a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a>.</p>
+                <p>Other arguments to be passed to <a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a>.</p>
               </div>
             </td>
             <td>
@@ -5962,9 +5962,9 @@ regridded yet.</p>
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>grid_doctor/xarray_accessor.py</code></summary>
-                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-898">898</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-899">899</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-898" name="grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-898"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataTree</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># noqa: D107</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-899" name="grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-899"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_dt</span> <span class="o">=</span> <span class="n">dt</span>
+                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-921">921</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-922">922</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-921" name="grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-921"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataTree</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># noqa: D107</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-922" name="grid_doctor.xarray_accessor.DataTreeAccessor--source--__codelineno-0-922"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_dt</span> <span class="o">=</span> <span class="n">dt</span>
 </code></pre></div></td></tr></table></div>
                   </details>
 
@@ -5992,10 +5992,13 @@ regridded yet.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Save the pyramid with <a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a>.</p>
-<p>The tree's <code>level_&lt;n&gt;</code> groups are the pyramid's levels.  With the
+        <p>Save the pyramid with <a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a>.</p>
+<p>The tree's level groups are the pyramid's levels: <code>level_&lt;n&gt;</code>
+groups, or any names listed in the <code>multiscales</code> layout of the
+root (as written by
+<a class="autorefs autorefs-internal" title="            write_pyramid_group(path, s3_options=None, *, attributes=None, consolidate=True)" href="../parallel/#grid_doctor.write_pyramid_group"><code>write_pyramid_group</code></a>).  With the
 default <code>structure="flat"</code>, each level is written as its own store
-<code>&lt;path&gt;/level_&lt;n&gt;.zarr</code>; with <code>structure="multiscales"</code>, as one
+<code>&lt;path&gt;/level_&lt;n&gt;.zarr</code> (see <code>level_name</code>); with <code>structure="multiscales"</code>, as one
 store with a group per level.</p>
 
 
@@ -6036,7 +6039,7 @@ other value is treated as a local directory path.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Other arguments to be passed to <a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a>.</p>
+                <p>Other arguments to be passed to <a class="autorefs autorefs-internal" title="            save_pyramid(pyramid, path, s3_options=None, *, mode=&#x27;a&#x27;, region=&#x27;auto&#x27;, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, structure=&#x27;flat&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../io/#grid_doctor.save_pyramid"><code>save_pyramid</code></a>.</p>
               </div>
             </td>
             <td>
@@ -6057,61 +6060,67 @@ other value is treated as a local directory path.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>grid_doctor/xarray_accessor.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-925">925</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-926">926</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-927">927</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-928">928</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-929">929</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-930">930</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-931">931</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-932">932</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-933">933</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-934">934</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-935">935</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-936">936</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-937">937</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-938">938</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-939">939</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-940">940</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-941">941</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-942">942</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-943">943</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-944">944</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-945">945</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-946">946</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-947">947</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-948">948</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-949">949</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-950">950</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-951">951</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-952">952</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-925" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-925"></a><span class="k">def</span><span class="w"> </span><span class="nf">save_store</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Unpack</span><span class="p">[</span><span class="n">SaveOptions</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-926" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-926"></a><span class="w">    </span><span class="sd">"""Save the pyramid with [`save_pyramid`][grid_doctor.save_pyramid].</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-927" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-927"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-928" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-928"></a><span class="sd">    The tree's ``level_&lt;n&gt;`` groups are the pyramid's levels.  With the</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-929" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-929"></a><span class="sd">    default ``structure="flat"``, each level is written as its own store</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-930" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-930"></a><span class="sd">    ``&lt;path&gt;/level_&lt;n&gt;.zarr``; with ``structure="multiscales"``, as one</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-931" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-931"></a><span class="sd">    store with a group per level.</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-932" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-932"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-933" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-933"></a><span class="sd">    Parameters</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-934" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-934"></a><span class="sd">    ----------</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-935" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-935"></a><span class="sd">    path:</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-936" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-936"></a><span class="sd">        Target prefix.  An ``"s3://bucket/pyramid"`` URL writes to S3; any</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-937" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-937"></a><span class="sd">        other value is treated as a local directory path.</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-938" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-938"></a><span class="sd">    kwargs:</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-939" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-939"></a><span class="sd">        Other arguments to be passed to [`save_pyramid`][grid_doctor.save_pyramid].</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-940" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-940"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-941" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-941"></a><span class="sd">    Examples</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-942" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-942"></a><span class="sd">    --------</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-943" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-943"></a><span class="sd">    ```python</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-944" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-944"></a><span class="sd">    pyramid = ds.gd.create_healpix_pyramid()</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-945" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-945"></a><span class="sd">    dt = xr.DataTree.from_dict({f"level_{n}": level for n, level in pyramid.items()})</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-946" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-946"></a><span class="sd">    dt.gd.save_store("s3://bucket/t2m.zarr", structure="multiscales")</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-947" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-947"></a><span class="sd">    dt.gd.save_store("/work/ab1234/t2m")                    # one store per level</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-948" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-948"></a><span class="sd">    ```</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-949" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-949"></a><span class="sd">    """</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-950" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-950"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_pyramid</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-951" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-951"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-952" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-952"></a>    <span class="n">save_pyramid</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tree_to_pyramid</span><span class="p">(),</span> <span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-963">963</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-964">964</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-965">965</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-966">966</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-967">967</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-968">968</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-969">969</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-970">970</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-971">971</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-972">972</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-973">973</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-974">974</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-975">975</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-976">976</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-977">977</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-978">978</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-979">979</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-980">980</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-981">981</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-982">982</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-983">983</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-984">984</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-985">985</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-986">986</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-987">987</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-988">988</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-989">989</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-990">990</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-991">991</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-992">992</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-993">993</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-963" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-963"></a><span class="k">def</span><span class="w"> </span><span class="nf">save_store</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Unpack</span><span class="p">[</span><span class="n">SaveOptions</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-964" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-964"></a><span class="w">    </span><span class="sd">"""Save the pyramid with [`save_pyramid`][grid_doctor.save_pyramid].</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-965" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-965"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-966" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-966"></a><span class="sd">    The tree's level groups are the pyramid's levels: ``level_&lt;n&gt;``</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-967" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-967"></a><span class="sd">    groups, or any names listed in the ``multiscales`` layout of the</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-968" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-968"></a><span class="sd">    root (as written by</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-969" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-969"></a><span class="sd">    [`write_pyramid_group`][grid_doctor.write_pyramid_group]).  With the</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-970" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-970"></a><span class="sd">    default ``structure="flat"``, each level is written as its own store</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-971" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-971"></a><span class="sd">    ``&lt;path&gt;/level_&lt;n&gt;.zarr`` (see ``level_name``); with ``structure="multiscales"``, as one</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-972" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-972"></a><span class="sd">    store with a group per level.</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-973" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-973"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-974" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-974"></a><span class="sd">    Parameters</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-975" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-975"></a><span class="sd">    ----------</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-976" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-976"></a><span class="sd">    path:</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-977" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-977"></a><span class="sd">        Target prefix.  An ``"s3://bucket/pyramid"`` URL writes to S3; any</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-978" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-978"></a><span class="sd">        other value is treated as a local directory path.</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-979" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-979"></a><span class="sd">    kwargs:</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-980" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-980"></a><span class="sd">        Other arguments to be passed to [`save_pyramid`][grid_doctor.save_pyramid].</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-981" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-981"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-982" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-982"></a><span class="sd">    Examples</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-983" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-983"></a><span class="sd">    --------</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-984" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-984"></a><span class="sd">    ```python</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-985" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-985"></a><span class="sd">    pyramid = ds.gd.create_healpix_pyramid()</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-986" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-986"></a><span class="sd">    dt = xr.DataTree.from_dict({f"level_{n}": level for n, level in pyramid.items()})</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-987" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-987"></a><span class="sd">    dt.gd.save_store("s3://bucket/t2m.zarr", structure="multiscales")</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-988" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-988"></a><span class="sd">    dt.gd.save_store("/work/ab1234/t2m")                    # one store per level</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-989" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-989"></a><span class="sd">    ```</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-990" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-990"></a><span class="sd">    """</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-991" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-991"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_pyramid</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-992" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-992"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-993" name="grid_doctor.xarray_accessor.DataTreeAccessor.save_store--source--__codelineno-0-993"></a>    <span class="n">save_pyramid</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tree_to_pyramid</span><span class="p">(),</span> <span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -6131,8 +6140,8 @@ other value is treated as a local directory path.</p>
 
         <p>Create the empty stores of the pyramid and plan the work to fill them.</p>
 <p>Step one of a fan-out write; see
-<a class="autorefs autorefs-internal" title="            init_pyramid_store(pyramid, path, s3_options=None, *, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, materialise=None, structure=&#x27;flat&#x27;, split=None, variables_per_task=None, if_exists=&#x27;error&#x27;)" href="../parallel/#grid_doctor.init_pyramid_store"><code>init_pyramid_store</code></a>, which this
-calls with the tree's <code>level_&lt;n&gt;</code> groups as the pyramid.  Each
+<a class="autorefs autorefs-internal" title="            init_pyramid_store(pyramid, path, s3_options=None, *, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, materialise=None, structure=&#x27;flat&#x27;, split=None, variables_per_task=None, if_exists=&#x27;error&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../parallel/#grid_doctor.init_pyramid_store"><code>init_pyramid_store</code></a>, which this
+calls with the tree's level groups as the pyramid.  Each
 task of the returned manifest is then written with
 <a class="autorefs autorefs-internal" title="            write_store_task(task, s3_options=None)" href="./#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task"><code>write_store_task</code></a>.</p>
 
@@ -6174,7 +6183,7 @@ other value is treated as a local directory path.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Options of <a class="autorefs autorefs-internal" title="            init_pyramid_store(pyramid, path, s3_options=None, *, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, materialise=None, structure=&#x27;flat&#x27;, split=None, variables_per_task=None, if_exists=&#x27;error&#x27;)" href="../parallel/#grid_doctor.init_pyramid_store"><code>init_pyramid_store</code></a>,
+                <p>Options of <a class="autorefs autorefs-internal" title="            init_pyramid_store(pyramid, path, s3_options=None, *, zarr_format=2, encoding=None, write_coords=&#x27;auto&#x27;, materialise=None, structure=&#x27;flat&#x27;, split=None, variables_per_task=None, if_exists=&#x27;error&#x27;, level_name=DEFAULT_LEVEL_NAME)" href="../parallel/#grid_doctor.init_pyramid_store"><code>init_pyramid_store</code></a>,
 e.g. <code>split={"time": 72}</code>.</p>
               </div>
             </td>
@@ -6227,75 +6236,75 @@ of work; <code>None</code> for <code>structure="multiscales"</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>grid_doctor/xarray_accessor.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-954">954</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-955">955</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-956">956</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-957">957</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-958">958</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-959">959</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-960">960</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-961">961</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-962">962</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-963">963</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-964">964</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-965">965</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-966">966</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-967">967</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-968">968</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-969">969</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-970">970</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-971">971</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-972">972</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-973">973</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-974">974</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-975">975</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-976">976</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-977">977</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-978">978</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-979">979</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-980">980</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-981">981</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-982">982</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-983">983</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-984">984</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-985">985</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-986">986</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-987">987</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-988">988</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-954" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-954"></a><span class="k">def</span><span class="w"> </span><span class="nf">init_store</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Unpack</span><span class="p">[</span><span class="n">InitStoreOptions</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">PyramidManifest</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-955" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-955"></a><span class="w">    </span><span class="sd">"""Create the empty stores of the pyramid and plan the work to fill them.</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-956" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-956"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-957" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-957"></a><span class="sd">    Step one of a fan-out write; see</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-958" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-958"></a><span class="sd">    [`init_pyramid_store`][grid_doctor.init_pyramid_store], which this</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-959" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-959"></a><span class="sd">    calls with the tree's ``level_&lt;n&gt;`` groups as the pyramid.  Each</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-960" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-960"></a><span class="sd">    task of the returned manifest is then written with</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-961" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-961"></a><span class="sd">    [`write_store_task`][grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task].</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-962" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-962"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-963" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-963"></a><span class="sd">    Parameters</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-964" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-964"></a><span class="sd">    ----------</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-965" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-965"></a><span class="sd">    path:</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-966" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-966"></a><span class="sd">        Target prefix.  An ``"s3://bucket/pyramid"`` URL writes to S3; any</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-967" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-967"></a><span class="sd">        other value is treated as a local directory path.</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-968" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-968"></a><span class="sd">    **kwargs:</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-969" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-969"></a><span class="sd">        Options of [`init_pyramid_store`][grid_doctor.init_pyramid_store],</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-970" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-970"></a><span class="sd">        e.g. ``split={"time": 72}``.</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-971" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-971"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-972" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-972"></a><span class="sd">    Returns</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-973" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-973"></a><span class="sd">    -------</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-974" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-974"></a><span class="sd">    PyramidManifest or None</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-975" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-975"></a><span class="sd">        The plan, with one [`WriteTask`][grid_doctor.WriteTask] per unit</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-976" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-976"></a><span class="sd">        of work; ``None`` for ``structure="multiscales"``.</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-977" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-977"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-978" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-978"></a><span class="sd">    Examples</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-979" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-979"></a><span class="sd">    --------</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-980" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-980"></a><span class="sd">    ```python</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-981" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-981"></a><span class="sd">    manifest = dt.gd.init_store("s3://bucket/tas", split={"time": 72})</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-982" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-982"></a><span class="sd">    for task in manifest.tasks:          # one array-job element each</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-983" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-983"></a><span class="sd">        dt.gd.write_store_task(task)</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-984" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-984"></a><span class="sd">    ```</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-985" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-985"></a><span class="sd">    """</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-986" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-986"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">init_pyramid_store</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-987" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-987"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-988" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-988"></a>    <span class="k">return</span> <span class="n">init_pyramid_store</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tree_to_pyramid</span><span class="p">(),</span> <span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-995"> 995</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-996"> 996</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-997"> 997</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-998"> 998</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-999"> 999</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1000">1000</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1001">1001</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1002">1002</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1003">1003</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1004">1004</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1005">1005</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1006">1006</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1007">1007</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1008">1008</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1009">1009</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1010">1010</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1011">1011</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1012">1012</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1013">1013</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1014">1014</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1015">1015</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1016">1016</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1017">1017</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1018">1018</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1019">1019</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1020">1020</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1021">1021</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1022">1022</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1023">1023</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1024">1024</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1025">1025</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1026">1026</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1027">1027</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1028">1028</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1029">1029</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-995" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-995"></a><span class="k">def</span><span class="w"> </span><span class="nf">init_store</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Unpack</span><span class="p">[</span><span class="n">InitStoreOptions</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">PyramidManifest</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-996" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-996"></a><span class="w">    </span><span class="sd">"""Create the empty stores of the pyramid and plan the work to fill them.</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-997" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-997"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-998" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-998"></a><span class="sd">    Step one of a fan-out write; see</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-999" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-999"></a><span class="sd">    [`init_pyramid_store`][grid_doctor.init_pyramid_store], which this</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1000" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1000"></a><span class="sd">    calls with the tree's level groups as the pyramid.  Each</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1001" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1001"></a><span class="sd">    task of the returned manifest is then written with</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1002" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1002"></a><span class="sd">    [`write_store_task`][grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task].</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1003" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1003"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1004" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1004"></a><span class="sd">    Parameters</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1005" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1005"></a><span class="sd">    ----------</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1006" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1006"></a><span class="sd">    path:</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1007" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1007"></a><span class="sd">        Target prefix.  An ``"s3://bucket/pyramid"`` URL writes to S3; any</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1008" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1008"></a><span class="sd">        other value is treated as a local directory path.</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1009" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1009"></a><span class="sd">    **kwargs:</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1010" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1010"></a><span class="sd">        Options of [`init_pyramid_store`][grid_doctor.init_pyramid_store],</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1011" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1011"></a><span class="sd">        e.g. ``split={"time": 72}``.</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1012" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1012"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1013" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1013"></a><span class="sd">    Returns</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1014" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1014"></a><span class="sd">    -------</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1015" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1015"></a><span class="sd">    PyramidManifest or None</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1016" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1016"></a><span class="sd">        The plan, with one [`WriteTask`][grid_doctor.WriteTask] per unit</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1017" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1017"></a><span class="sd">        of work; ``None`` for ``structure="multiscales"``.</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1018" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1018"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1019" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1019"></a><span class="sd">    Examples</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1020" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1020"></a><span class="sd">    --------</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1021" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1021"></a><span class="sd">    ```python</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1022" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1022"></a><span class="sd">    manifest = dt.gd.init_store("s3://bucket/tas", split={"time": 72})</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1023" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1023"></a><span class="sd">    for task in manifest.tasks:          # one array-job element each</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1024" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1024"></a><span class="sd">        dt.gd.write_store_task(task)</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1025" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1025"></a><span class="sd">    ```</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1026" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1026"></a><span class="sd">    """</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1027" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1027"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">init_pyramid_store</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1028" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1028"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1029" name="grid_doctor.xarray_accessor.DataTreeAccessor.init_store--source--__codelineno-0-1029"></a>    <span class="k">return</span> <span class="n">init_pyramid_store</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tree_to_pyramid</span><span class="p">(),</span> <span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -6315,7 +6324,7 @@ of work; <code>None</code> for <code>structure="multiscales"</code>.</p>
 
         <p>Write one task of a store planned with <code>init_store</code>.</p>
 <p>Calls <a class="autorefs autorefs-internal" title="            write_pyramid_task(pyramid, task, s3_options=None)" href="../parallel/#grid_doctor.write_pyramid_task"><code>write_pyramid_task</code></a> with
-the tree's <code>level_&lt;n&gt;</code> groups as the pyramid; the task's region is
+the tree's level groups as the pyramid; the task's region is
 selected there.</p>
 
 
@@ -6410,65 +6419,65 @@ selected there.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>grid_doctor/xarray_accessor.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-990"> 990</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-991"> 991</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-992"> 992</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-993"> 993</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-994"> 994</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-995"> 995</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-996"> 996</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-997"> 997</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-998"> 998</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-999"> 999</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1000">1000</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1001">1001</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1002">1002</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1003">1003</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1004">1004</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1005">1005</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1006">1006</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1007">1007</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1008">1008</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1009">1009</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1010">1010</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1011">1011</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1012">1012</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1013">1013</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1014">1014</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1015">1015</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1016">1016</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1017">1017</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1018">1018</a></span>
-<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1019">1019</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-990" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-990"></a><span class="k">def</span><span class="w"> </span><span class="nf">write_store_task</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="n">WriteTask</span><span class="p">,</span> <span class="n">s3_options</span><span class="p">:</span> <span class="n">S3Options</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WriteTask</span><span class="p">:</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-991" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-991"></a><span class="w">    </span><span class="sd">"""Write one task of a store planned with ``init_store``.</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-992" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-992"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-993" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-993"></a><span class="sd">    Calls [`write_pyramid_task`][grid_doctor.write_pyramid_task] with</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-994" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-994"></a><span class="sd">    the tree's ``level_&lt;n&gt;`` groups as the pyramid; the task's region is</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-995" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-995"></a><span class="sd">    selected there.</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-996" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-996"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-997" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-997"></a><span class="sd">    Parameters</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-998" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-998"></a><span class="sd">    ----------</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-999" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-999"></a><span class="sd">    task:</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1000" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1000"></a><span class="sd">        The work unit, as taken from ``manifest.tasks``.</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1001" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1001"></a><span class="sd">    s3_options:</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1002" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1002"></a><span class="sd">        Options for :class:`s3fs.S3FileSystem`.</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1003" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1003"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1004" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1004"></a><span class="sd">    Returns</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1005" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1005"></a><span class="sd">    -------</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1006" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1006"></a><span class="sd">    WriteTask</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1007" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1007"></a><span class="sd">        *task* itself, after its data has been written.</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1008" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1008"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1009" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1009"></a><span class="sd">    Examples</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1010" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1010"></a><span class="sd">    --------</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1011" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1011"></a><span class="sd">    ```python</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1012" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1012"></a><span class="sd">    manifest = dt.gd.init_store("/work/ab1234/t2m", split={"time": 240})</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1013" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1013"></a><span class="sd">    for task in manifest.tasks:</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1014" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1014"></a><span class="sd">        dt.gd.write_store_task(task)</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1015" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1015"></a><span class="sd">    ```</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1016" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1016"></a><span class="sd">    """</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1017" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1017"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_pyramid_task</span>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1018" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1018"></a>
-<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1019" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1019"></a>    <span class="k">return</span> <span class="n">write_pyramid_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tree_to_pyramid</span><span class="p">(),</span> <span class="n">task</span><span class="p">,</span> <span class="n">s3_options</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1031">1031</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1032">1032</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1033">1033</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1034">1034</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1035">1035</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1036">1036</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1037">1037</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1038">1038</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1039">1039</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1040">1040</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1041">1041</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1042">1042</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1043">1043</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1044">1044</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1045">1045</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1046">1046</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1047">1047</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1048">1048</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1049">1049</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1050">1050</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1051">1051</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1052">1052</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1053">1053</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1054">1054</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1055">1055</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1056">1056</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1057">1057</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1058">1058</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1059">1059</a></span>
+<span class="normal"><a href="#grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1060">1060</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1031" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1031"></a><span class="k">def</span><span class="w"> </span><span class="nf">write_store_task</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="n">WriteTask</span><span class="p">,</span> <span class="n">s3_options</span><span class="p">:</span> <span class="n">S3Options</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WriteTask</span><span class="p">:</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1032" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1032"></a><span class="w">    </span><span class="sd">"""Write one task of a store planned with ``init_store``.</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1033" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1033"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1034" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1034"></a><span class="sd">    Calls [`write_pyramid_task`][grid_doctor.write_pyramid_task] with</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1035" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1035"></a><span class="sd">    the tree's level groups as the pyramid; the task's region is</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1036" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1036"></a><span class="sd">    selected there.</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1037" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1037"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1038" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1038"></a><span class="sd">    Parameters</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1039" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1039"></a><span class="sd">    ----------</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1040" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1040"></a><span class="sd">    task:</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1041" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1041"></a><span class="sd">        The work unit, as taken from ``manifest.tasks``.</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1042" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1042"></a><span class="sd">    s3_options:</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1043" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1043"></a><span class="sd">        Options for :class:`s3fs.S3FileSystem`.</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1044" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1044"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1045" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1045"></a><span class="sd">    Returns</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1046" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1046"></a><span class="sd">    -------</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1047" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1047"></a><span class="sd">    WriteTask</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1048" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1048"></a><span class="sd">        *task* itself, after its data has been written.</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1049" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1049"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1050" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1050"></a><span class="sd">    Examples</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1051" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1051"></a><span class="sd">    --------</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1052" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1052"></a><span class="sd">    ```python</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1053" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1053"></a><span class="sd">    manifest = dt.gd.init_store("/work/ab1234/t2m", split={"time": 240})</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1054" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1054"></a><span class="sd">    for task in manifest.tasks:</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1055" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1055"></a><span class="sd">        dt.gd.write_store_task(task)</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1056" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1056"></a><span class="sd">    ```</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1057" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1057"></a><span class="sd">    """</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1058" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1058"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_pyramid_task</span>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1059" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1059"></a>
+<a id="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1060" name="grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task--source--__codelineno-0-1060"></a>    <span class="k">return</span> <span class="n">write_pyramid_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tree_to_pyramid</span><span class="p">(),</span> <span class="n">task</span><span class="p">,</span> <span class="n">s3_options</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
