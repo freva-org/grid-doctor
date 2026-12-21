@@ -180,18 +180,18 @@ def test_an_explicit_kind_the_coordinates_do_not_describe_is_refused(grid, kind)
         describe_source(grid(), source_kind=kind, source_units="deg")
 
 
-def test_an_explicit_kind_that_builds_another_mesh_gets_its_own_digest() -> None:
-    as_cells = _curvilinear().assign_coords(
-        lat_vertices=(("y", "x", "nv"), np.zeros((4, 5, 3))),
-        lon_vertices=(("y", "x", "nv"), np.zeros((4, 5, 3))),
-    )
-    unstructured = describe_source(as_cells, source_kind="unstructured", source_units="deg")
-    curvilinear = describe_source(as_cells, source_kind="curvilinear", source_units="deg")
-    auto = describe_source(as_cells, source_units="deg")
-    # The coordinates describe a curvilinear grid: that kind keeps the
-    # pre-policy digest, and building the same coordinates as cells does not.
-    assert curvilinear.digest == auto.digest == curvilinear.geometry_digest
-    assert unstructured.digest != curvilinear.digest
+def test_2d_coordinates_are_curvilinear_whatever_markers_the_dataset_carries() -> None:
+    plain = describe_source(_curvilinear(), source_units="deg")
+    marked = _curvilinear().assign(aux=(("y", "ncells"), np.zeros((4, 2))))
+    marked.aux.attrs["CDI_grid_type"] = "unstructured"
+    assert describe_source(marked, source_units="deg").mesh_policy == plain.mesh_policy
+    on_cells = describe_source(_curvilinear().rename({"x": "ncells"}), source_units="deg")
+    assert on_cells.kind == "curvilinear"
+
+
+def test_unstructured_on_2d_coordinates_is_refused() -> None:
+    with pytest.raises(ValueError, match="source_kind='unstructured' does not fit"):
+        describe_source(_curvilinear(), source_kind="unstructured", source_units="deg")
 
 
 def test_an_unrelated_cell_dimension_does_not_make_a_curvilinear_grid_unstructured() -> None:
@@ -223,3 +223,12 @@ def test_a_description_pickled_with_its_cached_mesh_rebuilds_it() -> None:
     restored.__setstate__(stale)
     assert restored.digest == source.digest
     assert restored.source_mesh.node_lat.max() == fresh_top
+
+
+def test_a_description_pickled_with_kind_auto_is_classified_when_loaded() -> None:
+    source = describe_source(_regular(), source_units="deg")
+    restored = SourceDescription.__new__(SourceDescription)
+    # An earlier release stored kind="auto" unresolved
+    restored.__setstate__({"dataset": source.dataset, "geometry": source.geometry, "kind": "auto"})
+    assert restored.kind == "regular"
+    assert restored.digest == source.digest

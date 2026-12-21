@@ -139,8 +139,11 @@ class SourceDescription:
     def __setstate__(self, state: dict[str, Any]) -> None:  # noqa: D105
         # A description pickled by an earlier release also carries its cached
         # mesh and digest; keep only the fields, so those are rebuilt.
+        # Then check them as a new description is checked, so an old kind="auto"
+        # is resolved.
         for name in ("dataset", "geometry", "kind"):
             object.__setattr__(self, name, state[name])
+        self.__post_init__()
 
     @cached_property
     def _mesh_and_dims(self) -> tuple[PolygonMesh, tuple[str, ...]]:
@@ -198,11 +201,6 @@ class SourceDescription:
         return _source_hash(self.geometry)
 
     @cached_property
-    def _classified_kind(self) -> MeshBuilder:
-        """The kind the coordinates describe, as ``source_kind="auto"`` gives it."""
-        return _classify_source_kind(self.geometry, explicit_kind="auto")
-
-    @cached_property
     def mesh_policy(self) -> tuple[MeshBuilder, int]:
         """The mesh builder of this grid and its [`MESH_POLICY`][grid_doctor.weights.MESH_POLICY] version."""
         kind = cast("MeshBuilder", self.kind)
@@ -219,10 +217,7 @@ class SourceDescription:
         digest at every level, indexing scheme and method.
         """
         builder, version = self.mesh_policy
-        if version == 1 and builder == self._classified_kind:
-            # baseline: identical to the pre-policy digest. An explicit kind
-            # that builds another mesh than the coordinates describe is salted,
-            # so the two meshes never share weight files.
+        if version == 1:  # baseline: identical to the pre-policy digest
             return self.geometry_digest
         salt = f"{self.geometry_digest};mesh={builder}:{version}"
         return hashlib.sha256(salt.encode()).hexdigest()

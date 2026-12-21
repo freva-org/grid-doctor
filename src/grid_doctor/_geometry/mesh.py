@@ -26,7 +26,6 @@ from .coords import (
     _get_unstructured_dim,
     _get_unstructured_vertices,
     _is_unstructured,
-    _is_unstructured_on,
     _to_float64,
 )
 from .healpix import _require_healpix_geo_module
@@ -308,7 +307,7 @@ def _classify_source_kind(
             ``"spectral"``, or for an explicit kind the coordinates do not
             describe (``"regular"`` needs 1-D coordinates on two dimensions,
             ``"curvilinear"`` 2-D coordinates, ``"unstructured"`` cells on one
-            shared dimension or 2-D coordinates).
+            shared dimension).
     """
     if explicit_kind == "spectral":
         raise ValueError("A spectral source must be transformed to a gridpoint grid before it is classified.")
@@ -320,7 +319,9 @@ def _classify_source_kind(
             _get_latlon_names(ds)  # raises, naming the variables found
             raise ValueError("Could not classify the source representation.")
         if layout == "2-D":
-            return "unstructured" if _is_unstructured_on(ds, _latlon_dims(ds)) else "curvilinear"
+            # 2-D coordinates are never built as cells, whatever markers the
+            # dataset carries
+            return "curvilinear"
         return layout
     # An explicit kind must fit the coordinates: building one grid as another would
     # make a different mesh under the same coordinates, e.g. a 1-D grid as curvilinear
@@ -329,7 +330,8 @@ def _classify_source_kind(
     fits = {
         "regular": layout == "regular",
         "curvilinear": layout == "2-D",
-        "unstructured": layout in ("unstructured", "2-D", None),
+        # 2-D coordinates were never built as cells, so that is refused too
+        "unstructured": layout in ("unstructured", None),
     }
     if not fits[explicit_kind]:
         raise ValueError(
@@ -349,12 +351,6 @@ _LAYOUT_TEXT: Final[Mapping[_Layout | None, str]] = MappingProxyType(
         None: "no latitude/longitude coordinates found",
     }
 )
-
-
-def _latlon_dims(ds: xr.Dataset) -> set[str]:
-    """Return the dimensions of the latitude and longitude coordinates of *ds*."""
-    lat_name, lon_name = _get_latlon_names(ds)
-    return {str(dim) for dim in (*ds[lat_name].dims, *ds[lon_name].dims)}
 
 
 def _coordinate_layout(ds: xr.Dataset) -> _Layout | None:

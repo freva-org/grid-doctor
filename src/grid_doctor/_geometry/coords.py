@@ -217,23 +217,6 @@ def _is_unstructured(ds: xr.Dataset) -> bool:
     return any(var.attrs.get("CDI_grid_type") == "unstructured" for var in ds.data_vars.values())
 
 
-def _is_unstructured_on(ds: xr.Dataset, dims: set[str]) -> bool:
-    """Whether the unstructured markers of *ds* apply to the dimensions *dims*.
-
-    Like [`_is_unstructured`][grid_doctor._geometry.coords._is_unstructured],
-    but a marker counts only on the grid's own dimensions: an unstructured
-    dimension name among *dims*, or ``CDI_grid_type=unstructured`` on a
-    variable that uses one of *dims*. An unrelated variable on another
-    dimension does not make the grid unstructured.
-    """
-    if _UNSTRUCTURED_DIMS & dims:
-        return True
-    return any(
-        var.attrs.get("CDI_grid_type") == "unstructured" and dims & {str(dim) for dim in var.dims}
-        for var in ds.data_vars.values()
-    )
-
-
 def _get_unstructured_vertices(ds: xr.Dataset) -> tuple[str | None, str | None]:
     """Return longitude and latitude vertex variable names for *ds*.
 
