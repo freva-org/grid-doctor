@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 
 from ._geometry.coords import get_latlon_resolution
 from ._geometry.healpix import resolution_to_healpix_level
-from .metadata import LEVEL_PREFIX, HealpixMetadata, has_healpix_metadata
+from .metadata import CELL_DIM, LEVEL_PREFIX, HealpixMetadata, PyramidMetadata, has_healpix_metadata
 from .select import _DEFAULT_QUERY_DELTA, attach_cell_coords, select_bbox, select_cells, select_cone
 from .types import (
     ApplyBackend,
@@ -891,6 +891,29 @@ class DatasetAccessor:
         save_pyramid({level: self._ds}, path, **kwargs)
 
 
+def _level_of_group(group: str, name: str | None, ds: xr.Dataset, published: Mapping[str, int | None]) -> int | None:
+    """Return the HEALPix level of a datatree group, ``None`` if it is no level.
+
+    A group listed in the root's ``multiscales`` layout (*published*)
+    takes its level from the layout, or, for a level without HEALPix
+    metadata, from the cell count of a full grid.  Any other group needs
+    a ``level_<n>`` name.
+    """
+    if group in published:
+        level = published[group]
+        if level is not None:
+            return level
+        npix = ds.sizes.get(CELL_DIM)
+        if npix is None or CELL_DIM in ds.variables or npix % 12:
+            return None  # a cell coordinate may mean a regional subset
+        level = (npix // 12).bit_length() // 2
+        return level if 12 * 4**level == npix else None
+    suffix = (name or "").removeprefix(LEVEL_PREFIX)
+    if name and name.startswith(LEVEL_PREFIX) and suffix.isdigit():
+        return int(suffix)
+    return None
+
+
 @xr.register_datatree_accessor(ACCESSOR_NAME)
 class DataTreeAccessor:
     """grid-doctor methods on an ``xarray.DataTree`` pyramid (``dt.gd``)."""
@@ -899,35 +922,53 @@ class DataTreeAccessor:
         self._dt = dt
 
     def _tree_to_pyramid(self) -> dict[int, xr.Dataset]:
-        """Return the tree's ``level_<n>`` groups as ``{n: Dataset}``.
+        """Return the tree's levels as ``{n: Dataset}``.
 
+        The levels are the groups listed in the ``multiscales`` layout of
+        the root attributes (as written by
+        [`write_pyramid_group`][grid_doctor.write_pyramid_group]), whatever
+        their names, and the ``level_<n>`` groups.  A listed level without
+        HEALPix metadata gets its level from its cell count, if it covers
+        the full sphere without a ``cell`` coordinate.
         Coordinates stored in the root (e.g. ``time``) are inherited into
         every level.  Other groups are skipped with a warning.
 
         Raises
         ------
         ValueError
-            If the tree has no ``level_<n>`` group.
+            If the tree has no level, or two groups have the same level.
         """
-        pyramid = {}
+        try:
+            layout = PyramidMetadata.from_attrs(self._dt.attrs)
+        except ValueError:
+            published: dict[str, int | None] = {}
+        else:
+            published = {entry.asset: None if entry.grid is None else entry.grid.level for entry in layout.levels}
+        pyramid: dict[int, xr.Dataset] = {}
+        groups: dict[int, str] = {}
         for leaf in self._dt.leaves:
-            name = leaf.name
-            if not name or not name.startswith(LEVEL_PREFIX):
-                logger.warning("Invalid group name in datatree, skipping: %s", leaf)
+            ds = leaf.to_dataset(inherit=True)
+            group = leaf.relative_to(self._dt)
+            level = _level_of_group(group, leaf.name, ds, published)
+            if level is None:
+                logger.warning("Group %s is no pyramid level, skipping it", leaf.path)
                 continue
-            suffix = name.removeprefix(LEVEL_PREFIX)
-            if suffix.isdigit():
-                pyramid[int(suffix)] = leaf.to_dataset(inherit=True)
+            if level in pyramid:
+                raise ValueError(f"Groups {groups[level]!r} and {group!r} both hold level {level}.")
+            pyramid[level], groups[level] = ds, group
         if not pyramid:
-            raise ValueError(f"DataTree has no {LEVEL_PREFIX}n groups; not a valid grid-doctor structure.")
+            raise ValueError("DataTree has no pyramid levels; not a valid grid-doctor structure.")
         return pyramid
 
     def save_store(self, path: str, **kwargs: Unpack[SaveOptions]) -> None:
         """Save the pyramid with [`save_pyramid`][grid_doctor.save_pyramid].
 
-        The tree's ``level_<n>`` groups are the pyramid's levels.  With the
+        The tree's level groups are the pyramid's levels: ``level_<n>``
+        groups, or any names listed in the ``multiscales`` layout of the
+        root (as written by
+        [`write_pyramid_group`][grid_doctor.write_pyramid_group]).  With the
         default ``structure="flat"``, each level is written as its own store
-        ``<path>/level_<n>.zarr``; with ``structure="multiscales"``, as one
+        ``<path>/level_<n>.zarr`` (see ``level_name``); with ``structure="multiscales"``, as one
         store with a group per level.
 
         Parameters
@@ -956,7 +997,7 @@ class DataTreeAccessor:
 
         Step one of a fan-out write; see
         [`init_pyramid_store`][grid_doctor.init_pyramid_store], which this
-        calls with the tree's ``level_<n>`` groups as the pyramid.  Each
+        calls with the tree's level groups as the pyramid.  Each
         task of the returned manifest is then written with
         [`write_store_task`][grid_doctor.xarray_accessor.DataTreeAccessor.write_store_task].
 
@@ -991,7 +1032,7 @@ class DataTreeAccessor:
         """Write one task of a store planned with ``init_store``.
 
         Calls [`write_pyramid_task`][grid_doctor.write_pyramid_task] with
-        the tree's ``level_<n>`` groups as the pyramid; the task's region is
+        the tree's level groups as the pyramid; the task's region is
         selected there.
 
         Parameters

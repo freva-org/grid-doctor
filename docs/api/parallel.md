@@ -10,7 +10,11 @@ workers, for example as an HPC array job.  The workflow is
 2. every worker calls
    [`write_pyramid_task`][grid_doctor.write_pyramid_task] for its task,
 3. [`check_pyramid_store`][grid_doctor.check_pyramid_store] reports
-   whether all tasks finished.
+   whether all tasks finished,
+4. optionally, [`write_pyramid_group`][grid_doctor.write_pyramid_group]
+   adds the group with the ``multiscales`` layout above the level stores,
+   so the pyramid opens as one datatree (with
+   ``level_name="level_{level}"`` in the init).
 
 The [Parallel writes recipe](../recipes/parallel-writes.md) explains the
 design, the manifest format and a complete reflow workflow.
@@ -22,6 +26,8 @@ design, the manifest format and a complete reflow workflow.
 ::: grid_doctor.write_pyramid_task
 
 ::: grid_doctor.check_pyramid_store
+
+::: grid_doctor.write_pyramid_group
 
 ## Manifest and tasks
 

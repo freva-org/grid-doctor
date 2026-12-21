@@ -202,6 +202,7 @@ class SaveOptions(TypedDict, total=False):
     encoding: PyramidEncoding | None
     write_coords: bool | Literal["auto"]
     structure: Literal["flat", "multiscales"]
+    level_name: str
 
 
 class InitStoreOptions(TypedDict, total=False):
@@ -216,6 +217,7 @@ class InitStoreOptions(TypedDict, total=False):
     split: Mapping[str, int] | None
     variables_per_task: int | None
     if_exists: Literal["error", "resume", "overwrite"]
+    level_name: str
 
 
 class PyramidInitOptions(PyramidOptions, InitStoreOptions, total=False):

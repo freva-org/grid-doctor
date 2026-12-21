@@ -43,7 +43,7 @@ requires-python = ">=3.11"
 # of them.  The conda-forge package installs everything (like ``full``).
 dependencies = [
     "numpy",
-    "xarray>=2025.1",
+    "xarray>=2025.7.1",
     "healpix-geo",
     "scipy",
     "fsspec",
