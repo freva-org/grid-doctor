@@ -258,6 +258,16 @@ def _get_unstructured_dim(ds: xr.Dataset) -> str:
     -------
         ValueError: When the cell dimension cannot be determined.
     """
+    # The cell dimension the centres share, so an unrelated variable on another
+    # dimension (even one named like a cell dimension) is not taken for it.
+    try:
+        lat_name, lon_name = _get_latlon_names(ds)
+    except ValueError:
+        pass
+    else:
+        lat_c, lon_c = ds[lat_name], ds[lon_name]
+        if lat_c.ndim == 1 and lat_c.dims == lon_c.dims:
+            return str(lat_c.dims[0])
     for dim in _UNSTRUCTURED_DIMS:
         if dim in ds.dims:
             return dim

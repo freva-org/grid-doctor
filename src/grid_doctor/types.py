@@ -95,6 +95,9 @@ SourceUnits = Literal["auto", "deg", "rad"]
 SourceKind = Literal["auto", "regular", "curvilinear", "unstructured", "spectral"]
 """Explicit source grid classification."""
 
+MeshBuilder = Literal["regular", "curvilinear", "unstructured"]
+"""The mesh builder a source grid's cells are inferred with."""
+
 Ellipsoid = Literal["sphere", "WGS84"]
 """Reference ellipsoid of the HEALPix geometry, as a ``healpix_geo`` name."""
 

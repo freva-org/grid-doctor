@@ -141,9 +141,10 @@ so a store can be checked from the files alone.
 
 ## Source digest
 
-The file name is the SHA-256 digest of the source grid's geometry. It
-depends only on the cells and their order, so other tools can compute
-the same digest and share weight files with grid-doctor:
+The file name is the SHA-256 digest of the source grid's geometry, salted
+for some grid types (see [Mesh policy](#mesh-policy)). It depends only on
+the cells and their order, so other tools can compute the same digest and
+share weight files with grid-doctor:
 
 1. **Coordinates.** Take the cell-centre latitude and longitude and, if
    present, the cell-vertex latitude and longitude, in degrees. Align
@@ -170,6 +171,29 @@ it defines the columns of the weight matrix. Vertex coordinates are hashed
 instead of a node/connectivity list (`face_nodes`): they describe the same
 cells and need no shared node numbering between tools.
 
+### Mesh policy
+
+The cells of a regular grid, and of a curvilinear grid without bounds, are
+built by grid-doctor (a regular grid's even when it has `lat_bnds`), so their
+shape can change between releases even when the coordinates do not, as when
+the inferred latitude bounds of regular grids were clipped to the poles
+(#149). Weights computed from the old cells must then not be reused. Each
+mesh builder (`regular`, `curvilinear`, `unstructured`) therefore has a
+version in [`MESH_POLICY`][grid_doctor.weights.MESH_POLICY]. At version 1 the
+source digest is the geometry digest above. Above 1 it is
+
+```text
+sha256(f"{geometry_digest};mesh={builder}:{version}")
+```
+
+as a hex string, so bumping a builder renames, and so recomputes, the weight
+files of every grid of that type. The builder is the source kind (see
+[`describe_source`][grid_doctor.weights.describe_source]); a weight file
+records it, its version and the unsalted digest in its `grid_doctor_mesh_builder`,
+`grid_doctor_mesh_policy_version` and `grid_doctor_source_geometry_hash` attributes. Regular grids are at version 2;
+curvilinear and unstructured grids at 1. A test records the mesh each
+builder makes for a fixed grid and fails when it changes without a bump.
+
 Older grid-doctor curvilinear files may record the wrong source dimension
 order. When applying one, supply the original coordinates in the dataset or
 via `grid=` so grid-doctor can verify their order against the stored digest.
@@ -188,6 +212,8 @@ latitude coordinate's array order.
 ::: grid_doctor.weights.describe_source
 
 ::: grid_doctor.weights.SourceDescription
+
+::: grid_doctor.weights.MESH_POLICY
 
 ::: grid_doctor.weights.WeightsRef
 

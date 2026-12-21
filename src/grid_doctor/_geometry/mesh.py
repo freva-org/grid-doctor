@@ -9,15 +9,19 @@ backends turn into ESMF meshes.
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Final, Literal
 
 import numpy as np
 import xarray as xr
 
 from ..metadata import HealpixGrid
-from ..types import FloatArray, Int64Array, IntArray, SourceKind, SourceUnits
+from ..types import FloatArray, Int64Array, IntArray, MeshBuilder, SourceKind, SourceUnits
 from .coords import (
     _get_latlon_arrays,
+    _get_latlon_names,
     _get_spatial_dims,
     _get_unstructured_dim,
     _get_unstructured_vertices,
@@ -277,15 +281,20 @@ def _looks_global(
 def _classify_source_kind(
     ds: xr.Dataset,
     *,
-    explicit_kind: SourceKind,
-) -> SourceKind:
-    """Classify the source grid representation.
+    explicit_kind: SourceKind = "auto",
+) -> MeshBuilder:
+    """Classify the source grid representation, which names its mesh builder.
+
+    This is the one classification of a source grid: the source mesh is
+    built, and the source digest salted, by the kind it returns.
 
     Parameters
     -------
         ds: Source geometry dataset.
-        explicit_kind: Caller-specified kind; returned as-is unless
-            ``"auto"``.
+        explicit_kind: Caller-specified kind; returned when it fits the
+            latitude/longitude coordinates, classified from them when
+            ``"auto"``. ``"spectral"`` is resolved to a gridpoint kind
+            before this point.
 
     Returns
     -------
@@ -294,18 +303,74 @@ def _classify_source_kind(
 
     Raises
     -------
-        ValueError: When automatic classification fails.
+        ValueError: When automatic classification fails, for an explicit
+            ``"spectral"``, or for an explicit kind the coordinates do not
+            describe (``"regular"`` needs 1-D coordinates on two dimensions,
+            ``"curvilinear"`` 2-D coordinates, ``"unstructured"`` cells on one
+            shared dimension).
     """
-    if explicit_kind != "auto":
-        return explicit_kind
-    if _is_unstructured(ds):
-        return "unstructured"
-    lat, _ = _get_latlon_arrays(ds)
-    if lat.ndim == 1:
-        return "regular"
+    if explicit_kind == "spectral":
+        raise ValueError("A spectral source must be transformed to a gridpoint grid before it is classified.")
+    layout = _coordinate_layout(ds)
+    if explicit_kind == "auto":
+        if layout is None:
+            if _is_unstructured(ds):
+                return "unstructured"
+            _get_latlon_names(ds)  # raises, naming the variables found
+            raise ValueError("Could not classify the source representation.")
+        if layout == "2-D":
+            # 2-D coordinates are never built as cells, whatever markers the
+            # dataset carries
+            return "curvilinear"
+        return layout
+    # An explicit kind must fit the coordinates: building one grid as another would
+    # make a different mesh under the same coordinates, e.g. a 1-D grid as curvilinear
+    # loses the longitude seam, and centres on one shared dimension read as regular
+    # become an N x N product.
+    fits = {
+        "regular": layout == "regular",
+        "curvilinear": layout == "2-D",
+        # 2-D coordinates were never built as cells, so that is refused too
+        "unstructured": layout in ("unstructured", None),
+    }
+    if not fits[explicit_kind]:
+        raise ValueError(
+            f"source_kind={explicit_kind!r} does not fit the source coordinates "
+            f"({_LAYOUT_TEXT[layout]}); use source_kind='auto' or the kind they describe."
+        )
+    return explicit_kind
+
+
+_Layout = Literal["regular", "unstructured", "2-D"]
+
+_LAYOUT_TEXT: Final[Mapping[_Layout | None, str]] = MappingProxyType(
+    {
+        "regular": "1-D latitude and longitude on two dimensions",
+        "unstructured": "1-D latitude and longitude on one shared dimension",
+        "2-D": "2-D latitude and longitude",
+        None: "no latitude/longitude coordinates found",
+    }
+)
+
+
+def _coordinate_layout(ds: xr.Dataset) -> _Layout | None:
+    """Return the layout of the latitude and longitude coordinates of *ds*.
+
+    ``"regular"`` for 1-D coordinates on two dimensions, ``"unstructured"`` for
+    1-D coordinates on one shared dimension, ``"2-D"`` for 2-D coordinates, and
+    *None* when no latitude/longitude coordinates are found. Only the
+    coordinates are read, so an unrelated variable does not change it.
+    """
+    try:
+        lat_name, lon_name = _get_latlon_names(ds)
+    except ValueError:
+        return None
+    lat, lon = ds[lat_name], ds[lon_name]
+    if lat.ndim == 1 and lon.ndim == 1:
+        return "unstructured" if lat.dims == lon.dims else "regular"
     if lat.ndim == 2:
-        return "curvilinear"
-    raise ValueError("Could not classify the source representation.")
+        return "2-D"
+    raise ValueError("Could not classify the source representation: latitude/longitude coordinates must be 1-D or 2-D.")
 
 
 # ===================================================================
@@ -638,6 +703,7 @@ def _source_mesh(
     ds: xr.Dataset,
     *,
     source_units: SourceUnits,
+    kind: SourceKind = "auto",
 ) -> tuple[PolygonMesh, tuple[str, ...]]:
     """Construct the compact source mesh from the dataset geometry.
 
@@ -646,12 +712,16 @@ def _source_mesh(
     [`_curvilinear_grid_mesh`][grid_doctor._geometry.mesh._curvilinear_grid_mesh],
     or
     [`_corner_mesh_from_arrays`][grid_doctor._geometry.mesh._corner_mesh_from_arrays]
-    depending on the coordinate layout.
+    by the kind of the source grid.
 
     Parameters
     -------
         ds: Source geometry dataset.
         source_units: Angular unit convention.
+        kind: The kind of the source grid, as
+            [`_classify_source_kind`][grid_doctor._geometry.mesh._classify_source_kind]
+            returns it; classified from *ds* when ``"auto"``. A kind that was
+            already classified is passed, so the grid is not classified again.
 
     Returns
     -------
@@ -663,7 +733,8 @@ def _source_mesh(
         ValueError: When the grid type cannot be handled or required
             vertex coordinates are missing.
     """
-    if _is_unstructured(ds):
+    builder = _classify_source_kind(ds, explicit_kind=kind)
+    if builder == "unstructured":
         lon_name, lat_name = _get_unstructured_vertices(ds)
         if lon_name is None or lat_name is None:
             raise ValueError(
@@ -683,11 +754,11 @@ def _source_mesh(
     lon = _normalise_angle_units(lon, source_units)
     y_dim, x_dim = _get_spatial_dims(ds)
 
-    if lat.ndim == 1:
+    if builder == "regular":
+        if lat.ndim != 1 or lon.ndim != 1:
+            raise ValueError("A regular source grid needs 1-D latitude and longitude coordinates.")
         return _regular_grid_mesh(lat, lon), (y_dim, x_dim)
-    if lat.ndim == 2:
-        return _curvilinear_grid_mesh(lat, _canonical_lon(lon)), (y_dim, x_dim)
-    raise ValueError("Latitude/longitude coordinates must be 1-D or 2-D.")
+    return _curvilinear_grid_mesh(lat, _canonical_lon(lon)), (y_dim, x_dim)
 
 
 # ===================================================================
