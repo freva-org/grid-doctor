@@ -24,6 +24,8 @@ release.
   datatree shows only the new levels.  Other files below the path stay.
 - grid-doctor needs xarray 2025.7.1 or newer.
 
+## v2612.0.1 (unreleased)
+
 ### Installation
 
 - A plain `pip install grid-doctor` now installs only the remapping core.

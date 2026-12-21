@@ -38,10 +38,12 @@ classifiers = [
     "Topic :: Scientific/Engineering :: GIS",
 ]
 requires-python = ">=3.11"
+# The base install remaps, coarsens, selects and bins.  Writing stores,
+# S3 access and the faster Numba kernels come with extras; ``full`` has all
+# of them.  The conda-forge package installs everything (like ``full``).
 dependencies = [
     "numpy",
     "xarray>=2025.7.1",
-    "requests",
     "healpix-geo",
     "scipy",
     "fsspec",

@@ -39,10 +39,7 @@ if TYPE_CHECKING:
 
 from ._geometry.coords import get_latlon_resolution
 from ._geometry.healpix import resolution_to_healpix_level
-from .io import init_pyramid_store, save_pyramid, write_pyramid_task
 from .metadata import CELL_DIM, LEVEL_PREFIX, HealpixMetadata, PyramidMetadata, has_healpix_metadata
-from .pyramid import create_healpix_pyramid
-from .remap import apply_weight_file, compute_healpix_weights, regrid_to_healpix
 from .select import _DEFAULT_QUERY_DELTA, attach_cell_coords, select_bbox, select_cells, select_cone
 from .types import (
     ApplyBackend,
@@ -890,7 +887,8 @@ class DatasetAccessor:
             )
         level = HealpixMetadata.from_dataset(self._ds).grid.level
         from .io import save_pyramid
-	save_pyramid({level: self._ds}, path, **kwargs)
+
+        save_pyramid({level: self._ds}, path, **kwargs)
 
 
 def _level_of_group(group: str, name: str | None, ds: xr.Dataset, published: Mapping[str, int | None]) -> int | None:
@@ -924,7 +922,7 @@ class DataTreeAccessor:
         self._dt = dt
 
     def _tree_to_pyramid(self) -> dict[int, xr.Dataset]:
-        """Return the tree's ``level_<n>`` groups as ``{n: Dataset}``.
+        """Return the tree's levels as ``{n: Dataset}``.
 
         The levels are the groups listed in the ``multiscales`` layout of
         the root attributes (as written by
@@ -990,6 +988,8 @@ class DataTreeAccessor:
         dt.gd.save_store("/work/ab1234/t2m")                    # one store per level
         ```
         """
+        from .io import save_pyramid
+
         save_pyramid(self._tree_to_pyramid(), path, **kwargs)
 
     def init_store(self, path: str, **kwargs: Unpack[InitStoreOptions]) -> PyramidManifest | None:
@@ -1024,6 +1024,8 @@ class DataTreeAccessor:
             dt.gd.write_store_task(task)
         ```
         """
+        from .io import init_pyramid_store
+
         return init_pyramid_store(self._tree_to_pyramid(), path, **kwargs)
 
     def write_store_task(self, task: WriteTask, s3_options: S3Options | None = None) -> WriteTask:
@@ -1053,6 +1055,8 @@ class DataTreeAccessor:
             dt.gd.write_store_task(task)
         ```
         """
+        from .io import write_pyramid_task
+
         return write_pyramid_task(self._tree_to_pyramid(), task, s3_options)
 
 
