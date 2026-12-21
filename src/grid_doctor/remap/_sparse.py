@@ -144,13 +144,15 @@ _warned_no_numba = False
 
 
 def _note_scipy_fallback() -> None:
-    """Log once that the Numba kernel would be faster."""
+    """Warn once that the Numba kernel would be faster and leaner."""
     global _warned_no_numba  # noqa: PLW0603
     if not _warned_no_numba:
         _warned_no_numba = True
-        logger.info(
+        logger.warning(
             "Numba is not installed; applying weights with SciPy, which is slower "
-            "for single fields. Install it with: pip install 'grid-doctor[fast]'"
+            "and needs several times the size of each field as extra memory "
+            "(about 20 times what Numba needs). For high-resolution data, or many "
+            "Dask tasks at once, install it with: pip install 'grid-doctor[fast]'"
         )
 
 

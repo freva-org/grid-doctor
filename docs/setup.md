@@ -77,16 +77,23 @@ use. The conda-forge package always includes all of them.
 
 | Extra | Adds | For |
 |---|---|---|
-| `zarr` | zarr, numcodecs | Writing pyramids to Zarr stores on disk |
+| `zarr` | zarr 3, numcodecs | Writing pyramids to Zarr stores on disk |
 | `s3` | `zarr` and s3fs | Writing to S3 |
-| `fast` | Numba | Faster weight application for single fields |
+| `fast` | Numba | Faster, leaner weight application; recommended for high-resolution data |
 | `scripts` | requests | Download helpers in `grid_doctor.cli` |
 | `full` | all of the above | |
 | `gpu` | CuPy | Applying weights on a GPU |
 
-A function whose extra is missing says which one to install. Without
-`fast`, weights are applied with SciPy: same result, slower for single
-fields.
+A function whose extra is missing says which one to install. Writing
+stores needs zarr 3; with zarr 2 installed, grid-doctor stops before
+writing anything and says to upgrade.
+
+Without `fast`, weights are applied with SciPy. The result is the same,
+but it is slower and needs several times the size of each field as extra
+memory, about 20 times what Numba needs. With high-resolution data or
+many Dask tasks at once, that can run a job out of memory, so install
+`fast` there. grid-doctor logs a warning once when it falls back to
+SciPy.
 
 Release candidates are published to PyPI only. pip and uv install them
 only when asked (`pip install --pre grid-doctor`). The latest

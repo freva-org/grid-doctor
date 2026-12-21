@@ -125,3 +125,21 @@ def test_local_store_needs_no_s3fs() -> None:
         """,
     )
     assert_ok(result)
+
+
+def test_zarr_2_stops_before_any_write() -> None:
+    """With zarr 2 installed, the store code refuses to load at all."""
+    result = run_without(
+        (),
+        """
+        import sys, types
+        old = types.ModuleType("zarr")
+        old.__version__ = "2.18.7"
+        sys.modules["zarr"] = old
+        import grid_doctor as gd
+        gd.save_pyramid
+        """,
+    )
+    assert result.returncode != 0
+    assert "zarr>=3, but zarr 2.18.7 is installed" in result.stderr, result.stderr
+    assert "grid-doctor[zarr]" in result.stderr
