@@ -14,6 +14,13 @@
 The public names are re-exported from ``grid_doctor``.
 """
 
+# ruff: noqa: E402  (the zarr check has to run before the submodules import zarr)
+from .._optional import require
+
+# Check the version too: zarr 2 imports fine, but a write with it can fail
+# halfway and leave a store partly updated.
+require("zarr", extra="zarr", feature="Writing HEALPix stores (grid_doctor.io)", min_version="3")
+
 from ._fanout import (
     IncompleteStoreError,
     StaleTaskError,

@@ -38,18 +38,16 @@ classifiers = [
     "Topic :: Scientific/Engineering :: GIS",
 ]
 requires-python = ">=3.11"
+# The base install remaps, coarsens, selects and bins.  Writing stores,
+# S3 access and the faster Numba kernels come with extras; ``full`` has all
+# of them.  The conda-forge package installs everything (like ``full``).
 dependencies = [
     "numpy",
     "xarray>=2025.1",
-    "requests",
     "healpix-geo",
-    "zarr>=3",
-    "s3fs",
     "scipy",
     "fsspec",
-    "numcodecs",
     "dask[array]",
-    "numba",
     "numpy_groupies",
     "h5netcdf[h5py]",
     "platformdirs>=3",
@@ -58,8 +56,14 @@ dependencies = [
 
 
 [project.optional-dependencies]
+zarr = ["zarr>=3", "numcodecs"]
+s3 = ["grid-doctor[zarr]", "s3fs"]
+fast = ["numba"]
+scripts = ["requests"]
+full = ["grid-doctor[s3,fast,scripts]"]
 gpu = ["cupy"]
 dev = [
+    "grid-doctor[full]",
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "mypy>=1.0",
@@ -70,6 +74,7 @@ dev = [
     "types-requests",
 ]
 tests = [
+    "grid-doctor[full]",
     "pytest",
     "pytest-env",
     "mock",
@@ -91,7 +96,7 @@ docs = [
     "mkdocstrings[python]>=0.27",
     "pymdown-extensions>=10.0",
 ]
-all = [
+dev-all = [
     "grid-doctor[dev,tests,docs]",
 ]
 
@@ -262,7 +267,7 @@ commands =
 
 [testenv:types]
 description = Run mypy in strict mode
-deps = -e .
+deps = -e .[full]
     mypy>=1.11
     types-requests
     numpy
