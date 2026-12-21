@@ -39,12 +39,14 @@ import numpy as np
 import numpy.typing as npt
 from scipy.sparse import coo_matrix, csr_matrix
 
+from .._optional import is_available, require
 from ..types import ApplyBackend, FloatArray, Int64Array, IntArray, MissingPolicy
 
 #: A fused sparse-apply kernel: ``(indptr, indices, data, values, out)``.
 _Kernel = Callable[[IntArray, IntArray, FloatArray, FloatArray, FloatArray], None]
 
 if TYPE_CHECKING:
+    import numba
     from scipy.sparse import csr_array
 
 logger = logging.getLogger(__name__)
@@ -129,14 +131,30 @@ def extract_sparse_weights(
 # Optional Numba fused kernel
 # ===================================================================
 
-_HAS_NUMBA = False
+# Numba (``grid-doctor[fast]``) is imported when the kernels are first
+# compiled, not with this module: it is large and slow to import.
 
-try:
-    import numba
 
-    _HAS_NUMBA = True
-except ModuleNotFoundError:  # pragma: no cover
-    pass
+def _numba_available() -> bool:
+    """Tell whether Numba is installed, without importing it."""
+    return is_available("numba")
+
+
+_warned_no_numba = False
+
+
+def _note_scipy_fallback() -> None:
+    """Warn once that the Numba kernel would be faster and leaner."""
+    global _warned_no_numba  # noqa: PLW0603
+    if not _warned_no_numba:
+        _warned_no_numba = True
+        logger.warning(
+            "Numba is not installed; applying weights with SciPy, which is slower "
+            "and needs two to three times the size of each field as extra memory "
+            "(over ten times what Numba needs). For high-resolution data, or many "
+            "Dask tasks at once, install it with: pip install 'grid-doctor[fast]'"
+        )
+
 
 _HAS_CUPY = False
 
@@ -168,8 +186,10 @@ def _build_numba_kernels() -> dict[tuple[str, bool], _Kernel] | None:
         Kernels keyed by ``(missing_policy, parallel)``, or ``None``
         when Numba is not available.
     """
-    if not _HAS_NUMBA:
+    global numba  # noqa: PLW0603
+    if not _numba_available():
         return None
+    import numba
 
     def _numba_renormalize(
         indptr: npt.NDArray[np.int32],
@@ -246,8 +266,8 @@ def _compile(func: _Kernel, *, parallel: bool) -> _Kernel:
     )
     variant.__qualname__ = f"{func.__qualname__}_{suffix}"
     if parallel:
-        return numba.njit(parallel=True, cache=True)(variant)
-    return numba.njit(nogil=True, cache=True)(variant)
+        return cast(_Kernel, numba.njit(parallel=True, cache=True)(variant))
+    return cast(_Kernel, numba.njit(nogil=True, cache=True)(variant))
 
 
 # Lazy singleton, compiled on first call.
@@ -289,7 +309,8 @@ def _apply_numba_single(
     """
     kernels = _get_numba_kernels()
     if kernels is None:
-        raise RuntimeError("Numba is not available.")
+        require("numba", extra="fast", feature="backend='numba'")
+        raise RuntimeError("Numba is not available.")  # pragma: no cover
 
     policy = "propagate" if missing_policy == "propagate" else "renormalize"
     kernel = kernels[(policy, parallel)]
@@ -313,6 +334,31 @@ def _support_weights(matrix: csr_matrix) -> csr_matrix:
     return matrix
 
 
+_row_sum_cache: dict[int, FloatArray] = {}
+_row_sum_lock = Lock()
+
+
+def _row_sums(matrix: csr_matrix) -> FloatArray:
+    """Return the sum of each row's weights, cached per matrix.
+
+    Computed as ``matrix @ ones`` so the additions happen in the same
+    order as in the weighted product: dividing by it gives the same bits
+    as dividing by ``matrix @ valid`` when nothing is missing
+    (``matrix.sum(axis=1)`` adds in a different order and does not).
+
+    Like the GPU cache, this treats the weight matrix as read-only.  The
+    entry is dropped when the matrix is garbage-collected.
+    """
+    key = id(matrix)
+    with _row_sum_lock:
+        sums = _row_sum_cache.get(key)
+        if sums is None:
+            sums = np.asarray(matrix @ np.ones(matrix.shape[1]), dtype=np.float64)
+            _row_sum_cache[key] = sums
+            weakref.finalize(matrix, _row_sum_cache.pop, key, None)
+        return sums
+
+
 def _apply_scipy_batched(
     matrix: csr_matrix,
     values_2d: FloatArray,
@@ -331,10 +377,30 @@ def _apply_scipy_batched(
         Remapped fields, shape ``(n_batch, n_target)``.
     """
     valid = np.isfinite(values_2d)
-    filled = np.where(valid, values_2d, 0.0)
+    if valid.all():
+        # Nothing missing, the usual case: skip the zero-filled copy and the
+        # float64 copy of the mask, which together cost about three times
+        # the size of the input.  The results are bit-identical.
+        del valid
+        weighted = np.asarray(matrix @ values_2d.T, dtype=np.float64).T
+        if missing_policy == "propagate":
+            footprint = _support_weights(matrix)
+            weighted[:, footprint.indptr[:-1] == footprint.indptr[1:]] = np.nan
+            return weighted
+        support_1d = _row_sums(matrix)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            weighted /= support_1d[np.newaxis, :]
+        weighted[:, support_1d == 0.0] = np.nan
+        return weighted
+
+    # Fill in the type SciPy computes in, so it does not make a second,
+    # upcast copy of the filled values for the product.
+    filled = np.zeros(values_2d.shape, dtype=np.result_type(matrix.dtype, values_2d.dtype))
+    np.copyto(filled, values_2d, where=valid)
 
     # Single batched sparse matmul: (n_target, n_source) @ (n_source, n_batch)
     weighted = np.asarray(matrix @ filled.T, dtype=np.float64).T
+    del filled  # free it before the mask products below
 
     if missing_policy == "propagate":
         footprint = _support_weights(matrix)
@@ -538,7 +604,9 @@ def apply_weights_nd(
 
     # --- Backend dispatch ---
     use_cupy = backend == "cupy" or (backend == "auto" and _cupy_available())
-    use_numba = not use_cupy and (backend == "numba" or (backend == "auto" and n_batch == 1 and _HAS_NUMBA))
+    use_numba = not use_cupy and (backend == "numba" or (backend == "auto" and n_batch == 1 and _numba_available()))
+    if backend == "auto" and not use_cupy and n_batch == 1 and not use_numba:
+        _note_scipy_fallback()
 
     if use_cupy:
         result_2d = _apply_cupy_batched(matrix, flat_2d, missing_policy)

@@ -24,6 +24,20 @@ release.
   datatree shows only the new levels.  Other files below the path stay.
 - grid-doctor needs xarray 2025.7.1 or newer.
 
+### Installation
+
+- A plain `pip install grid-doctor` now installs only the remapping core.
+  Zarr, S3, Numba and requests moved to the extras `zarr`, `s3`, `fast`
+  and `scripts`; `pip install "grid-doctor[full]"` installs all of them,
+  as before. The conda-forge package is unchanged. A function whose extra
+  is missing says which one to install, and writing stores with zarr 2
+  installed stops before any write and asks for zarr 3. Without Numba,
+  weights are applied with SciPy, which needs much more memory; a warning
+  says so once. See [Extras](setup.md#extras).
+- `import grid_doctor` is about ten times faster: storage, remapping and
+  pyramid code load when first used.
+- The `all` extra (development tools) is now called `dev-all`.
+
 ### Fixes
 
 - The cells inferred for a regular latitude/longitude grid without bounds

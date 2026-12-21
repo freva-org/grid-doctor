@@ -47,7 +47,7 @@ def test_regrid_to_healpix_passes_arguments(monkeypatch: pytest.MonkeyPatch) -> 
     level = 1
     ds = xr.Dataset()
     fake_regrid = mock.MagicMock()
-    monkeypatch.setattr(xarray_accessor, "regrid_to_healpix", fake_regrid)
+    monkeypatch.setattr("grid_doctor.remap.regrid_to_healpix", fake_regrid)
 
     ds.gd.regrid_to_healpix(level)
 
@@ -80,7 +80,7 @@ def test_create_healpix_pyramid_passes_arguments(monkeypatch: pytest.MonkeyPatch
     min_level = 1
     ds = xr.Dataset()
     fake_create = mock.MagicMock()
-    monkeypatch.setattr(xarray_accessor, "create_healpix_pyramid", fake_create)
+    monkeypatch.setattr("grid_doctor.pyramid.create_healpix_pyramid", fake_create)
 
     ds.gd.create_healpix_pyramid(
         max_level=None,
@@ -102,7 +102,7 @@ def test_compute_healpix_weights_passes_arguments(monkeypatch: pytest.MonkeyPatc
     level = 1
     ds = xr.Dataset()
     fake_compute = mock.MagicMock()
-    monkeypatch.setattr(xarray_accessor, "compute_healpix_weights", fake_compute)
+    monkeypatch.setattr("grid_doctor.remap.compute_healpix_weights", fake_compute)
 
     ds.gd.compute_healpix_weights(level)
 
@@ -133,7 +133,7 @@ def test_apply_weight_file_passes_arguments(monkeypatch: pytest.MonkeyPatch) -> 
     weights_path = "no/where"
     ds = xr.Dataset()
     fake_apply = mock.MagicMock()
-    monkeypatch.setattr(xarray_accessor, "apply_weight_file", fake_apply)
+    monkeypatch.setattr("grid_doctor.remap.apply_weight_file", fake_apply)
 
     ds.gd.apply_weight_file(weights_path)
 
@@ -377,7 +377,7 @@ class TestDataTreeAccessor:
         pyramid = self._make_pyramid()
         dt = xr.DataTree.from_dict({f"level_{level}": ds for level, ds in pyramid.items()})
         fake_init = mock.MagicMock()
-        monkeypatch.setattr(xarray_accessor, "init_pyramid_store", fake_init)
+        monkeypatch.setattr("grid_doctor.io.init_pyramid_store", fake_init)
 
         dt.gd.init_store("some/where", split={"time": 10}, if_exists="resume")
 
@@ -419,7 +419,7 @@ class TestPyramidFanoutFromSource:
 
     def test_fanout_matches_save_pyramid(self, tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
         seen: list[int] = []
-        monkeypatch.setattr(xarray_accessor, "create_healpix_pyramid", self._fake_pyramid(seen))
+        monkeypatch.setattr("grid_doctor.pyramid.create_healpix_pyramid", self._fake_pyramid(seen))
         source = self._source()
 
         manifest = source.gd.init_pyramid_store(str(tmp_path / "fanout"), max_level=1, split={"time": 50})
@@ -477,8 +477,8 @@ class TestPyramidFanoutFromSource:
     def test_options_go_to_the_right_function(self, monkeypatch: pytest.MonkeyPatch) -> None:
         fake_build = mock.MagicMock(return_value={})
         fake_init = mock.MagicMock()
-        monkeypatch.setattr(xarray_accessor, "create_healpix_pyramid", fake_build)
-        monkeypatch.setattr(xarray_accessor, "init_pyramid_store", fake_init)
+        monkeypatch.setattr("grid_doctor.pyramid.create_healpix_pyramid", fake_build)
+        monkeypatch.setattr("grid_doctor.io.init_pyramid_store", fake_init)
         source = self._source()
 
         source.gd.init_pyramid_store(
@@ -491,8 +491,8 @@ class TestPyramidFanoutFromSource:
     def test_write_task_subsets_the_source(self, monkeypatch: pytest.MonkeyPatch) -> None:
         fake_build = mock.MagicMock(return_value={})
         fake_write = mock.MagicMock(side_effect=lambda pyramid, task, s3: task)
-        monkeypatch.setattr(xarray_accessor, "create_healpix_pyramid", fake_build)
-        monkeypatch.setattr(xarray_accessor, "write_pyramid_task", fake_write)
+        monkeypatch.setattr("grid_doctor.pyramid.create_healpix_pyramid", fake_build)
+        monkeypatch.setattr("grid_doctor.io.write_pyramid_task", fake_write)
         task = mock.MagicMock()
         task.isel.return_value = {"time": slice(25, 50), "level_only_dim": slice(0, 1)}
         source = self._source()

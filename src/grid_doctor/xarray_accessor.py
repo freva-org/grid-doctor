@@ -180,6 +180,8 @@ class DatasetAccessor:
         hpx = ocean.gd.regrid_to_healpix(8, missing_policy="propagate")
         ```
         """
+        from .remap import regrid_to_healpix
+
         return regrid_to_healpix(
             self._ds,
             level,
@@ -281,6 +283,8 @@ class DatasetAccessor:
         sst = ocean.gd.create_healpix_pyramid(8, valid_fraction=["sst"])
         ```
         """
+        from .pyramid import create_healpix_pyramid
+
         return create_healpix_pyramid(
             self._ds,
             max_level=max_level,
@@ -379,6 +383,8 @@ class DatasetAccessor:
         hpx = other.gd.apply_weight_file(path)
         ```
         """
+        from .remap import compute_healpix_weights
+
         return compute_healpix_weights(
             self._ds,
             level,
@@ -499,6 +505,8 @@ class DatasetAccessor:
         ds_hp = ds_icon.gd.apply_weight_file("icon_to_healpix_d8.nc")
         ```
         """
+        from .remap import apply_weight_file
+
         return apply_weight_file(
             self._ds,
             weights_path=weights_path,
@@ -566,6 +574,9 @@ class DatasetAccessor:
         store_keys = InitStoreOptions.__optional_keys__
         store = cast(InitStoreOptions, {key: value for key, value in kwargs.items() if key in store_keys})
         build = cast(PyramidOptions, {key: value for key, value in kwargs.items() if key not in store_keys})
+        from .io import init_pyramid_store
+        from .pyramid import create_healpix_pyramid
+
         pyramid = create_healpix_pyramid(self._ds, max_level, min_level, **build)
         return init_pyramid_store(pyramid, path, **store)
 
@@ -610,6 +621,9 @@ class DatasetAccessor:
         """
         build = cast(PyramidOptions, {key: value for key, value in kwargs.items() if key != "s3_options"})
         region = {dim: index for dim, index in task.isel().items() if dim in self._ds.dims}
+        from .io import write_pyramid_task
+        from .pyramid import create_healpix_pyramid
+
         pyramid = create_healpix_pyramid(self._ds.isel(region), max_level, min_level, **build)
         return write_pyramid_task(pyramid, task, kwargs.get("s3_options"))
 
@@ -875,7 +889,8 @@ class DatasetAccessor:
                 "ds.gd.regrid_to_healpix(level).gd.save_store(path)."
             )
         level = HealpixMetadata.from_dataset(self._ds).grid.level
-        save_pyramid({level: self._ds}, path, **kwargs)
+        from .io import save_pyramid
+	save_pyramid({level: self._ds}, path, **kwargs)
 
 
 def _level_of_group(group: str, name: str | None, ds: xr.Dataset, published: Mapping[str, int | None]) -> int | None:
@@ -909,7 +924,7 @@ class DataTreeAccessor:
         self._dt = dt
 
     def _tree_to_pyramid(self) -> dict[int, xr.Dataset]:
-        """Return the tree's levels as ``{n: Dataset}``.
+        """Return the tree's ``level_<n>`` groups as ``{n: Dataset}``.
 
         The levels are the groups listed in the ``multiscales`` layout of
         the root attributes (as written by

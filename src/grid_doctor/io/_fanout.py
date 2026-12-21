@@ -39,11 +39,10 @@ from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 import dask.array as da
 import numpy as np
-import s3fs
 import xarray as xr
 import zarr
 
@@ -77,9 +76,14 @@ from ._zarr import (
     DeferredWrite,
     encode_zarr_variable,
     get_array,
+    get_filesystem,
+    s3fs_module,
     store_all,
     stored_encodings,
 )
+
+if TYPE_CHECKING:
+    import s3fs
 
 logger = logging.getLogger(__name__)
 
@@ -113,16 +117,14 @@ class _Target:
 
     def __init__(self, path: str, s3_options: S3Options | None) -> None:
         self.path = path.rstrip("/")
-        self.fs: s3fs.S3FileSystem | None = (
-            s3fs.S3FileSystem(**dict(s3_options or {})) if self.path.startswith("s3://") else None
-        )
+        self.fs: s3fs.S3FileSystem | None = get_filesystem(self.path, s3_options)
 
     # -- zarr stores ---------------------------------------------------
 
     def store(self, name: str) -> ZarrStore:
         root = f"{self.path}/{name}"
         if self.fs is not None:
-            store: ZarrStore = s3fs.S3Map(root=root, s3=self.fs)
+            store: ZarrStore = s3fs_module().S3Map(root=root, s3=self.fs)
             return store
         return root
 

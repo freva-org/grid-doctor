@@ -45,6 +45,15 @@ uses, so a check that passes locally passes in CI. They are configured in
 the packages of the conda environment it is started from (that is where
 ESMF comes from), so run it with the environment above activated.
 
+### Optional dependencies
+
+zarr, s3fs, numba and requests are extras (see `pyproject.toml`), so
+code outside `grid_doctor.io` and `grid_doctor.cli` must not import them
+at module level. Import them where they are used, through
+`grid_doctor._optional.require`, which names the extra when the package
+is missing; type-only imports go under `TYPE_CHECKING`.
+`tests/test_optional_deps.py` fails when the base install pulls one in.
+
 ## Git hooks
 
 `pre-commit install` installs two hooks, both defined in

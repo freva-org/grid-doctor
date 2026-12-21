@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from . import xarray_accessor  # noqa: F401  registers on import
 
-__version__ = "2612.1.0"
+__version__ = "2612.0.1rc1"
 
 _SUBMODULES: dict[str, str] = {
     "cli": ".cli",
