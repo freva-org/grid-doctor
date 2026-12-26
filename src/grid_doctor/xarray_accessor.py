@@ -143,7 +143,8 @@ class DatasetAccessor:
         prefer_offline:
             Force or disable the offline ESMF path.
         nproc:
-            Number of MPI ranks for the offline path.
+            Number of MPI ranks for the offline ESMF path, or for YAC
+            when ``grid_doctor.config.weights_backend`` is ``"yac"``.
         esmf_regrid_weightgen:
             Name or path of the offline ESMF executable.
         keep_intermediates:
@@ -344,7 +345,8 @@ class DatasetAccessor:
         prefer_offline:
             Force or disable the offline ESMF path.
         nproc:
-            Number of MPI ranks for the offline path.
+            Number of MPI ranks for the offline ESMF path, or for YAC
+            when ``grid_doctor.config.weights_backend`` is ``"yac"``.
         esmf_regrid_weightgen:
             Name or path of the offline ESMF executable.
         keep_intermediates:

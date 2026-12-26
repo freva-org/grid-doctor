@@ -59,6 +59,11 @@ _HELP: dict[str, tuple[str, str]] = {
         "weight generation.  Unset: ESMF_RegridWeightGen from PATH.",
         '"/path/to/bin/ESMF_RegridWeightGen"',
     ),
+    "weights_backend": (
+        'Library that computes new weight files: "esmf" or "yac" (YAC >= 3.23).\n'
+        "Both write the same weight files, so stored weights are shared.",
+        '"esmf"',
+    ),
     "scratch_dir": (
         "Directory for the temporary files of offline weight generation,\n"
         "which get large for fine grids.  Unset: the system's temporary\n"

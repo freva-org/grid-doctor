@@ -50,6 +50,28 @@ release.
   not change, so delete conservative weights cached for it before
   this release to have them recomputed.
 
+### Remapping
+
+- New setting [`weights_backend`][grid_doctor.config.weights_backend]:
+  `"yac"` computes weights with the `yac.core` Python interface of the YAC
+  coupler (`pip install 'grid-doctor[yac]'`, YAC 3.23 or newer) instead of ESMF, conservative or
+  nearest neighbour as before. YAC weights are converted to the ESMF
+  `row`/`col`/`S` layout and stored under the same paths as ESMF weights, so
+  stored weights are reused whichever backend computed them; the backend is
+  recorded in the `grid_doctor_backend` attribute.
+  With `nproc` > 1 YAC runs under MPI (`mpirun` or `srun`) on that many
+  processes.
+- [`apply_weight_file`][grid_doctor.apply_weight_file] rejects YAC weight
+  files it cannot apply as one sparse matrix (fixed target values, several
+  weights per link or several source fields) instead of misreading them.
+- New command `batch-grid-doctor` (`pip install 'grid-doctor[batch]'`)
+  converts a dataset into a flat pyramid store as one MPI job. YAC computes
+  the weights in memory, distributed over all ranks, and applies them on the
+  writer ranks, so no weight file is needed. Weights already in the weights
+  store are reused, whichever backend computed them; new ones are added to
+  it, or written to a file with `--weights-out`. See the
+  [MPI batch conversion](recipes/batch.md) recipe.
+
 ## v2612.0.0 (2026-12-07)
 
 First public release, under the BSD 3-Clause License.

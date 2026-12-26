@@ -280,3 +280,17 @@ class TestGlobalCoverage:
 
     def test_limited_area_grid(self, limited_area_ds: xr.Dataset) -> None:
         assert _looks_global(limited_area_ds, source_units="auto") is False
+
+
+class TestPartialHealpixMesh:
+    def test_part_equals_slice_of_whole(self) -> None:
+        grid = HealpixGrid(level=2)
+        _, whole = _target_healpix_mesh(grid)
+        ipix, part = _target_healpix_mesh(grid, np.arange(40, 72, dtype=np.int64))
+        np.testing.assert_array_equal(ipix, np.arange(40, 72))
+        np.testing.assert_allclose(part.face_lon, whole.face_lon[40:72])
+        np.testing.assert_allclose(part.face_lat, whole.face_lat[40:72])
+        corners = part.node_lon[part.face_nodes], part.node_lat[part.face_nodes]
+        expected = whole.node_lon[whole.face_nodes[40:72]], whole.node_lat[whole.face_nodes[40:72]]
+        np.testing.assert_allclose(corners[0], expected[0])
+        np.testing.assert_allclose(corners[1], expected[1])

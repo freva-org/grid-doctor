@@ -47,7 +47,7 @@ from typing import Any, get_args
 
 from platformdirs import user_config_dir
 
-from ..types import Ellipsoid
+from ..types import Ellipsoid, WeightsBackend
 
 ENV_VAR_PREFIX = "GRID_DOCTOR"
 """Prefix of the environment variables, ``<PREFIX>_<SETTING>``."""
@@ -79,6 +79,17 @@ weight generation, used when the ``esmf_regrid_weightgen=`` argument is not
 given.  ``None`` looks up ``ESMF_RegridWeightGen`` in ``PATH``.
 Environment variable: ``GRID_DOCTOR_ESMF_REGRID_WEIGHTGEN``."""
 
+weights_backend: WeightsBackend = "esmf"
+"""Library that computes new weight files: ``"esmf"`` (ESMPy, or
+``ESMF_RegridWeightGen`` for large conservative jobs) or ``"yac"`` (the
+``yac.core`` Python interface of the YAC coupler, version 3.23 or newer:
+``pip install 'grid-doctor[yac]'``), under MPI when ``nproc`` > 1.
+Both backends store the same ESMF-style (``row``/``col``/``S``) weight
+files under the same paths, so stored weights are reused whichever backend
+computed them; the backend is recorded as provenance in
+``grid_doctor_backend``.  Environment variable:
+``GRID_DOCTOR_WEIGHTS_BACKEND``."""
+
 scratch_dir: str | None = None
 """Directory in which offline weight generation creates its temporary
 working directories (for the intermediate mesh files, which get large for
@@ -105,6 +116,7 @@ SETTINGS: tuple[str, ...] = (
     "ellipsoid",
     "weights_store",
     "esmf_regrid_weightgen",
+    "weights_backend",
     "scratch_dir",
 )
 """Names of all settings."""
@@ -113,7 +125,10 @@ loaded_files: tuple[Path, ...] = ()
 """Config files in effect, lowest priority first: those read at import or by
 ``refresh()``, then those loaded with ``set()``."""
 
-_CHOICES: dict[str, tuple[object, ...]] = {"ellipsoid": get_args(Ellipsoid)}
+_CHOICES: dict[str, tuple[object, ...]] = {
+    "ellipsoid": get_args(Ellipsoid),
+    "weights_backend": get_args(WeightsBackend),
+}
 
 # Settings that may be None; an empty value in a file or an environment
 # variable unsets them.  Their values are paths, so "~" is expanded.

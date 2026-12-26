@@ -37,6 +37,7 @@ uses, so a check that passes locally passes in CI. They are configured in
 | `tox -e lint [-- FILES]` | ruff, ruff format check and codespell |
 | `tox -e types` | mypy in strict mode on `src/grid_doctor` |
 | `tox -e test` | the test suite with coverage (at least 65 %) |
+| `tox -e test-mpi` | the same with YAC and mpi4py installed, so the YAC and `batch-grid-doctor` tests run too (needs MPI) |
 | `tox -e docs` | spelling and a strict build of the documentation |
 | `tox -e docs-serve` | the documentation on <http://localhost:8000>, rebuilt on every change |
 | `tox -e release` | tags a release, see [Releasing](#releasing) |
