@@ -11,6 +11,7 @@ from grid_doctor._geometry.coords import (
     _get_spatial_dims,
     _get_unstructured_dim,
     _get_unstructured_vertices,
+    _get_vertex_names,
     _is_unstructured,
     get_latlon_resolution,
 )
@@ -37,6 +38,17 @@ class TestGridDetection:
             coords={"lat": ("points", np.zeros(3)), "lon": ("points", np.zeros(3))},
         )
         assert _is_unstructured(ds) is True
+
+    def test_is_unstructured_from_shared_dimension(
+        self, unstructured_ds: xr.Dataset, era5_ds: xr.Dataset, curvilinear_ds: xr.Dataset
+    ) -> None:
+        ds = unstructured_ds.rename_dims(cell="i")
+        assert _is_unstructured(ds) is True
+        assert _get_unstructured_dim(ds) == "i"
+        assert _source_mesh(ds, source_units="auto")[1] == ("i",)
+        assert _is_unstructured(era5_ds) is False
+        assert _is_unstructured(curvilinear_ds) is False
+        assert _is_unstructured(xr.Dataset({"t": ("i", np.zeros(3))})) is False
 
     def test_get_unstructured_dim_prefers_known_name(
         self, unstructured_ds: xr.Dataset
@@ -182,6 +194,41 @@ class TestPrimitiveHelpers:
         ds = xr.Dataset({"temperature": ("cell", np.zeros(2))})
 
         assert _get_unstructured_vertices(ds) == (None, None)
+
+    def test_bounds_of_latitude_longitude(self, unstructured_ds: xr.Dataset) -> None:
+        """CMOR names the centres latitude/longitude and the corners vertices_*."""
+        ds = unstructured_ds.rename(
+            clon="longitude", clat="latitude", clon_vertices="vertices_longitude", clat_vertices="vertices_latitude"
+        )
+        ds["longitude"].attrs["bounds"] = "vertices_longitude"
+        ds["latitude"].attrs["bounds"] = "vertices_latitude"
+
+        assert _get_unstructured_vertices(ds) == ("vertices_longitude", "vertices_latitude")
+        assert _get_vertex_names(ds) == ("vertices_latitude", "vertices_longitude")
+        mesh, dims = _source_mesh(ds, source_units="auto")
+        expected, _ = _source_mesh(unstructured_ds, source_units="auto")
+        assert dims == ("cell",)
+        assert mesh.face_count == expected.face_count
+
+    @pytest.mark.parametrize("dims", [("latitude", "longitude"), ("j", "i")])
+    def test_bounds_of_latitude_longitude_on_structured_grids(self, dims: tuple[str, str]) -> None:
+        """Their digests must not change, so stored weights are still found."""
+        lat, lon = np.array([-45.0, 45.0]), np.array([0.0, 120.0, 240.0])
+        if dims == ("j", "i"):
+            lat, lon = np.meshgrid(lat, lon, indexing="ij")
+        lat_dims, lon_dims = (dims, dims) if lat.ndim == 2 else (dims[:1], dims[1:])
+        ds = xr.Dataset(
+            {
+                "lat_corners": ((*lat_dims, "nv"), np.stack([lat - 1, lat + 1], axis=-1)),
+                "lon_corners": ((*lon_dims, "nv"), np.stack([lon, lon + 1], axis=-1)),
+            },
+            coords={
+                "latitude": (lat_dims, lat, {"bounds": "lat_corners"}),
+                "longitude": (lon_dims, lon, {"bounds": "lon_corners"}),
+            },
+        )
+        with pytest.raises(ValueError, match="Could not find per-cell vertex"):
+            _get_vertex_names(ds)
 
     def test_source_mesh_geometry_dispatch(
         self, unstructured_ds: xr.Dataset, curvilinear_ds: xr.Dataset

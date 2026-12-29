@@ -192,6 +192,32 @@ class TestSourceHash:
         assert _source_hash(ds) != _source_hash(shifted)
         assert _source_hash(ds) == _source_hash(unstructured_ds)
 
+    def test_cmor_names_share_the_digest(self, cmor_ds: xr.Dataset) -> None:
+        """A CMOR file and its renamed copy are one grid; other corners make another."""
+        renamed = cmor_ds.rename(i="cell", longitude="lon", latitude="lat")
+        assert describe_source(cmor_ds).digest == describe_source(renamed).digest
+        vertices = cmor_ds["vertices_latitude"]
+        shifted = cmor_ds.assign(vertices_latitude=vertices.copy(data=vertices.values * 0.9))
+        assert describe_source(cmor_ds).digest != describe_source(shifted).digest
+
+    @pytest.mark.parametrize("kind", ["regular", "curvilinear"])
+    def test_latitude_longitude_bounds_of_structured_grids_are_not_hashed(self, kind: str) -> None:
+        """Hashing them would orphan the weights stored for these grids."""
+        lat, lon = np.array([-45.0, 0.0, 45.0]), np.array([0.0, 90.0, 180.0, 270.0])
+        lat_dims, lon_dims = ("lat",), ("lon",)
+        if kind == "curvilinear":
+            lat, lon = np.meshgrid(lat, lon, indexing="ij")
+            lat_dims = lon_dims = ("j", "i")
+        plain = xr.Dataset(coords={"latitude": (lat_dims, lat), "longitude": (lon_dims, lon)})
+        bounded = plain.assign(
+            lat_corners=((*lat_dims, "nv"), np.stack([lat - 1, lat + 1], axis=-1)),
+            lon_corners=((*lon_dims, "nv"), np.stack([lon - 1, lon + 1], axis=-1)),
+        )
+        bounded["latitude"].attrs["bounds"] = "lat_corners"
+        bounded["longitude"].attrs["bounds"] = "lon_corners"
+        assert describe_source(bounded).kind == kind
+        assert describe_source(bounded).digest == describe_source(plain).digest
+
     def test_signed_zero_matches(self) -> None:
         ds = _wrf_ds()
         lon = ds["XLONG"].values.copy()

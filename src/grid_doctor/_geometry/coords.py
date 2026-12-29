@@ -196,13 +196,23 @@ def _get_latlon_arrays(ds: xr.Dataset) -> tuple[FloatArray, FloatArray]:
     return _to_float64(lat.values), _to_float64(lon.values)
 
 
+def _centres_share_one_dim(ds: xr.Dataset) -> bool:
+    """Check whether latitude and longitude are 1-D along the same dimension."""
+    try:
+        lat_name, lon_name = _get_latlon_names(ds)
+    except ValueError:
+        return False
+    return ds[lat_name].ndim == 1 and ds[lat_name].dims == ds[lon_name].dims
+
+
 def _is_unstructured(ds: xr.Dataset) -> bool:
     """Check whether *ds* looks like an unstructured grid.
 
     The test succeeds when any dimension name is in
-    [`_UNSTRUCTURED_DIMS`][grid_doctor._geometry.coords._UNSTRUCTURED_DIMS]
-    or when any variable carries the ``CDI_grid_type=unstructured``
-    attribute.
+    [`_UNSTRUCTURED_DIMS`][grid_doctor._geometry.coords._UNSTRUCTURED_DIMS],
+    when any variable carries the ``CDI_grid_type=unstructured``
+    attribute, or when latitude and longitude are one-dimensional along
+    the same dimension, whatever its name.
 
     Parameters
     -------
@@ -214,7 +224,9 @@ def _is_unstructured(ds: xr.Dataset) -> bool:
     """
     if _UNSTRUCTURED_DIMS & {str(dim) for dim in ds.dims}:
         return True
-    return any(var.attrs.get("CDI_grid_type") == "unstructured" for var in ds.data_vars.values())
+    if any(var.attrs.get("CDI_grid_type") == "unstructured" for var in ds.data_vars.values()):
+        return True
+    return _centres_share_one_dim(ds)
 
 
 def _get_unstructured_vertices(ds: xr.Dataset) -> tuple[str | None, str | None]:
@@ -232,7 +244,7 @@ def _get_unstructured_vertices(ds: xr.Dataset) -> tuple[str | None, str | None]:
         if lon_name in ds and lat_name in ds:
             return lon_name, lat_name
 
-    for lon_center, lat_center in (("lon", "lat"), ("clon", "clat")):
+    for lon_center, lat_center in (("lon", "lat"), ("clon", "clat"), ("longitude", "latitude")):
         if lon_center not in ds or lat_center not in ds:
             continue
         lon_bounds = ds[lon_center].attrs.get("bounds")
@@ -258,6 +270,16 @@ def _get_unstructured_dim(ds: xr.Dataset) -> str:
     -------
         ValueError: When the cell dimension cannot be determined.
     """
+    # The cell dimension the centres share, so an unrelated variable on another
+    # dimension (even one named like a cell dimension) is not taken for it.
+    try:
+        lat_name, lon_name = _get_latlon_names(ds)
+    except ValueError:
+        pass
+    else:
+        lat_c, lon_c = ds[lat_name], ds[lon_name]
+        if lat_c.ndim == 1 and lat_c.dims == lon_c.dims:
+            return str(lat_c.dims[0])
     for dim in _UNSTRUCTURED_DIMS:
         if dim in ds.dims:
             return dim
@@ -313,7 +335,9 @@ def _get_vertex_names(ds: xr.Dataset) -> tuple[str, str]:
 
     Recognises ICON-style names, ``lat_bnds``/``lon_bnds`` and CF bounds
     variables referenced from the cell-centre coordinates. Names are
-    always returned as a matching pair.
+    always returned as a matching pair. The bounds of ``latitude`` and
+    ``longitude`` count on unstructured grids only, so the digests of
+    regular and curvilinear grids with these names stay as they are.
 
     Raises
     -------
@@ -327,8 +351,10 @@ def _get_vertex_names(ds: xr.Dataset) -> tuple[str, str]:
         if lat_name in ds and lon_name in ds:
             return lat_name, lon_name
 
-    for lat_c, lon_c in (("lat", "lon"), ("clat", "clon")):
+    for lat_c, lon_c in (("lat", "lon"), ("clat", "clon"), ("latitude", "longitude")):
         if lat_c not in ds or lon_c not in ds:
+            continue
+        if lat_c == "latitude" and not (ds[lat_c].ndim == 1 and ds[lat_c].dims == ds[lon_c].dims):
             continue
         lat_b = ds[lat_c].attrs.get("bounds")
         lon_b = ds[lon_c].attrs.get("bounds")

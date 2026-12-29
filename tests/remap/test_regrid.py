@@ -20,7 +20,7 @@ from grid_doctor.remap import (
     compute_healpix_weights,
     regrid_to_healpix,
 )
-from grid_doctor.types import Ellipsoid
+from grid_doctor.types import Ellipsoid, RemapMethod
 from grid_doctor.weights import nested_to_ring
 
 from ..helpers import _FakeHealpixModule
@@ -198,6 +198,20 @@ class TestPublicRegridding:
 # ===================================================================
 # Fake ESMPy objects for in-memory weight generation
 # ===================================================================
+
+
+@pytest.mark.parametrize("method", ["conservative", "nearest"])
+@pytest.mark.parametrize("level", [1, None])
+def test_cmor_names_regrid_like_the_renamed_file(
+    cmor_ds: xr.Dataset, tmp_path: Path, method: RemapMethod, level: int | None
+) -> None:
+    """Dimension ``i``, centres ``latitude``/``longitude`` and corners from ``bounds`` (#160)."""
+    pytest.importorskip("esmpy")
+    renamed = cmor_ds.rename(i="cell", longitude="lon", latitude="lat")
+    out = regrid_to_healpix(cmor_ds, level, method=method, weights_path=tmp_path / "cmor.nc")
+    expected = regrid_to_healpix(renamed, level, method=method, weights_path=tmp_path / "renamed.nc")
+    assert out["tos"].notnull().all()
+    np.testing.assert_array_equal(out["tos"], expected["tos"])
 
 
 class _FakeMesh:

@@ -70,12 +70,15 @@ ds = ds.rename_dims({"values": "cell"})
 
 A dataset is treated as unstructured when
 
-- it has a dimension named `cell`, `ncells`, `ncell` or `nCells`, or
-- a data variable has the attribute `CDI_grid_type = "unstructured"`.
+- it has a dimension named `cell`, `ncells`, `ncell` or `nCells`,
+- a data variable has the attribute `CDI_grid_type = "unstructured"`, or
+- latitude and longitude are one-dimensional along the same dimension,
+  whatever its name (CMOR calls it `i`).
 
 The cell vertices are taken from `clon_vertices`/`clat_vertices`,
 `lon_vertices`/`lat_vertices`, `lon_bnds`/`lat_bnds`, or the CF `bounds`
-variables of the cell-centre coordinates.
+variables of the cell-centre coordinates (`lon`/`lat`, `clon`/`clat` or
+`longitude`/`latitude`).
 
 ## Production runs
 
