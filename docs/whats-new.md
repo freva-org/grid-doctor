@@ -28,6 +28,8 @@ release.
 
 - On unstructured grids, the cell corners are also found through the CF
   `bounds` of centres named `longitude`/`latitude`, as CMOR writes them.
+- When latitude and longitude share one dimension, whatever its name, the
+  HEALPix level is also derived from the number of cells. (#160)
 
 ## v2612.0.1 (unreleased)
 

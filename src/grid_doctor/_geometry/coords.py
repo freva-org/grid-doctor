@@ -196,13 +196,23 @@ def _get_latlon_arrays(ds: xr.Dataset) -> tuple[FloatArray, FloatArray]:
     return _to_float64(lat.values), _to_float64(lon.values)
 
 
+def _centres_share_one_dim(ds: xr.Dataset) -> bool:
+    """Check whether latitude and longitude are 1-D along the same dimension."""
+    try:
+        lat_name, lon_name = _get_latlon_names(ds)
+    except ValueError:
+        return False
+    return ds[lat_name].ndim == 1 and ds[lat_name].dims == ds[lon_name].dims
+
+
 def _is_unstructured(ds: xr.Dataset) -> bool:
     """Check whether *ds* looks like an unstructured grid.
 
     The test succeeds when any dimension name is in
-    [`_UNSTRUCTURED_DIMS`][grid_doctor._geometry.coords._UNSTRUCTURED_DIMS]
-    or when any variable carries the ``CDI_grid_type=unstructured``
-    attribute.
+    [`_UNSTRUCTURED_DIMS`][grid_doctor._geometry.coords._UNSTRUCTURED_DIMS],
+    when any variable carries the ``CDI_grid_type=unstructured``
+    attribute, or when latitude and longitude are one-dimensional along
+    the same dimension, whatever its name.
 
     Parameters
     -------
@@ -214,7 +224,9 @@ def _is_unstructured(ds: xr.Dataset) -> bool:
     """
     if _UNSTRUCTURED_DIMS & {str(dim) for dim in ds.dims}:
         return True
-    return any(var.attrs.get("CDI_grid_type") == "unstructured" for var in ds.data_vars.values())
+    if any(var.attrs.get("CDI_grid_type") == "unstructured" for var in ds.data_vars.values()):
+        return True
+    return _centres_share_one_dim(ds)
 
 
 def _get_unstructured_vertices(ds: xr.Dataset) -> tuple[str | None, str | None]:

@@ -39,6 +39,17 @@ class TestGridDetection:
         )
         assert _is_unstructured(ds) is True
 
+    def test_is_unstructured_from_shared_dimension(
+        self, unstructured_ds: xr.Dataset, era5_ds: xr.Dataset, curvilinear_ds: xr.Dataset
+    ) -> None:
+        ds = unstructured_ds.rename_dims(cell="i")
+        assert _is_unstructured(ds) is True
+        assert _get_unstructured_dim(ds) == "i"
+        assert _source_mesh(ds, source_units="auto")[1] == ("i",)
+        assert _is_unstructured(era5_ds) is False
+        assert _is_unstructured(curvilinear_ds) is False
+        assert _is_unstructured(xr.Dataset({"t": ("i", np.zeros(3))})) is False
+
     def test_get_unstructured_dim_prefers_known_name(
         self, unstructured_ds: xr.Dataset
     ) -> None:
