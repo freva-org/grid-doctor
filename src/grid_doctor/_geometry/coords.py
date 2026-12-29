@@ -232,7 +232,7 @@ def _get_unstructured_vertices(ds: xr.Dataset) -> tuple[str | None, str | None]:
         if lon_name in ds and lat_name in ds:
             return lon_name, lat_name
 
-    for lon_center, lat_center in (("lon", "lat"), ("clon", "clat")):
+    for lon_center, lat_center in (("lon", "lat"), ("clon", "clat"), ("longitude", "latitude")):
         if lon_center not in ds or lat_center not in ds:
             continue
         lon_bounds = ds[lon_center].attrs.get("bounds")
@@ -323,7 +323,9 @@ def _get_vertex_names(ds: xr.Dataset) -> tuple[str, str]:
 
     Recognises ICON-style names, ``lat_bnds``/``lon_bnds`` and CF bounds
     variables referenced from the cell-centre coordinates. Names are
-    always returned as a matching pair.
+    always returned as a matching pair. The bounds of ``latitude`` and
+    ``longitude`` count on unstructured grids only, so the digests of
+    regular and curvilinear grids with these names stay as they are.
 
     Raises
     -------
@@ -337,8 +339,10 @@ def _get_vertex_names(ds: xr.Dataset) -> tuple[str, str]:
         if lat_name in ds and lon_name in ds:
             return lat_name, lon_name
 
-    for lat_c, lon_c in (("lat", "lon"), ("clat", "clon")):
+    for lat_c, lon_c in (("lat", "lon"), ("clat", "clon"), ("latitude", "longitude")):
         if lat_c not in ds or lon_c not in ds:
+            continue
+        if lat_c == "latitude" and not (ds[lat_c].ndim == 1 and ds[lat_c].dims == ds[lon_c].dims):
             continue
         lat_b = ds[lat_c].attrs.get("bounds")
         lon_b = ds[lon_c].attrs.get("bounds")

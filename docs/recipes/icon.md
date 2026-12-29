@@ -75,7 +75,8 @@ A dataset is treated as unstructured when
 
 The cell vertices are taken from `clon_vertices`/`clat_vertices`,
 `lon_vertices`/`lat_vertices`, `lon_bnds`/`lat_bnds`, or the CF `bounds`
-variables of the cell-centre coordinates.
+variables of the cell-centre coordinates (`lon`/`lat`, `clon`/`clat` or
+`longitude`/`latitude`).
 
 ## Production runs
 

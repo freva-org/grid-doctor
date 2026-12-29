@@ -191,6 +191,24 @@ def limited_area_ds() -> xr.Dataset:
 
 
 @pytest.fixture
+def cmor_ds() -> xr.Dataset:
+    """Eight triangles that cover the sphere, with the names CMOR writes."""
+    lon = np.array([[k * 90.0, k * 90.0 + 90, k * 90.0 + 45] for k in range(4)] * 2)
+    lat = np.array([[0.0, 0.0, 90.0]] * 4 + [[0.0, 0.0, -90.0]] * 4)
+    return xr.Dataset(
+        {
+            "tos": ("i", np.arange(8.0)),
+            "vertices_longitude": (("i", "vertices"), lon),
+            "vertices_latitude": (("i", "vertices"), lat),
+        },
+        coords={
+            "longitude": ("i", lon[:, 2], {"units": "degrees_east", "bounds": "vertices_longitude"}),
+            "latitude": ("i", lat.mean(axis=1), {"units": "degrees_north", "bounds": "vertices_latitude"}),
+        },
+    )
+
+
+@pytest.fixture
 def healpix_ds() -> xr.Dataset:
     level = 3
     npix = 12 * (4**level)

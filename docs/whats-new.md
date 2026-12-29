@@ -24,6 +24,11 @@ release.
   datatree shows only the new levels.  Other files below the path stay.
 - grid-doctor needs xarray 2025.7.1 or newer.
 
+### Remapping
+
+- On unstructured grids, the cell corners are also found through the CF
+  `bounds` of centres named `longitude`/`latitude`, as CMOR writes them.
+
 ## v2612.0.1 (unreleased)
 
 ### Installation
