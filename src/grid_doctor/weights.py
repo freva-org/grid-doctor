@@ -15,9 +15,11 @@ import os
 import re
 import shutil
 import tempfile
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
+from types import MappingProxyType
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -61,6 +63,7 @@ from .metadata import (
 from .metadata import _keys as keys
 from .types import (
     Ellipsoid,
+    MeshBuilder,
     RemapMethod,
     SourceKind,
     SourceUnits,
@@ -72,6 +75,21 @@ if TYPE_CHECKING:
     from fsspec.mapping import FSMap
 
 logger = logging.getLogger(__name__)
+
+
+MESH_POLICY: Final[Mapping[MeshBuilder, int]] = MappingProxyType(
+    {
+        "regular": 2,  # 2: inferred latitude bounds clipped to the poles (#149)
+        "curvilinear": 1,
+        "unstructured": 1,
+    }
+)
+"""Version of each mesh builder, part of the source digest.
+
+Bump a builder's version when a change alters the mesh it builds for the
+same coordinates, so weight files cached for the old mesh stop matching and
+are recomputed. Version 1 leaves the digest as the plain geometry hash.
+"""
 
 
 @dataclass(frozen=True, eq=False, repr=False)
@@ -102,9 +120,34 @@ class SourceDescription:
     geometry: xr.Dataset
     kind: SourceKind
 
+    def __post_init__(self) -> None:  # noqa: D105
+        # A description built directly with kind="auto" (or "spectral", already
+        # transformed) gets the kind its geometry describes, as describe_source
+        # gives it; an explicit kind is checked against the coordinates.
+        object.__setattr__(self, "kind", _classify_source_kind(self.geometry, explicit_kind=self._requested_kind))
+
+    @property
+    def _requested_kind(self) -> SourceKind:
+        return "auto" if self.kind == "spectral" else self.kind
+
+    def __getstate__(self) -> dict[str, Any]:  # noqa: D105
+        # Only the fields: the mesh, the digest and the other cached values are
+        # rebuilt after unpickling, so a description pickled by one release does
+        # not carry its mesh into a release whose mesh policy differs.
+        return {"dataset": self.dataset, "geometry": self.geometry, "kind": self.kind}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:  # noqa: D105
+        # A description pickled by an earlier release also carries its cached
+        # mesh and digest; keep only the fields, so those are rebuilt.
+        # Then check them as a new description is checked, so an old kind="auto"
+        # is resolved.
+        for name in ("dataset", "geometry", "kind"):
+            object.__setattr__(self, name, state[name])
+        self.__post_init__()
+
     @cached_property
     def _mesh_and_dims(self) -> tuple[PolygonMesh, tuple[str, ...]]:
-        return _source_mesh(self.geometry, source_units="deg")
+        return _source_mesh(self.geometry, source_units="deg", kind=self.kind)
 
     @property
     def source_mesh(self) -> PolygonMesh:
@@ -146,16 +189,38 @@ class SourceDescription:
         }
         if self.kind == "curvilinear":
             attrs[keys.CURVILINEAR_LAYOUT_ATTR] = "yx"
+        builder, version = self.mesh_policy
+        attrs[keys.MESH_BUILDER_ATTR] = builder
+        attrs[keys.MESH_POLICY_VERSION_ATTR] = version
+        attrs[keys.SOURCE_GEOMETRY_HASH_ATTR] = self.geometry_digest
         return attrs
 
     @cached_property
-    def digest(self) -> str:
-        """Hash (sha256 hex digest) of the normalised source geometry.
+    def geometry_digest(self) -> str:
+        """Hash (sha256 hex digest) of the normalised source geometry alone."""
+        return _source_hash(self.geometry)
 
+    @cached_property
+    def mesh_policy(self) -> tuple[MeshBuilder, int]:
+        """The mesh builder of this grid and its [`MESH_POLICY`][grid_doctor.weights.MESH_POLICY] version."""
+        kind = cast("MeshBuilder", self.kind)
+        return kind, MESH_POLICY[kind]
+
+    @cached_property
+    def digest(self) -> str:
+        """Hash (sha256 hex digest) naming this grid's weight files.
+
+        The geometry digest, salted with the mesh builder's
+        [`MESH_POLICY`][grid_doctor.weights.MESH_POLICY] version when that
+        is above 1, so weights computed from an older mesh are not reused.
         Independent of the target and the method, so one grid has one
         digest at every level, indexing scheme and method.
         """
-        return _source_hash(self.geometry)
+        builder, version = self.mesh_policy
+        if version == 1:  # baseline: identical to the pre-policy digest
+            return self.geometry_digest
+        salt = f"{self.geometry_digest};mesh={builder}:{version}"
+        return hashlib.sha256(salt.encode()).hexdigest()
 
     def __hash__(self) -> int:  # noqa: D105
         return hash(self.digest)
@@ -824,6 +889,7 @@ def cached_weights(
 
 
 __all__ = [
+    "MESH_POLICY",
     "WEIGHTS_VERSION",
     "SourceDescription",
     "WeightsDescription",
