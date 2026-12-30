@@ -6,7 +6,7 @@ release at the top; that section says `(unreleased)` until the release
 dates it. Release candidates (`vX.Y.ZrcN`) share the section of their
 release.
 
-## v2612.1.0 (unreleased)
+## v2612.1.0 (2026-12-31)
 
 ### Pyramids and stores
 
@@ -23,8 +23,6 @@ release.
   stores of the earlier init and the group above them, so a reopened
   datatree shows only the new levels.  Other files below the path stay.
 - grid-doctor needs xarray 2025.7.1 or newer.
-
-## v2612.0.1 (unreleased)
 
 ### Installation
 
