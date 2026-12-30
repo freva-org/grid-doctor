@@ -6,7 +6,7 @@ release at the top; that section says `(unreleased)` until the release
 dates it. Release candidates (`vX.Y.ZrcN`) share the section of their
 release.
 
-## v2612.1.0 (unreleased)
+## v2612.1.0
 
 ### Pyramids and stores
 
