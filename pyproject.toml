@@ -212,6 +212,10 @@ setenv =
     VIRTUALENV_SYSTEM_SITE_PACKAGES=true
     PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
 description = "Run the unit tests."
+# deps installs the package (editable, with the tests extras) in one resolve. Without
+# skip_install tox installs it a second time with its plain dependencies and
+# --ignore-installed, which replaced numpy by a version numba refuses (2.6.0).
+skip_install = true
 # Keep system packages available for external libraries, but install declared
 # dependencies locally so they take precedence over inherited packages.
 install_command = python -I -m pip install --ignore-installed {opts} {packages}
